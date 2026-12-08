@@ -47,6 +47,23 @@ EN→RU→ES) → `deploy_ha.sh` → запись в DUTY.md и §3 → отчё
 
 ## 3. Журнал работ
 
+- **v1.0.9 (2026-12-08)** — чистый интерфейс и латынь в OBIS. Удалены кнопка «Симулятор»
+  и панель сценариев What-If Lab вместе с кодом: `buildSim`, `mulberry32`, `simSunTimes`,
+  `dayOfYear`, `state.sandbox`/`state.forcedSim`, CSS `.slider-row`/`.sandbox-flag` и
+  14 мёртвых ключей i18n (`ctl.forceSim*`, `hero.sandbox`, `climate.sandbox`, `climate.sb.*`,
+  `src.sim`, `hdr.sim`) — словарь теперь **323 ключа × 8 языков**; терминал всегда на
+  реальных Open-Meteo (`state.source` = idle/live/partial/err), бейдж и телеметрия без
+  «симулятора». Мобильная сетка шапки задана явно (зоны/язык/единицы/тема — на всю ширину,
+  «Звук»+«Обновить» пополам) — без «дыр» справа. OBIS: автоперевод WoRMS/GBIF и словарь
+  `OBIS_LOCAL` удалены; список видов — `/v3/checklist` (taxonRank + records), дата последней
+  фиксации — `/v3/occurrence`; остаются только ранг Species (роды/семейства отброшены);
+  заголовок — оригинальная латынь курсивом (`direction:ltr; unicode-bidi:isolate`), дата —
+  отдельный LTR-остров `.obis-num` (иначе в арабском RTL «2025-12-25» собиралось задом
+  наперёд); кэш `benajarafe_obis_latin_v1` (24 ч), устаревшие `bj_obis_v2`, `bj_vn_v2`,
+  `bj_forcedsim` удаляются при старте (`LEGACY_KEYS`). Коммит **5e47420**; release
+  **v1.0.9** (versionCode 10, ключ `release-v2.jks`, подпись v2+v3, sha APK 665f517a…);
+  HA `?v=1.0.9`. Проверки: smoke 8×323, audit PASS, `node --check` OK, DOM-проверка
+  **92/92 PASS** (RTL-дата, симметричная сетка шапки на 390 px, ноль ошибок консоли).
 - **v1.0.8 (2026-12-08)** — арабский язык (`ar` / العربية) с полным RTL: `<html dir="rtl">`
   только для ar, панель кнопок языков, canvas, SVG-компас и числовые значения остаются LTR
   (`direction:ltr` + `unicode-bidi:isolate`); порядок кнопок **ES|EN|DE|DA|FR|中文|RU|العربية**,
