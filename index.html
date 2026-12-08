@@ -393,21 +393,6 @@ footer .fbtns{display:flex; gap:8px; flex-wrap:wrap;}
   .tabs button{font-size:.72rem; padding:8px 2px;}
   .controls .seg.seg-lang button{font-size:.72rem; padding:0 2px;}
 }
-/* ---------- десктоп ≥769px (v1.0.13): карточки одной вертикальной колонкой ----------
-   Раньше на широком экране карточки раскладывались сеткой auto-fit по 300 px: герой
-   занимал две колонки, широкие — весь ряд, а остальные вставали как придётся, и справа
-   оставались пустые клетки (на 1440 px ряд «барометр + 3 дыры»). Теперь контейнер
-   карточек каждой вкладки — одна центрированная колонка, как на телефоне: карточки
-   идут сверху вниз, каждая на всю ширину колонки, без дыр.
-   Селектор берёт только верхний уровень (внутри широких карточек есть свои .grid
-   для групп показателей — они остаются сетками). Шапка, вкладки и мобильная
-   раскладка (<=768px) не затронуты. */
-@media (min-width:769px){
-  section[role="tabpanel"] > .grid{
-    display:flex; flex-direction:column; gap:var(--gap);
-    width:100%; max-width:920px; margin:0 auto;
-  }
-}
 /* ---------- RTL (арабский العربية): текст справа налево ----------
    Зеркалятся только текстовые потоки. Canvas, SVG-компас, кнопки языков и
    числовые значения остаются LTR: координаты графиков и карты не должны
@@ -4594,11 +4579,7 @@ function selectTab(name) {
   ['current', 'sea', 'charts', 'agro', 'climate', 'fish'].forEach(p => { $('#panel-' + p).hidden = p !== name; });
   if (name === 'charts') drawMeteogram();
   if (name === 'climate') { drawClimateChart(); renderNormalsTable(); }
-  /* v1.0.13: барометр перерисовывается при каждом возврате на «Сейчас». Пока вкладка
-     скрыта, drawBaro видит clientWidth = 0 и рисует на ширину 280 px; после смены
-     размера окна на другой вкладке такой холст в широкой карточке десктопной колонки
-     растягивался бы втрое. */
-  if (name === 'current') { CloudMap.redrawAll(); drawBaro(); }
+  if (name === 'current') CloudMap.redrawAll();
   if (name === 'fish') renderFishing();
 }
 function renderAll() {
