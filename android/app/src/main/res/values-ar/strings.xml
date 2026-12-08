@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- Домашние виджеты для арабской локализации (RTL) -->
+    <string name="widget_small_label">بيناهارافي · مصغّر (2×1)</string>
+    <string name="widget_medium_label">بيناهارافي · شريط المعلومات (4×1)</string>
+    <string name="widget_large_label">بيناهارافي · توقعات (4×2)</string>
+    <string name="widget_feels">الإحساس %s°</string>
+    <string name="widget_sea">الماء %s°</string>
+    <string name="widget_wave">الموج %s م</string>
+</resources>

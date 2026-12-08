@@ -1,22 +1,28 @@
-// Паритет и покрытие ключей I18N во всех 7 языках index.html (без eval/vm, без запуска процессов).
+// Паритет и покрытие ключей I18N во всех 8 языках index.html (без eval/vm, без запуска процессов).
 // Запуск: node tools/smoke_i18n.js  — синтаксис проверять отдельно: извлечь <script> и node --check.
+// Полный аудит переводов (значения, RTL, aria, захардкоженные строки): node tools/audit_i18n.js
 const fs = require('fs');
 const path = require('path');
 const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
-const langs = ['ru', 'es', 'en', 'de', 'fr', 'da', 'zh'];
+const langs = ['ru', 'es', 'en', 'de', 'fr', 'da', 'zh', 'ar'];
 const starts = [];
 for (const L of langs) {
   const i = src.indexOf('\n' + L + ': {');
   if (i < 0) { console.error('SMOKE FAIL: no block ' + L); process.exit(1); }
   starts.push(i);
 }
+/* конец блока I18N: последний язык закрывается «}};» (своя {} + общая),
+   ищем ближайший из двух вариантов, иначе блок «съест» код после словаря */
+const lastStart = starts[starts.length - 1];
+const ends = [src.indexOf('\n};', lastStart), src.indexOf('\n}};', lastStart)].filter(x => x >= 0);
+const i18nEnd = ends.length ? Math.min(...ends) : src.indexOf('\n};', lastStart) + 3;
 const counts = {};
 for (let k = 0; k < langs.length; k++) {
   const from = starts[k];
-  const to = k + 1 < langs.length ? starts[k + 1] : src.indexOf('\n};', from);
+  const to = k + 1 < langs.length ? starts[k + 1] : i18nEnd;
   const block = src.slice(from, to);
-  counts[langs[k]] = new Set([...block.matchAll(/'([a-zA-Z][a-zA-Z0-9.]*)'\s*:/g)].map(x => x[1]));
+  counts[langs[k]] = new Set([...block.matchAll(/'([a-zA-Z][a-zA-Z0-9.\-]*)'\s*:/g)].map(x => x[1]));
 }
 const ref = counts.es;
 let parity = true;
