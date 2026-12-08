@@ -166,7 +166,11 @@ html[data-theme="hc"] .card{backdrop-filter:none;}
 }
 
 /* ---------- compass ---------- */
-.compass-wrap{display:flex; gap:14px; align-items:center; flex-wrap:wrap;}
+/* v1.0.13: циферблат по центру карточки, когда текст ветра переносится под него
+   (карточка уже 434 px: телефон, планшет, три колонки на десктопе) — раньше он
+   прижимался влево, справа оставалась пустая полоса. В широком ряду, где
+   циферблат и текст рядом, свободного места нет — там всё как было. */
+.compass-wrap{display:flex; gap:14px; align-items:center; flex-wrap:wrap; justify-content:center;}
 #compass{width:min(230px,60vw); height:auto; flex:0 0 auto;}
 .c-ring{fill:none; stroke:var(--border); stroke-width:2;}
 .c-tick{stroke:var(--muted); stroke-width:1.5;}
