@@ -61,122 +61,6 @@
 
 ---
 
-## EN
-
-**Benajarafe Terminal** is a self-contained single-file (`index.html`) meteorological,
-marine and climatic terminal for the village of **Benajarafe** (Vélez-Málaga, Axarquía,
-Málaga, Spain). No frameworks, bundlers or CDNs: pure HTML + CSS + Vanilla JS
-(Canvas 2D, Web Audio API, SVG, Fetch API, LocalStorage).
-
-### Features
-
-- **Live Open-Meteo forecast** (keyless open APIs): current conditions, 14 days hourly
-  and daily, sunrise/sunset, UV index with safe sun time for 4 skin phototypes.
-- **Alborán Sea**: wave height and period, swell, sea surface temperature, currents,
-  automatic beach flag (green/yellow/red) with advice for swimming, SUP, kayaking
-  and shore fishing; `AVISO COSTERO: MAREJADA EN ALBORÁN` badge when waves exceed 1.5 m.
-- **Axarquía wind detector**: Terral (dry foehn), Levante (humid onshore), Poniente
-  (ocean breeze), sea breeze and calm — with fire/heat load index.
-- **Cloud cover & fronts map**: 3×3 point grid (9 points) in a single multi-point
-  request with 4 fields, sequential fetch after the main ones (450 ms delay),
-  `referrerPolicy: no-referrer`, 30-minute localStorage cache and a single-point
-  fallback on rate limits; Esri Dark Gray basemap, bilinear interpolation of the
-  cloud field, wind particles, +48 h timeline with playback, layers (all clouds /
-  low level / precipitation), offline vector coastline fallback.
-- **Agro & eco monitoring**: European AQI, PM10/PM2.5, Saharan dust (calima), olive
-  and grass pollen, ET₀ and comfort index for subtropical crops (avocado, mango, olive).
-- **Climate archive**: 12-month normals with forecast overlay.
-- **Procedural surf and wind audio** (Web Audio API) synced to real wave height.
-- **Native Android home widgets**: three sizes (2×1 compact, 4×1 info bar, 4×2 card
-  with +3…+12 h forecast), Axarquía wind and Alborán sea temperature; offline shows
-  the last saved values.
-- **Fishing forecast tab (Benajarafe – Chilches)**: live bite index with a 48 h chart
-  and Solunar windows, real-time ranking of 10 target species and Andalusian fishing rules.
-- **UNESCO OBIS science records**: the sector's species list comes from the open OBIS
-  database with its **original Latin scientific names** (italic, LTR-isolated), filtered
-  to concrete species only (rank *Species* — no genera or families), with record counts
-  and the latest observation date; 24 h cache, sorted by number of records.
-- **One honest data mode**: only real Open-Meteo data, never a simulator — the badge and
-  the telemetry inspector state plainly whether the feed is live, partial or failed.
-- Interface in **8 languages (ES / EN / DE / DA / FR / 中文 / RU / العربية)**, Arabic with full
-  RTL layout and LTR islands for canvas, compass, charts and numbers; units
-  °C·km/h·hPa ↔ °F·knots·mmHg, microzones Costa (2 m) / Loma (50 m) / Alto (145 m),
-  themes Auto Sky / Dark Glass / High-Contrast.
-
-### Run
-
-Open `index.html` in any modern browser — or use the live demo above.
-Without internet the terminal shows a red notification with the exact error text;
-there is no offline demo mode — the feed is always the real one.
-
-### Data sources
-
-- Weather: `api.open-meteo.com/v1/forecast` (timezone Europe/Madrid)
-- Marine: `marine-api.open-meteo.com/v1/marine`
-- Air quality: `air-quality-api.open-meteo.com/v1/air-quality`
-- Species records: `api.obis.org/v3/checklist` + `api.obis.org/v3/occurrence` (UNESCO OBIS)
-- Map basemap: Esri World Dark Gray Base (keyless)
-
----
-
-## RU
-
-**Benajarafe Terminal** — автономный однофайловый (`index.html`) метеорологический,
-морской и климатологический терминал для поселения **Бенахарафе** (муниципалитет Vélez-Málaga,
-комарка Axarquía, провинция Málaga, Испания). Без фреймворков, сборщиков и CDN:
-чистый HTML + CSS + Vanilla JS (Canvas 2D, Web Audio API, SVG, Fetch API, LocalStorage).
-
-### Возможности
-
-- **Живой прогноз Open-Meteo** (открытые API без ключа): текущая погода, 14 дней
-  почасово и по дням, восход/закат, УФ-индекс с безопасным временем для 4 фототипов кожи.
-- **Море Альборана**: высота и период волн, зыбь, температура воды, течение,
-  автоматический флаг пляжа (зелёный/жёлтый/красный) и рекомендация для купания,
-  SUP, каякинга и рыбалки; бейдж `AVISO COSTERO: MAREJADA EN ALBORÁN` при волне > 1,5 м.
-- **Детектор локальных ветров Аксаркии**: Terral (сухой фёновый), Levante (влажный нагон),
-  Poniente (океанский), морской бриз и штиль — с пожарной/тепловой нагрузкой.
-- **Карта облачности и фронтов**: сетка 3×3 (9 точек) одним multi-point запросом
-  с 4 полями, последовательная загрузка после основных (+450 мс), `referrerPolicy: no-referrer`,
-  кэш в localStorage на 30 минут и одноточечный резерв при лимитах; подложка Esri Dark Gray,
-  билинейная интерполяция поля облачности, ветровые частицы, таймлайн +48 ч с проигрыванием,
-  слои «облака / нижний ярус / осадки», оффлайн-контур берега.
-- **Агро- и эко-мониторинг**: European AQI, PM10/PM2.5, пыль Сахары (калима), пыльца оливы
-  и злаков, ET₀ и комфорт субтропических культур (авокадо, манго, олива).
-- **Климатологический архив**: нормы 12 месяцев с наложением прогноза.
-- **Звук прибоя и ветра** на Web Audio API, синхронный с реальной высотой волн.
-- **Нативные виджеты Android**: три размера (2×1 «Компактный», 4×1 «Полоса»,
-  4×2 «Прогноз») с ветром Аксаркии и температурой воды Альборана; оффлайн —
-  последние сохранённые значения.
-- **Вкладка рыбалки (Бенахарафе – Чилчес)**: живой индекс клёва с 48-часовым
-  графиком и Solunar-окнами, рейтинг 10 видов в реальном времени и памятка
-  рыболова Андалусии.
-- **Научные фиксации UNESCO OBIS**: список видов сектора берётся из открытой базы OBIS
-  с **оригинальными латинскими названиями** (курсив, LTR-остров), отфильтрован до
-  конкретных видов (ранг *Species*, без родов и семейств), с числом записей и датой
-  последней фиксации; кэш 24 ч, сортировка по числу записей.
-- **Один честный режим данных**: только реальные Open-Meteo, никакого симулятора —
-  бейдж и инспектор телеметрии прямо говорят, живой фид, частичный или ошибка.
-- Интерфейс на **8 языках (ES / EN / DE / DA / FR / 中文 / RU / العربية)**, арабский с полным
-  RTL и LTR-островами для canvas, компаса, графиков и чисел; единицы °C·км/ч·гПа ↔
-  °F·узлы·мм рт. ст., микрозоны Costa (2 м) / Loma (50 м) / Alto (145 м),
-  темы Auto Sky / Dark Glass / High-Contrast.
-
-### Запуск
-
-Откройте `index.html` в любом современном браузере — либо используйте живую демо-версию выше.
-При отсутствии интернета терминал честно показывает красное уведомление с текстом ошибки;
-офлайн-демо-режима нет — данные всегда только реальные.
-
-### Данные
-
-- Погода: `api.open-meteo.com/v1/forecast` (timezone Europe/Madrid)
-- Море: `marine-api.open-meteo.com/v1/marine`
-- Воздух: `air-quality-api.open-meteo.com/v1/air-quality`
-- Фиксации видов: `api.obis.org/v3/checklist` + `api.obis.org/v3/occurrence` (UNESCO OBIS)
-- Подложка карты: Esri World Dark Gray Base (без ключа)
-
----
-
 ## ES
 
 **Benajarafe Terminal** es un terminal meteorológico, marino y climático autónomo en un
@@ -241,6 +125,64 @@ no existe modo demo sin conexión: el flujo es siempre el real.
 
 ---
 
+## EN
+
+**Benajarafe Terminal** is a self-contained single-file (`index.html`) meteorological,
+marine and climatic terminal for the village of **Benajarafe** (Vélez-Málaga, Axarquía,
+Málaga, Spain). No frameworks, bundlers or CDNs: pure HTML + CSS + Vanilla JS
+(Canvas 2D, Web Audio API, SVG, Fetch API, LocalStorage).
+
+### Features
+
+- **Live Open-Meteo forecast** (keyless open APIs): current conditions, 14 days hourly
+  and daily, sunrise/sunset, UV index with safe sun time for 4 skin phototypes.
+- **Alborán Sea**: wave height and period, swell, sea surface temperature, currents,
+  automatic beach flag (green/yellow/red) with advice for swimming, SUP, kayaking
+  and shore fishing; `AVISO COSTERO: MAREJADA EN ALBORÁN` badge when waves exceed 1.5 m.
+- **Axarquía wind detector**: Terral (dry foehn), Levante (humid onshore), Poniente
+  (ocean breeze), sea breeze and calm — with fire/heat load index.
+- **Cloud cover & fronts map**: 3×3 point grid (9 points) in a single multi-point
+  request with 4 fields, sequential fetch after the main ones (450 ms delay),
+  `referrerPolicy: no-referrer`, 30-minute localStorage cache and a single-point
+  fallback on rate limits; Esri Dark Gray basemap, bilinear interpolation of the
+  cloud field, wind particles, +48 h timeline with playback, layers (all clouds /
+  low level / precipitation), offline vector coastline fallback.
+- **Agro & eco monitoring**: European AQI, PM10/PM2.5, Saharan dust (calima), olive
+  and grass pollen, ET₀ and comfort index for subtropical crops (avocado, mango, olive).
+- **Climate archive**: 12-month normals with forecast overlay.
+- **Procedural surf and wind audio** (Web Audio API) synced to real wave height.
+- **Native Android home widgets**: three sizes (2×1 compact, 4×1 info bar, 4×2 card
+  with +3…+12 h forecast), Axarquía wind and Alborán sea temperature; offline shows
+  the last saved values.
+- **Fishing forecast tab (Benajarafe – Chilches)**: live bite index with a 48 h chart
+  and Solunar windows, real-time ranking of 10 target species and Andalusian fishing rules.
+- **UNESCO OBIS science records**: the sector's species list comes from the open OBIS
+  database with its **original Latin scientific names** (italic, LTR-isolated), filtered
+  to concrete species only (rank *Species* — no genera or families), with record counts
+  and the latest observation date; 24 h cache, sorted by number of records.
+- **One honest data mode**: only real Open-Meteo data, never a simulator — the badge and
+  the telemetry inspector state plainly whether the feed is live, partial or failed.
+- Interface in **8 languages (ES / EN / DE / DA / FR / 中文 / RU / العربية)**, Arabic with full
+  RTL layout and LTR islands for canvas, compass, charts and numbers; units
+  °C·km/h·hPa ↔ °F·knots·mmHg, microzones Costa (2 m) / Loma (50 m) / Alto (145 m),
+  themes Auto Sky / Dark Glass / High-Contrast.
+
+### Run
+
+Open `index.html` in any modern browser — or use the live demo above.
+Without internet the terminal shows a red notification with the exact error text;
+there is no offline demo mode — the feed is always the real one.
+
+### Data sources
+
+- Weather: `api.open-meteo.com/v1/forecast` (timezone Europe/Madrid)
+- Marine: `marine-api.open-meteo.com/v1/marine`
+- Air quality: `air-quality-api.open-meteo.com/v1/air-quality`
+- Species records: `api.obis.org/v3/checklist` + `api.obis.org/v3/occurrence` (UNESCO OBIS)
+- Map basemap: Esri World Dark Gray Base (keyless)
+
+---
+
 ## DE
 
 **Benajarafe Terminal** ist ein eigenständiges Terminal in einer einzigen Datei (`index.html`)
@@ -299,6 +241,65 @@ einen Offline-Demomodus gibt es nicht — der Datenstrom ist immer der echte.
 - Luftqualität: `air-quality-api.open-meteo.com/v1/air-quality`
 - Artenfunde: `api.obis.org/v3/checklist` + `api.obis.org/v3/occurrence` (UNESCO OBIS)
 - Kartenhintergrund: Esri World Dark Gray Base (ohne Schlüssel)
+
+---
+
+## DA
+
+**Benajarafe Terminal** er en selvstændig meteorologisk, maritim og klimaterminal i én
+eneste fil (`index.html`) til landsbyen **Benajarafe** (Vélez-Málaga, Axarquía, Málaga,
+Spanien). Uden frameworks, bundlere eller CDNs: ren HTML + CSS + Vanilla JS
+(Canvas 2D, Web Audio API, SVG, Fetch API, LocalStorage).
+
+### Funktioner
+
+- **Live-varsel fra Open-Meteo** (nøglefri åbne APIs): aktuelle forhold, 14 dage
+  timevis og dagligt, solop- og solnedgang, UV-indeks med sikker soltid for 4 hudtyper.
+- **Alborán-havet**: bølgehøjde og -periode, swell, havtemperatur, strøm, automatisk
+  strandflag (grøn/gul/rød) med anbefalinger til badning, SUP, kajak og kystfiskeri;
+  `AVISO COSTERO: MAREJADA EN ALBORÁN`-badge når bølger overstiger 1,5 m.
+- **Detektor for lokale vinde i Axarquía**: Terral (tør fohn), Levante (fugtig
+  landbrise), Poniente (havsbrise), søbrise og stilde — med brand-/hedelast-indeks.
+- **Skydækket og frontkort**: 3×3-punktrute (9 punkter) i én multi-point-forespørgsel
+  med 4 felter, sekventiel indlæsning efter de primære (+450 ms),
+  `referrerPolicy: no-referrer`, 30-minutters localStorage-cache og punktfallback ved
+  grænser; Esri Dark Gray-basemap, bilineær interpolation af skyfeltet, vindpartikler,
+  +48 t-tidslinje med afspilning, lag (alle skyer / lavt niveau / nedbør),
+  offline kontur af kysten.
+- **Agro- og økoområdestyring**: European AQI, PM10/PM2.5, sahara-støv (calima),
+  oliven- og græsser-pollen, ET₀ og komfort-indeks for subtropiske afgrøder
+  (avocado, mango, oliven).
+- **Klimaarkiv**: 12-måneders normaler med fremskrivningsoverlejring.
+- **Procedural bølge- og vindlyd** (Web Audio API) synkroniseret med reel bølgehøjde.
+- **Native Android-hjemmeskærms-widgets**: tre størrelser (2×1 kompakt, 4×1
+  informationslinje, 4×2 kort med +3…+12 t-varsel), Axarquía-vind og
+  Alborán-havtemperatur; offline vises de sidste gemte værdier.
+- **Fiskeri-fane (Benajarafe – Chilches)**: live bid-index med 48-t-graf og
+  Solunar-vinduer, realtidsrangering af 10 målfisk og andalusiske fiskereregler.
+- **UNESCO OBIS-forskningsfund**: sektorens artsliste kommer fra den åbne OBIS-database
+  med sine **originale latinske videnskabelige navne** (kursiv, LTR-ø), filtreret til
+  konkrete arter (rang *Species*, ingen slægter eller familier), med fundtal og dato for
+  sidste observation; 24-t-cache, sortering efter antal fund.
+- **Én ærlig datatilstand**: kun rigtige Open-Meteo-data, aldrig en simulator; badge og
+  telemetri-inspektor viser klart, om strømmen er live, delvis eller fejler.
+- Grænseflade på **8 sprog (ES / EN / DE / DA / FR / 中文 / RU / العربية)**, arabisk med fuld
+  RTL og LTR-øer til canvas, kompas, grafer og tal; enheder °C·km/t·hPa ↔ °F·knob·mmHg,
+  mikrozonar Costa (2 m) / Loma (50 m) / Alto (145 m), temaer Auto Sky / Dark Glass /
+  High-Contrast.
+
+### Brug
+
+Åbn `index.html` i en moderne browser — eller brug live-demoen ovenfor.
+Uden internet viser terminalen en rød meddelelse med den nøjagtige fejltekst;
+der findes ingen offline-demotilstand — strømmen er altid den rigtige.
+
+### Datakilder
+
+- Vejr: `api.open-meteo.com/v1/forecast` (tidszone Europe/Madrid)
+- Hav: `marine-api.open-meteo.com/v1/marine`
+- Luftkvalitet: `air-quality-api.open-meteo.com/v1/air-quality`
+- Artsfund: `api.obis.org/v3/checklist` + `api.obis.org/v3/occurrence` (UNESCO OBIS)
+- Kortbaggrund: Esri World Dark Gray Base (uden nøgle)
 
 ---
 
@@ -367,65 +368,6 @@ il n'existe aucun mode démo hors ligne : le flux est toujours le réel.
 
 ---
 
-## DA
-
-**Benajarafe Terminal** er en selvstændig meteorologisk, maritim og klimaterminal i én
-eneste fil (`index.html`) til landsbyen **Benajarafe** (Vélez-Málaga, Axarquía, Málaga,
-Spanien). Uden frameworks, bundlere eller CDNs: ren HTML + CSS + Vanilla JS
-(Canvas 2D, Web Audio API, SVG, Fetch API, LocalStorage).
-
-### Funktioner
-
-- **Live-varsel fra Open-Meteo** (nøglefri åbne APIs): aktuelle forhold, 14 dage
-  timevis og dagligt, solop- og solnedgang, UV-indeks med sikker soltid for 4 hudtyper.
-- **Alborán-havet**: bølgehøjde og -periode, swell, havtemperatur, strøm, automatisk
-  strandflag (grøn/gul/rød) med anbefalinger til badning, SUP, kajak og kystfiskeri;
-  `AVISO COSTERO: MAREJADA EN ALBORÁN`-badge når bølger overstiger 1,5 m.
-- **Detektor for lokale vinde i Axarquía**: Terral (tør fohn), Levante (fugtig
-  landbrise), Poniente (havsbrise), søbrise og stilde — med brand-/hedelast-indeks.
-- **Skydækket og frontkort**: 3×3-punktrute (9 punkter) i én multi-point-forespørgsel
-  med 4 felter, sekventiel indlæsning efter de primære (+450 ms),
-  `referrerPolicy: no-referrer`, 30-minutters localStorage-cache og punktfallback ved
-  grænser; Esri Dark Gray-basemap, bilineær interpolation af skyfeltet, vindpartikler,
-  +48 t-tidslinje med afspilning, lag (alle skyer / lavt niveau / nedbør),
-  offline kontur af kysten.
-- **Agro- og økoområdestyring**: European AQI, PM10/PM2.5, sahara-støv (calima),
-  oliven- og græsser-pollen, ET₀ og komfort-indeks for subtropiske afgrøder
-  (avocado, mango, oliven).
-- **Klimaarkiv**: 12-måneders normaler med fremskrivningsoverlejring.
-- **Procedural bølge- og vindlyd** (Web Audio API) synkroniseret med reel bølgehøjde.
-- **Native Android-hjemmeskærms-widgets**: tre størrelser (2×1 kompakt, 4×1
-  informationslinje, 4×2 kort med +3…+12 t-varsel), Axarquía-vind og
-  Alborán-havtemperatur; offline vises de sidste gemte værdier.
-- **Fiskeri-fane (Benajarafe – Chilches)**: live bid-index med 48-t-graf og
-  Solunar-vinduer, realtidsrangering af 10 målfisk og andalusiske fiskereregler.
-- **UNESCO OBIS-forskningsfund**: sektorens artsliste kommer fra den åbne OBIS-database
-  med sine **originale latinske videnskabelige navne** (kursiv, LTR-ø), filtreret til
-  konkrete arter (rang *Species*, ingen slægter eller familier), med fundtal og dato for
-  sidste observation; 24-t-cache, sortering efter antal fund.
-- **Én ærlig datatilstand**: kun rigtige Open-Meteo-data, aldrig en simulator; badge og
-  telemetri-inspektor viser klart, om strømmen er live, delvis eller fejler.
-- Grænseflade på **8 sprog (ES / EN / DE / DA / FR / 中文 / RU / العربية)**, arabisk med fuld
-  RTL og LTR-øer til canvas, kompas, grafer og tal; enheder °C·km/t·hPa ↔ °F·knob·mmHg,
-  mikrozonar Costa (2 m) / Loma (50 m) / Alto (145 m), temaer Auto Sky / Dark Glass /
-  High-Contrast.
-
-### Brug
-
-Åbn `index.html` i en moderne browser — eller brug live-demoen ovenfor.
-Uden internet viser terminalen en rød meddelelse med den nøjagtige fejltekst;
-der findes ingen offline-demotilstand — strømmen er altid den rigtige.
-
-### Datakilder
-
-- Vejr: `api.open-meteo.com/v1/forecast` (tidszone Europe/Madrid)
-- Hav: `marine-api.open-meteo.com/v1/marine`
-- Luftkvalitet: `air-quality-api.open-meteo.com/v1/air-quality`
-- Artsfund: `api.obis.org/v3/checklist` + `api.obis.org/v3/occurrence` (UNESCO OBIS)
-- Kortbaggrund: Esri World Dark Gray Base (uden nøgle)
-
----
-
 ## ZH
 
 **Benajarafe Terminal** 是一个自包含单文件（`index.html`）气象、海洋与气候终端，
@@ -476,6 +418,64 @@ der findes ingen offline-demotilstand — strømmen er altid den rigtige.
 - 空气质量：`air-quality-api.open-meteo.com/v1/air-quality`
 - 物种记录：`api.obis.org/v3/checklist` + `api.obis.org/v3/occurrence`（UNESCO OBIS）
 - 地图底图：Esri World Dark Gray Base（无密钥）
+
+---
+
+## RU
+
+**Benajarafe Terminal** — автономный однофайловый (`index.html`) метеорологический,
+морской и климатологический терминал для поселения **Бенахарафе** (муниципалитет Vélez-Málaga,
+комарка Axarquía, провинция Málaga, Испания). Без фреймворков, сборщиков и CDN:
+чистый HTML + CSS + Vanilla JS (Canvas 2D, Web Audio API, SVG, Fetch API, LocalStorage).
+
+### Возможности
+
+- **Живой прогноз Open-Meteo** (открытые API без ключа): текущая погода, 14 дней
+  почасово и по дням, восход/закат, УФ-индекс с безопасным временем для 4 фототипов кожи.
+- **Море Альборана**: высота и период волн, зыбь, температура воды, течение,
+  автоматический флаг пляжа (зелёный/жёлтый/красный) и рекомендация для купания,
+  SUP, каякинга и рыбалки; бейдж `AVISO COSTERO: MAREJADA EN ALBORÁN` при волне > 1,5 м.
+- **Детектор локальных ветров Аксаркии**: Terral (сухой фёновый), Levante (влажный нагон),
+  Poniente (океанский), морской бриз и штиль — с пожарной/тепловой нагрузкой.
+- **Карта облачности и фронтов**: сетка 3×3 (9 точек) одним multi-point запросом
+  с 4 полями, последовательная загрузка после основных (+450 мс), `referrerPolicy: no-referrer`,
+  кэш в localStorage на 30 минут и одноточечный резерв при лимитах; подложка Esri Dark Gray,
+  билинейная интерполяция поля облачности, ветровые частицы, таймлайн +48 ч с проигрыванием,
+  слои «облака / нижний ярус / осадки», оффлайн-контур берега.
+- **Агро- и эко-мониторинг**: European AQI, PM10/PM2.5, пыль Сахары (калима), пыльца оливы
+  и злаков, ET₀ и комфорт субтропических культур (авокадо, манго, олива).
+- **Климатологический архив**: нормы 12 месяцев с наложением прогноза.
+- **Звук прибоя и ветра** на Web Audio API, синхронный с реальной высотой волн.
+- **Нативные виджеты Android**: три размера (2×1 «Компактный», 4×1 «Полоса»,
+  4×2 «Прогноз») с ветром Аксаркии и температурой воды Альборана; оффлайн —
+  последние сохранённые значения.
+- **Вкладка рыбалки (Бенахарафе – Чилчес)**: живой индекс клёва с 48-часовым
+  графиком и Solunar-окнами, рейтинг 10 видов в реальном времени и памятка
+  рыболова Андалусии.
+- **Научные фиксации UNESCO OBIS**: список видов сектора берётся из открытой базы OBIS
+  с **оригинальными латинскими названиями** (курсив, LTR-остров), отфильтрован до
+  конкретных видов (ранг *Species*, без родов и семейств), с числом записей и датой
+  последней фиксации; кэш 24 ч, сортировка по числу записей.
+- **Один честный режим данных**: только реальные Open-Meteo, никакого симулятора —
+  бейдж и инспектор телеметрии прямо говорят, живой фид, частичный или ошибка.
+- Интерфейс на **8 языках (ES / EN / DE / DA / FR / 中文 / RU / العربية)**, арабский с полным
+  RTL и LTR-островами для canvas, компаса, графиков и чисел; единицы °C·км/ч·гПа ↔
+  °F·узлы·мм рт. ст., микрозоны Costa (2 м) / Loma (50 м) / Alto (145 м),
+  темы Auto Sky / Dark Glass / High-Contrast.
+
+### Запуск
+
+Откройте `index.html` в любом современном браузере — либо используйте живую демо-версию выше.
+При отсутствии интернета терминал честно показывает красное уведомление с текстом ошибки;
+офлайн-демо-режима нет — данные всегда только реальные.
+
+### Данные
+
+- Погода: `api.open-meteo.com/v1/forecast` (timezone Europe/Madrid)
+- Море: `marine-api.open-meteo.com/v1/marine`
+- Воздух: `air-quality-api.open-meteo.com/v1/air-quality`
+- Фиксации видов: `api.obis.org/v3/checklist` + `api.obis.org/v3/occurrence` (UNESCO OBIS)
+- Подложка карты: Esri World Dark Gray Base (без ключа)
 
 ---
 
