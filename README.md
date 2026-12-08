@@ -2,7 +2,7 @@
 
 ## 📱 Download for Android (.apk) · Descargar para Android
 
-**[⬇️ benajarafe-weather-v1.0.10.apk — direct download link · enlace directo](https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.10.apk)**
+**[⬇️ benajarafe-weather-v1.0.11.apk — direct download link · enlace directo](https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.11.apk)**
 
 - **EN:** Signed release APK (Capacitor wrapper of the terminal, APK Signature Scheme v2/v3).
   Installs on Android 7.0+; allow "unknown sources" if prompted.
@@ -17,17 +17,21 @@
 
 ## 🌍 Multilanguage support · Soporte multilingüe
 
-**Multilanguage support: ES / EN / DE / DA / FR / 中文 / RU / العربية**
+**Multilanguage support: ES / EN / DE / DA / FR / IT / 中文 / RU / العربية**
 
-- **EN — 8 languages**, switchable from the header (button order `ES | EN | DE | DA | FR | 中文 | RU | العربية`),
+- **EN — 9 languages**, switchable from the header (button order `ES | EN | DE | DA | FR | IT | 中文 | RU | العربية`),
   default **ES**; the choice is stored in LocalStorage. Units (°C·km/h·hPa ↔ °F·knots·mmHg),
   months, WMO codes, wind classes and even the native Android widget labels are localized.
 - **EN — Arabic (`العربية`) ships full RTL support:** `<html dir="rtl">` mirrors the whole layout, panels and buttons, while the canvas cloud map, the wind compass, the charts and all numeric values stay LTR islands (`direction: ltr` + `unicode-bidi: isolate`) — so dates like `2025-12-25` and readings never render reversed.
-- **ES — 8 idiomas**, conmutable desde la cabecera (orden de botones
-  `ES | EN | DE | DA | FR | 中文 | RU | العربية`), por defecto **es**; las unidades (°C·km/h·hPa ↔
+- **ES — 9 idiomas**, conmutable desde la cabecera (orden de botones
+  `ES | EN | DE | DA | FR | IT | 中文 | RU | العربية`), por defecto **es**; las unidades (°C·km/h·hPa ↔
   °F·nudos·mmHg), los meses, los códigos WMO, las clases de viento y hasta las etiquetas de los
   widgets nativos de Android están traducidas.
 - **ES — Árabe (`العربية`) con soporte RTL completo:** `<html dir="rtl">` refleja todo el diseño, paneles y botones, mientras el mapa de nubes en canvas, la brújula del viento, las gráficas y todos los valores numéricos permanecen como islas LTR (`direction: ltr` + `unicode-bidi: isolate`): las fechas como `2025-12-25` nunca se invierten.
+- **IT — 9 lingue**, selezionabili dall’intestazione (ordine dei pulsanti `ES | EN | DE | DA | FR | IT | 中文 | RU | العربية`),
+  predefinito **es**; la scelta resta in LocalStorage. Unità (°C·km/h·hPa ↔ °F·nodi·mmHg),
+  mesi, codici WMO, classi di vento e persino le etichette dei widget Android sono tradotte.
+- **IT — Arabo (`العربية`) con supporto RTL completo:** `<html dir="rtl">` specchia l’intero layout, i pannelli e i pulsanti, mentre la mappa delle nubi su canvas, la bussola del vento, i grafici e tutti i valori numerici restano isolotti LTR (`direction: ltr` + `unicode-bidi: isolate`): le date come `2025-12-25` non si invertono mai.
 
 ## 🖼 Showcase · Escaparate
 
@@ -39,9 +43,9 @@
       <a href="https://elatroniks-sudo.github.io/benajarafe-weather/">elatroniks-sudo.github.io/benajarafe-weather</a>
     </td>
     <td align="center" width="50%">
-      <a href="https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.10.apk"><img src="assets/qr/qr-apk.png" width="180" alt="QR: Android APK v1.0.10"></a><br>
-      <b>Android app (Signed APK v1.0.10) · Aplicación Android (APK firmado v1.0.10)</b><br>
-      <a href="https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.10.apk">⬇️ benajarafe-weather-v1.0.10.apk</a>
+      <a href="https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.11.apk"><img src="assets/qr/qr-apk.png" width="180" alt="QR: Android APK v1.0.11"></a><br>
+      <b>Android app (Signed APK v1.0.11) · Aplicación Android (APK firmado v1.0.11)</b><br>
+      <a href="https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.11.apk">⬇️ benajarafe-weather-v1.0.11.apk</a>
     </td>
   </tr>
 </table>
@@ -104,7 +108,7 @@ Málaga, España). Sin frameworks, bundlers ni CDNs: HTML + CSS + Vanilla JS pur
   registros y fecha de la última observación; caché de 24 h, orden por nº de registros.
 - **Un único modo de datos honesto**: solo datos reales de Open-Meteo, nunca un simulador;
   el distintivo y el inspector de telemetría indican si el flujo está en vivo, parcial o caído.
-- Interfaz en **8 idiomas (ES / EN / DE / DA / FR / 中文 / RU / العربية)**, el árabe con RTL
+- Interfaz en **9 idiomas (ES / EN / DE / DA / FR / IT / 中文 / RU / العربية)**, el árabe con RTL
   completo e islas LTR para canvas, brújula, gráficas y números; unidades
   °C·km/h·hPa ↔ °F·nudos·mmHg, microzonas Costa (2 m) / Loma (50 m) / Alto (145 m),
   temas Auto Sky / Dark Glass / High-Contrast.
@@ -162,7 +166,7 @@ Málaga, Spain). No frameworks, bundlers or CDNs: pure HTML + CSS + Vanilla JS
   and the latest observation date; 24 h cache, sorted by number of records.
 - **One honest data mode**: only real Open-Meteo data, never a simulator — the badge and
   the telemetry inspector state plainly whether the feed is live, partial or failed.
-- Interface in **8 languages (ES / EN / DE / DA / FR / 中文 / RU / العربية)**, Arabic with full
+- Interface in **9 languages (ES / EN / DE / DA / FR / IT / 中文 / RU / العربية)**, Arabic with full
   RTL layout and LTR islands for canvas, compass, charts and numbers; units
   °C·km/h·hPa ↔ °F·knots·mmHg, microzones Costa (2 m) / Loma (50 m) / Alto (145 m),
   themes Auto Sky / Dark Glass / High-Contrast.
@@ -223,7 +227,7 @@ Spanien). Ohne Frameworks, Bundler oder CDNs: reines HTML + CSS + Vanilla JS
   nach Fundanzahl.
 - **Ein ehrlicher Datenmodus**: nur echte Open-Meteo-Daten, niemals ein Simulator; Badge
   und Telemetrie-Inspector zeigen klar, ob der Live-Stream läuft, teilweise oder ausfällt.
-- Oberfläche in **8 Sprachen (ES / EN / DE / DA / FR / 中文 / RU / العربية)**, Arabisch mit
+- Oberfläche in **9 Sprachen (ES / EN / DE / DA / FR / IT / 中文 / RU / العربية)**, Arabisch mit
   vollständigem RTL und LTR-Inseln für Canvas, Kompass, Charts und Zahlen; Einheiten
   °C·km/h·hPa ↔ °F·Knoten·mmHg, Mikrozonaden Costa (2 m) / Loma (50 m) / Alto (145 m),
   Themen Auto Sky / Dark Glass / High-Contrast.
@@ -282,7 +286,7 @@ Spanien). Uden frameworks, bundlere eller CDNs: ren HTML + CSS + Vanilla JS
   sidste observation; 24-t-cache, sortering efter antal fund.
 - **Én ærlig datatilstand**: kun rigtige Open-Meteo-data, aldrig en simulator; badge og
   telemetri-inspektor viser klart, om strømmen er live, delvis eller fejler.
-- Grænseflade på **8 sprog (ES / EN / DE / DA / FR / 中文 / RU / العربية)**, arabisk med fuld
+- Grænseflade på **9 sprog (ES / EN / DE / DA / FR / IT / 中文 / RU / العربية)**, arabisk med fuld
   RTL og LTR-øer til canvas, kompas, grafer og tal; enheder °C·km/t·hPa ↔ °F·knob·mmHg,
   mikrozonar Costa (2 m) / Loma (50 m) / Alto (145 m), temaer Auto Sky / Dark Glass /
   High-Contrast.
@@ -347,7 +351,7 @@ Axarquía, Málaga, Espagne). Sans frameworks, bundlers ni CDN : HTML + CSS + Va
 - **Un seul mode de données honnête** : uniquement des données Open-Meteo réelles, jamais
   un simulateur ; le badge et l'inspecteur de télémétrie indiquent si le flux est en
   direct, partiel ou en échec.
-- Interface en **8 langues (ES / EN / DE / DA / FR / 中文 / RU / العربية)**, l'arabe avec RTL
+- Interface en **9 langues (ES / EN / DE / DA / FR / IT / 中文 / RU / العربية)**, l'arabe avec RTL
   complet et îlots LTR pour le canvas, la boussole, les graphiques et les chiffres ;
   unités °C·km/h·hPa ↔ °F·nœuds·mmHg, microzones Costa (2 m) / Loma (50 m) / Alto (145 m),
   thèmes Auto Sky / Dark Glass / High-Contrast.
@@ -365,6 +369,73 @@ il n'existe aucun mode démo hors ligne : le flux est toujours le réel.
 - Qualité de l'air : `air-quality-api.open-meteo.com/v1/air-quality`
 - Relevés d'espèces : `api.obis.org/v3/checklist` + `api.obis.org/v3/occurrence` (UNESCO OBIS)
 - Fond de carte : Esri World Dark Gray Base (sans clé)
+
+---
+
+## IT
+
+**Benajarafe Terminal** è un terminale meteorologico, marino e climatico autonomo in un
+solo file (`index.html`) per il villaggio di **Benajarafe** (Vélez-Málaga, Axarquía,
+Málaga, Spagna). Senza framework, bundler o CDN: HTML + CSS + Vanilla JS puro
+(Canvas 2D, Web Audio API, SVG, Fetch API, LocalStorage).
+
+### Funzioni
+
+- **Previsione in tempo reale Open-Meteo** (API aperte senza chiave): condizioni attuali,
+  14 giorni per ore e per giorno, alba e tramonto, indice UV con tempo di esposizione
+  sicuro per 4 fototipi di pelle.
+- **Mare di Alborán**: altezza e periodo delle onde, onda lunga, temperatura dell’acqua,
+  correnti, semaforo della spiaggia automatico (verde/giallo/rosso) con consigli per
+  nuoto, SUP, kayak e pesca dalla riva; badge `AVISO COSTERO: MAREJADA EN ALBORÁN`
+  quando le onde superano 1,5 m.
+- **Rilevatore dei venti locali dell’Axarquía**: Terral (foehn secco), Levante (onshore
+  umido), Poniente (brezza oceanica), brezza marina e calma — con indice di carico di
+  incendio e calore.
+- **Mappa delle nubi e dei fronti**: griglia 3×3 (9 punti) in un’unica richiesta
+  multi-punto con 4 campi, caricamento sequenziale dopo le richieste principali
+  (ritardo 450 ms), `referrerPolicy: no-referrer`, cache di 30 minuti in localStorage
+  e riserva a punto singolo in caso di limiti; sfondo Esri Dark Gray, interpolazione
+  bilineare del campo delle nubi, particelle di vento, linea del tempo +48 h con
+  riproduzione, livelli (tutte le nuvole / nubi basse / precipitazioni) e linea di
+  costa vettoriale offline.
+- **Monitoraggio agro e ambientale**: European AQI, PM10/PM2.5, polvere sahariana
+  (calima), polline di olivo e graminacee, ET₀ e indice di comfort per colture
+  subtropicali (avocado, mango, olivo).
+- **Archivio climatico**: normali di 12 mesi con sovrapposizione della previsione.
+- **Audio procedurale di mare e vento** (Web Audio API) sincronizzato con l’altezza reale delle onde.
+- **Widget nativi Android**: tre formati (2×1 compatto, 4×1 barra info, 4×2 scheda con
+  previsione +3…+12 h), vento dell’Axarquía e temperatura del mare di Alborán; offline
+  mostra gli ultimi valori salvati.
+- **Scheda della pesca (Benajarafe – Chilches)**: indice di abboccata in tempo reale con
+  grafico a 48 h e finestre solunari (Picco principale / Picco secondario), classifica in
+  tempo reale di 10 specie — nome italiano e spagnolo di mercato, come «Orata (Dorada)» —
+  esche, tecniche e normativa di pesca dell’Andalusia.
+- **Registrazioni scientifiche UNESCO OBIS**: l’elenco delle specie del settore arriva dal
+  database aperto OBIS con i **nomi scientifici latini originali** (corsivo, isolotto LTR),
+  filtrato sulle sole specie concrete (rango *Species*, senza generi né famiglie), con
+  numero di registrazioni e data dell’ultima osservazione; cache 24 h, ordinato per
+  numero di registrazioni.
+- **Una sola modalità dati, onesta**: solo dati reali di Open-Meteo, mai un simulatore —
+  il badge e l’ispettore di telemetria dicono chiaramente se il flusso è live, parziale o
+  in errore.
+- Interfaccia in **9 lingue (ES / EN / DE / DA / FR / IT / 中文 / RU / العربية)**, arabo con
+  RTL completo e isolotti LTR per canvas, bussola, grafici e numeri; unità
+  °C·km/h·hPa ↔ °F·nodi·mmHg, microzone Costa (2 m) / Collina · Loma (50 m) / Alto (145 m),
+  temi Auto Sky / Dark Glass / High-Contrast.
+
+### Uso
+
+Apri `index.html` in un browser moderno — oppure usa la demo live qui sopra.
+Senza internet il terminale mostra una notifica rossa con il testo esatto dell’errore;
+non esiste una modalità demo offline: il flusso è sempre quello reale.
+
+### Fonti dei dati
+
+- Meteo: `api.open-meteo.com/v1/forecast` (fuso Europe/Madrid)
+- Mare: `marine-api.open-meteo.com/v1/marine`
+- Qualità dell’aria: `air-quality-api.open-meteo.com/v1/air-quality`
+- Registrazioni delle specie: `api.obis.org/v3/checklist` + `api.obis.org/v3/occurrence` (UNESCO OBIS)
+- Sfondo mappa: Esri World Dark Gray Base (senza chiave)
 
 ---
 
@@ -401,7 +472,7 @@ il n'existe aucun mode démo hors ligne : le flux est toujours le réel.
   不含属与科），附记录数与最近观测日期；24 小时缓存，按记录数排序。
 - **单一无伪数据模式**：只用真实 Open-Meteo 数据，绝不用模拟器；徽章与
   遥测检查器明确显示数据流是实时、部分还是失败。
-- 界面支持 **8 种语言（ES / EN / DE / DA / FR / 中文 / RU / العربية）**，阿拉伯语为完整
+- 界面支持 **9 种语言（ES / EN / DE / DA / FR / IT / 中文 / RU / العربية）**，阿拉伯语为完整
   RTL，canvas、罗盘、图表与数字保持 LTR 孤岛；单位 °C·km/h·hPa ↔ °F·节·mmHg，
   微区 Costa (2 m) / Loma (50 m) / Alto (145 m)，主题 Auto Sky / Dark Glass /
   High-Contrast。
@@ -458,7 +529,7 @@ il n'existe aucun mode démo hors ligne : le flux est toujours le réel.
   последней фиксации; кэш 24 ч, сортировка по числу записей.
 - **Один честный режим данных**: только реальные Open-Meteo, никакого симулятора —
   бейдж и инспектор телеметрии прямо говорят, живой фид, частичный или ошибка.
-- Интерфейс на **8 языках (ES / EN / DE / DA / FR / 中文 / RU / العربية)**, арабский с полным
+- Интерфейс на **9 языках (ES / EN / DE / DA / FR / IT / 中文 / RU / العربية)**, арабский с полным
   RTL и LTR-островами для canvas, компаса, графиков и чисел; единицы °C·км/ч·гПа ↔
   °F·узлы·мм рт. ст., микрозоны Costa (2 м) / Loma (50 м) / Alto (145 м),
   темы Auto Sky / Dark Glass / High-Contrast.
@@ -518,7 +589,7 @@ il n'existe aucun mode démo hors ligne : le flux est toujours le réel.
   24 ساعة، وترتيب حسب عدد السجلات.
 - **وضع بيانات واحد صادق**: بيانات Open-Meteo حقيقية فقط، لا محاكاة أبدًا؛ الشارة
   ومفتش القياس عن بُعد يوضحان بوضوح إن كان التدفق حيًا أو جزئيًا أو فاشلًا.
-- واجهة بـ**8 لغات (ES / EN / DE / DA / FR / 中文 / RU / العربية)**، والعربية بتخطيط RTL
+- واجهة بـ**9 لغات (ES / EN / DE / DA / FR / IT / 中文 / RU / العربية)**، والعربية بتخطيط RTL
   كامل مع جزر LTR للوحة الرسم والبوصلة والرسوم والأرقام؛ الوحدات °C·كم/س·هكتوباسكال ↔
   °F·عقد·مم زئبق، المناطق الدقيقة Costa (2 م) / Loma (50 م) / Alto (145 م)،
   السمات Auto Sky / Dark Glass / High-Contrast.

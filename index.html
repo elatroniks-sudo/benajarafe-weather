@@ -91,7 +91,6 @@ html[data-theme="hc"] .seg button[aria-pressed="true"]{color:#000;}
   background:var(--glass2); color:var(--text); border:1px solid var(--border);
   border-radius:10px; padding:7px 12px; font-size:.8rem; transition:transform .1s,border-color .15s;
 }
-.btn:hover{border-color:var(--accent);}
 .btn:active{transform:scale(.97);}
 .btn.primary{background:var(--accent); color:#1a1206; font-weight:700; border-color:transparent;}
 html[data-theme="hc"] .btn.primary{color:#000;}
@@ -108,7 +107,6 @@ html[data-theme="hc"] .btn.primary{color:#000;}
 }
 .tabs button[aria-selected="true"]{background:var(--accent); color:#1a1206; font-weight:700;}
 html[data-theme="hc"] .tabs button[aria-selected="true"]{color:#000; border-color:#000;}
-.tabs button:hover:not([aria-selected="true"]){color:var(--text); border-color:var(--border);}
 
 /* ---------- bento grid & cards ---------- */
 .grid{display:grid; gap:var(--gap); grid-template-columns:repeat(auto-fit,minmax(300px,1fr));}
@@ -139,7 +137,7 @@ html[data-theme="hc"] .card{backdrop-filter:none;}
 .hero-temp{display:flex; align-items:flex-start; gap:18px; flex-wrap:wrap;}
 .hero-main{flex:1 1 220px; min-width:200px;}
 .hero-side{flex:1 1 240px; min-width:220px;}
-[data-tip]{position:relative; cursor:help; border-bottom:1px dotted var(--muted);}
+[data-tip]{position:relative;}
 #tip{
   position:fixed; z-index:60; max-width:320px; background:var(--glass2); color:var(--text);
   border:1px solid var(--border); border-radius:10px; padding:8px 10px; font-size:.75rem;
@@ -147,6 +145,17 @@ html[data-theme="hc"] .card{backdrop-filter:none;}
   box-shadow:var(--shadow); white-space:pre-line;
 }
 #tip.show{opacity:1;}
+/* ---------- наведение (v1.0.11) ----------
+   Все чисто hover-правила живут только здесь, под «настоящим наведением»
+   (мышь или перо). На сенсорном экране :hover «залипает» до следующего тапа:
+   нажатая кнопка оставалась подсвеченной, а пунктир с cursor:help обещал
+   подсказку, которая никуда не девалась после переключения зоны. */
+@media (hover: hover) and (pointer: fine){
+  .btn:hover{border-color:var(--accent);}
+  .tabs button:hover:not([aria-selected="true"]){color:var(--text); border-color:var(--border);}
+  .day-head:hover{background:rgba(255,255,255,.04);}
+  [data-tip]{cursor:help; border-bottom:1px dotted var(--muted);}
+}
 
 /* ---------- compass ---------- */
 .compass-wrap{display:flex; gap:14px; align-items:center; flex-wrap:wrap;}
@@ -219,6 +228,9 @@ html[data-theme="hc"] .card{backdrop-filter:none;}
   border-radius:10px; padding:6px 9px; font-size:.72rem; opacity:0; transition:opacity .1s;
   white-space:pre-line; z-index:5; backdrop-filter:blur(8px); max-width:220px;
 }
+/* переключатель локаций рыбалки: длинные подписи («Chilches · roquedos y fondo
+   mixto») на телефоне уходили за край карточки и обрезались — разрешаем перенос */
+.seg-fishloc button{white-space:normal; line-height:1.2; text-align:center;}
 
 /* ---------- accordion 14 days ---------- */
 .day{border:1px solid var(--border); border-radius:12px; margin-bottom:8px; overflow:hidden; background:var(--glass2);}
@@ -226,7 +238,6 @@ html[data-theme="hc"] .card{backdrop-filter:none;}
   display:grid; grid-template-columns:52px 40px 1fr 130px 64px; gap:10px; align-items:center;
   width:100%; background:transparent; border:0; color:var(--text); padding:10px 12px; text-align:left; font-size:.85rem;
 }
-.day-head:hover{background:rgba(255,255,255,.04);}
 .day-date{font-weight:700;}
 .day-icon{font-size:1.3rem; text-align:center;}
 .day-bar{position:relative; height:10px; border-radius:5px; background:rgba(147,164,189,.18); overflow:hidden;}
@@ -328,23 +339,26 @@ footer .fbtns{display:flex; gap:8px; flex-wrap:wrap;}
     flex:1; display:flex; align-items:center; justify-content:center; text-align:center;
     min-height:40px; padding:8px 4px;
   }
-  /* языковая панель на 8 кнопок — симметричная сетка 4×2 на всю ширину.
-     Селектор намеренно специфичнее .controls .seg button, иначе display:flex
-     из общего правила перебивает сетку. direction:ltr держит порядок
-     ES|EN|DE|DA|FR|中文|RU|العربية даже при переключении на арабский. */
+  /* языковая панель на 9 кнопок — симметричная сетка 3×3 на всю ширину
+     (девять кнопок ложатся в три колонки без «дыр»). Селектор намеренно
+     специфичнее .controls .seg button, иначе display:flex из общего правила
+     перебивает сетку. direction:ltr держит порядок
+     ES|EN|DE|DA|FR|IT|中文|RU|العربية даже при переключении на арабский. */
   .controls .seg.seg-lang{
     grid-column:1/-1; width:100%; direction:ltr;
-    display:grid; grid-template-columns:repeat(4,1fr); gap:4px; padding:4px;
+    display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:4px;
   }
   .controls .seg.seg-lang button{
     flex:none; min-height:38px; min-width:0; padding:0 4px; white-space:nowrap;
     display:flex; align-items:center; justify-content:center; text-align:center;
     border-radius:8px; font-size:.78rem; letter-spacing:0;
   }
-  /* три микрозоны в один ряд: плотнее отступы и шрифт, чтобы 2/50/145 м не ломались на 390 px */
+  /* три микрозоны в один ряд: плотнее отступы и шрифт, чтобы 2/50/145 м не ломались
+     на 390 px. Высота «· N m» склеена неразрывными пробелами, а подпись может
+     переноситься: итальянская «🏡 Collina / Loma · 50 m» шире кнопки на 7 px */
   .controls .seg-zone button{
     flex:1 1 0; min-width:0; padding:8px 2px; font-size:.72rem; letter-spacing:0;
-    display:flex; align-items:center; justify-content:center; text-align:center;
+    display:block; white-space:normal; line-height:1.25; text-align:center;
   }
   .controls .btn{
     min-height:40px; width:100%; display:inline-flex; align-items:center;
@@ -432,21 +446,22 @@ html[dir="rtl"] #cloudTip{direction:rtl; text-align:right;}
       <span class="chip" id="updChip" hidden></span>
       <span class="badge loading" id="modeBadge" role="status" aria-live="polite">…</span>
       <div class="seg seg-zone" role="group" data-i18n-aria="aria.zone">
-        <button type="button" id="zoneCosta" aria-pressed="true" data-tip="data-tip-zone-costa">🏖 <span data-i18n="zone.costa">Costa</span> · 2 <span data-i18n="unit.m">м</span></button>
-        <button type="button" id="zoneLoma" aria-pressed="false" data-tip="data-tip-zone-loma">🏡 <span data-i18n="zone.loma">Loma</span> · 50 <span data-i18n="unit.m">м</span></button>
-        <button type="button" id="zoneAlto" aria-pressed="false" data-tip="data-tip-zone-alto">🏔 <span data-i18n="zone.alto">Alto</span> · 145 <span data-i18n="unit.m">м</span></button>
+        <button type="button" id="zoneCosta" aria-pressed="true" data-tip="data-tip-zone-costa">🏖 <span data-i18n="zone.costa">Costa</span> ·&nbsp;2&nbsp;<span data-i18n="unit.m">м</span></button>
+        <button type="button" id="zoneLoma" aria-pressed="false" data-tip="data-tip-zone-loma">🏡 <span data-i18n="zone.loma">Loma</span> ·&nbsp;50&nbsp;<span data-i18n="unit.m">м</span></button>
+        <button type="button" id="zoneAlto" aria-pressed="false" data-tip="data-tip-zone-alto">🏔 <span data-i18n="zone.alto">Alto</span> ·&nbsp;145&nbsp;<span data-i18n="unit.m">м</span></button>
       </div>
       <div class="seg seg-units" role="group" data-i18n-aria="aria.units">
         <button type="button" id="unitMetric" aria-pressed="true"><span data-i18n="units.metric">°C·км/ч</span></button>
         <button type="button" id="unitImperial" aria-pressed="false"><span data-i18n="units.imperial">°F·уз</span></button>
       </div>
-      <!-- порядок кнопок фиксирован: ES | EN | DE | DA | FR | 中文 | RU | العربية -->
+      <!-- порядок кнопок фиксирован: ES | EN | DE | DA | FR | IT | 中文 | RU | العربية -->
       <div class="seg seg-lang" role="group" data-i18n-aria="aria.lang">
         <button type="button" data-lang="es" aria-pressed="true">ES</button>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
         <button type="button" data-lang="de" aria-pressed="false">DE</button>
         <button type="button" data-lang="da" aria-pressed="false">DA</button>
         <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+        <button type="button" data-lang="it" aria-pressed="false">IT</button>
         <button type="button" data-lang="zh" aria-pressed="false">中文</button>
         <button type="button" data-lang="ru" aria-pressed="false">RU</button>
         <button type="button" data-lang="ar" aria-pressed="false" lang="ar" dir="rtl">العربية</button>
@@ -470,7 +485,7 @@ html[dir="rtl"] #cloudTip{direction:rtl; text-align:right;}
     <button type="button" role="tab" id="tab-charts" aria-controls="panel-charts" aria-selected="false" tabindex="-1" data-tab="charts" data-i18n="nav.charts">Графики</button>
     <button type="button" role="tab" id="tab-agro" aria-controls="panel-agro" aria-selected="false" tabindex="-1" data-tab="agro" data-i18n="nav.agro">Агро</button>
     <button type="button" role="tab" id="tab-climate" aria-controls="panel-climate" aria-selected="false" tabindex="-1" data-tab="climate" data-i18n="nav.climate">Климат</button>
-    <button type="button" role="tab" id="tab-fish" aria-controls="panel-fish" aria-selected="false" tabindex="-1" data-tab="fish">🎣 <span data-i18n="fish.nav">Рыбалка</span></button>
+    <button type="button" role="tab" id="tab-fish" aria-controls="panel-fish" aria-selected="false" tabindex="-1" data-tab="fish" data-i18n="fish.nav">Рыбалка</button>
   </nav>
 
   <main>
@@ -855,7 +870,7 @@ const NORMS = [
 const ICONS = { 0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌧️',56:'🌧️',57:'🌧️',61:'🌧️',63:'🌧️',65:'🌧️',66:'🌧️',67:'🌧️',71:'🌨️',73:'🌨️',75:'❄️',77:'❄️',80:'🌦️',81:'🌧️',82:'⛈️',85:'🌨️',86:'🌨️',95:'⛈️',96:'⛈️',99:'⛈️' };
 
 /* ============================================================
-   1. I18N — полные словари RU / ES / EN
+   1. I18N — полные словари RU / ES / EN / DE / FR / IT / DA / ZH / AR
    ============================================================ */
 const I18N = {
 ru: {
@@ -868,6 +883,9 @@ ru: {
   'data-tip-zone-loma':'Промежуточная зона: склон над побережьем, 50 м. Градиент ≈ −0,32 °C, ветер и давление между Costa и Alto',
   'zone.loma':'Склон',
   'feelsLikeFormula':'Ощущается как',
+  'feels.formula.heat':'Heat Index (Rothfusz, 1990): HI = −42.379 + 2.049·T + 10.143·RH − 0.225·T·RH − 6.84·10⁻³·T² − 5.48·10⁻²·RH² + 1.23·10⁻³·T²·RH + 8.53·10⁻⁴·T·RH² − 1.99·10⁻⁶·T²·RH², T — температура (°F), RH — влажность (%)',
+  'feels.formula.windchill':'Wind Chill (oscc, 2001): WC = 13.12 + 0.6215·T − 11.37·v^0.16 + 0.3965·T·v^0.16, T — температура (°C), v — скорость ветра, км/ч',
+  'feels.formula.steadman':'Steadman apparent temperature: AT = T + 0.33·e − 0.70·v − 4.00, e — давление пара (гПа), v — ветер (м/с)',
   'hero.now':'Сейчас в Benajarafe','hero.humidity':'Влажность','hero.dew':'Точка росы',
   'hero.vpd':'VPD (дефицит давления пара)','hero.pressure':'Давление','hero.visibility':'Видимость',
   'hero.precip':'Осадки (текущий час)','hero.clouds':'Облачность','hero.uv':'УФ-индекс','hero.compass':'Ветер · компас','hero.gusts':'Порывы',
@@ -1006,6 +1024,9 @@ es: {
   'data-tip-zone-loma':'Zona intermedia: loma sobre el costa, 50 m. Gradiente ≈ −0,32 °C, viento y presión entre Costa y Alto',
   'zone.loma':'Loma',
   'feelsLikeFormula':'Sensación térmica',
+  'feels.formula.heat':'Heat Index (Rothfusz, 1990): HI = −42.379 + 2.049·T + 10.143·RH − 0.225·T·RH − 6.84·10⁻³·T² − 5.48·10⁻²·RH² + 1.23·10⁻³·T²·RH + 8.53·10⁻⁴·T·RH² − 1.99·10⁻⁶·T²·RH², T — temperatura (°F), RH — humedad (%)',
+  'feels.formula.windchill':'Wind Chill (oscc, 2001): WC = 13.12 + 0.6215·T − 11.37·v^0.16 + 0.3965·T·v^0.16, T — temperatura (°C), v — velocidad del viento, km/h',
+  'feels.formula.steadman':'Steadman apparent temperature: AT = T + 0.33·e − 0.70·v − 4.00, e — presión de vapor (hPa), v — viento (m/s)',
   'hero.now':'Ahora en Benajarafe','hero.humidity':'Humedad','hero.dew':'Punto de rocío',
   'hero.vpd':'VPD (deficit de presión de vapor)','hero.pressure':'Presión','hero.visibility':'Visibilidad',
   'hero.precip':'Precipitación (hora actual)','hero.clouds':'Nubosidad','hero.uv':'Índice UV','hero.compass':'Viento · brújula','hero.gusts':'Rachas',
@@ -1144,6 +1165,9 @@ en: {
   'data-tip-zone-loma':'Intermediate zone: hillside above the coast, 50 m. Lapse ≈ −0.32 °C, wind and pressure between Costa and Alto',
   'zone.loma':'Slope',
   'feelsLikeFormula':'Feels like',
+  'feels.formula.heat':'Heat Index (Rothfusz, 1990): HI = −42.379 + 2.049·T + 10.143·RH − 0.225·T·RH − 6.84·10⁻³·T² − 5.48·10⁻²·RH² + 1.23·10⁻³·T²·RH + 8.53·10⁻⁴·T·RH² − 1.99·10⁻⁶·T²·RH², T — temperature (°F), RH — humidity (%)',
+  'feels.formula.windchill':'Wind Chill (oscc, 2001): WC = 13.12 + 0.6215·T − 11.37·v^0.16 + 0.3965·T·v^0.16, T — temperature (°C), v — wind speed, km/h',
+  'feels.formula.steadman':'Steadman apparent temperature: AT = T + 0.33·e − 0.70·v − 4.00, e — vapour pressure (hPa), v — wind (m/s)',
   'hero.now':'Now in Benajarafe','hero.humidity':'Humidity','hero.dew':'Dew point',
   'hero.vpd':'VPD (vapour pressure deficit)','hero.pressure':'Pressure','hero.visibility':'Visibility',
   'hero.precip':'Precipitation (current hour)','hero.clouds':'Cloud cover','hero.uv':'UV index','hero.compass':'Wind · compass','hero.gusts':'Gusts',
@@ -1282,6 +1306,9 @@ de: {
   'data-tip-zone-loma':'Mittlere Zone: Hanglage über der Küste, 50 m. Gradient ≈ −0,32 °C, Wind und Luftdruck zwischen Costa und Alto',
   'zone.loma':'Hanglage',
   'feelsLikeFormula':'Gefühlt',
+  'feels.formula.heat':'Heat Index (Rothfusz, 1990): HI = −42.379 + 2.049·T + 10.143·RH − 0.225·T·RH − 6.84·10⁻³·T² − 5.48·10⁻²·RH² + 1.23·10⁻³·T²·RH + 8.53·10⁻⁴·T·RH² − 1.99·10⁻⁶·T²·RH², T — Temperatur (°F), RH — Luftfeuchtigkeit (%)',
+  'feels.formula.windchill':'Wind Chill (oscc, 2001): WC = 13.12 + 0.6215·T − 11.37·v^0.16 + 0.3965·T·v^0.16, T — Temperatur (°C), v — Windgeschwindigkeit, km/h',
+  'feels.formula.steadman':'Steadman apparent temperature: AT = T + 0.33·e − 0.70·v − 4.00, e — Dampfdruck (hPa), v — Wind (m/s)',
   'hero.now':'Jetzt in Benajarafe','hero.humidity':'Luftfeuchte','hero.dew':'Taupunkt',
   'hero.vpd':'VPD (Dampfdruckdefizit)','hero.pressure':'Luftdruck','hero.visibility':'Sichtweite',
   'hero.precip':'Niederschlag (aktuelle Stunde)','hero.clouds':'Bedeckung','hero.uv':'UV-Index','hero.compass':'Wind · Kompass','hero.gusts':'Böen',
@@ -1420,6 +1447,9 @@ fr: {
   'data-tip-zone-loma':'Zone intermédiaire : coteau au-dessus du littoral, 50 m. Gradient ≈ −0,32 °C, vent et pression entre Costa et Alto',
   'zone.loma':'Coteau',
   'feelsLikeFormula':'Ressenti',
+  'feels.formula.heat':'Heat Index (Rothfusz, 1990): HI = −42.379 + 2.049·T + 10.143·RH − 0.225·T·RH − 6.84·10⁻³·T² − 5.48·10⁻²·RH² + 1.23·10⁻³·T²·RH + 8.53·10⁻⁴·T·RH² − 1.99·10⁻⁶·T²·RH², T — température (°F), RH — humidité (%)',
+  'feels.formula.windchill':'Wind Chill (oscc, 2001): WC = 13.12 + 0.6215·T − 11.37·v^0.16 + 0.3965·T·v^0.16, T — température (°C), v — vitesse du vent, km/h',
+  'feels.formula.steadman':'Steadman apparent temperature: AT = T + 0.33·e − 0.70·v − 4.00, e — pression de vapeur (hPa), v — vent (m/s)',
   'hero.now':'Maintenant à Benajarafe','hero.humidity':'Humidité','hero.dew':'Point de rosée',
   'hero.vpd':'VPD (déficit de pression de vapeur)','hero.pressure':'Pression','hero.visibility':'Visibilité',
   'hero.precip':'Précipitations (heure actuelle)','hero.clouds':'Nébulosité','hero.uv':'Indice UV','hero.compass':'Vent · boussole','hero.gusts':'Rafales',
@@ -1548,6 +1578,150 @@ fr: {
   'aria.fishChart':'Prévision de l’indice de morsure, 48 heures',
   'fish.tech.plumas':'Mitraillette à plumes (Sabiki)'
 },
+/* v1.0.11: italiano (it) с нуля — 9-й язык приложения. Названия видов —
+   итальянское имя + испанское в скобках (так рыбу называют в магазине и на
+   рынке Андалусии); поэтому fishSubLine не повторяет испанское во второй строке. */
+it: {
+  'app.title':'Benajarafe Terminal','app.sub':'Vélez-Málaga · Axarquía · Málaga — Costa & Alto',
+  'nav.current':'Ora','nav.sea':'Mare','nav.charts':'Grafici','nav.agro':'Agro','nav.climate':'Clima',
+  'ctl.themeAuto':'Cielo','ctl.themeDark':'Cristallo','ctl.themeHc':'Contrasto','ctl.sound':'🔇 Audio','ctl.soundOn':'🔊 Audio',
+  'ctl.refresh':'Aggiorna stazione',
+  'data-tip-zone-costa':'Costa: Playa di Benajarafe e Torre Moya, 2 m sul livello del mare',
+  'data-tip-zone-alto':'Zona alta: cortijos e piantagioni, 145 m. Gradiente ≈ −0,9 °C, vento più forte',
+  'data-tip-zone-loma':'Zona intermedia: collina sopra la costa, 50 m. Gradiente ≈ −0,32 °C, vento e pressione tra Costa e Alto',
+  'zone.loma':'Collina / Loma',
+  'feelsLikeFormula':'Percepita',
+  'feels.formula.heat':'Heat Index (Rothfusz, 1990): HI = −42.379 + 2.049·T + 10.143·RH − 0.225·T·RH − 6.84·10⁻³·T² − 5.48·10⁻²·RH² + 1.23·10⁻³·T²·RH + 8.53·10⁻⁴·T·RH² − 1.99·10⁻⁶·T²·RH², T — temperatura (°F), RH — umidità (%)',
+  'feels.formula.windchill':'Wind Chill (oscc, 2001): WC = 13.12 + 0.6215·T − 11.37·v^0.16 + 0.3965·T·v^0.16, T — temperatura (°C), v — velocità del vento, km/h',
+  'feels.formula.steadman':'Steadman apparent temperature: AT = T + 0.33·e − 0.70·v − 4.00, e — pressione di vapore (hPa), v — vento (m/s)',
+  'hero.now':'Ora a Benajarafe','hero.humidity':'Umidità','hero.dew':'Punto di rugiada',
+  'hero.vpd':'VPD (deficit di pressione di vapore)','hero.pressure':'Pressione','hero.visibility':'Visibilità',
+  'hero.precip':'Precipitazioni (ora attuale)','hero.clouds':'Nuvolosità','hero.uv':'Indice UV','hero.compass':'Vento · bussola','hero.gusts':'Raffiche',
+  'tel.w':'Previsione (open-meteo)','tel.m':'Mare (marine)','tel.a':'Qualità dell’aria (air-quality)',
+  'wind.fireLoad':'Carico di incendio e calore',
+  'uv.title':'Protezione solare · UV','uv.note':'Tempo per scottarsi senza protezione (minuti), fototipi Fitzpatrick I–IV.',
+  'uv.cat0':'basso','uv.cat1':'moderato','uv.cat2':'alto','uv.cat3':'molto alto','uv.cat4':'estremo',
+  'uv.type':'Fototipo','uv.min':'min',
+  'baro.title':'Tendenza barometrica','baro.trend':'Tendenza (≈3 h)','baro.history':'Storico (5)',
+  'baro.rising':'↑ in salita','baro.falling':'↓ in discesa','baro.steady':'→ senza tendenza marcata','baro.noData':'dati insufficienti',
+  'vpd.title':'VPD e comfort dei giardini dell’Axarquía','vpd.value':'VPD attuale','vpd.category':'Categoria','vpd.svs':'Pressione di vapore di saturazione',
+  'vpd.cat0':'eccesso di umidità · rischio fitosanitario','vpd.cat1':'ottimale per i giardini','vpd.cat2':'secco · serve irrigazione','vpd.cat3':'stress idrico severo',
+  'vpd.adv0':'Umidità eccessiva: sorvegliare i funghi su olivo e mango.',
+  'vpd.adv1':'Intervallo ideale: colture subtropicali attive, irrigazione secondo necessità.',
+  'vpd.adv2':'Traspirazione elevata: aumentare l’irrigazione di avocado e mango al tramonto.',
+  'vpd.adv3':'Stress estremo: irrigazione obbligatoria all’alba/al tramonto, ombreggiare le piante giovani.',
+  'sea.title':'Mare di Alborán — Playa di Benajarafe','sea.stats':'Parametri del mare','sea.wave':'Altezza onde',
+  'sea.period':'Periodo','sea.swell':'Onda lunga','sea.waveDir':'Direzione delle onde','sea.sst':'Temperatura dell’acqua',
+  'sea.current':'Corrente','sea.currentDir':'Direzione della corrente',
+  'sea.flag':'Semaforo della spiaggia di Benajarafe','sea.flagGreen':'VERDE','sea.flagYellow':'GIALLO','sea.flagRed':'ROSSO',
+  'sea.whyGreen':'Mare calmo e vento debole — condizioni ordinarie per la balneazione.',
+  'sea.whyYellow':'Mareggiate o vento moderati — bagno con cautela.',
+  'sea.whyRed':'Condizioni pericolose: avviso per bagnanti e diportisti.',
+  'sea.act.swim':'🏊 Nuoto','sea.act.sup':'🏄 SUP','sea.act.kayak':'🛶 Kayak','sea.act.fish':'🎣 Pesca dalla riva',
+  'sea.act.ok':'consentito','sea.act.careful':'con cautela','sea.act.no':'vietato','sea.act.expert':'solo esperti',
+  'chart.met48':'Meteogramma 48 ore','chart.temp':'Temperatura','chart.dew':'Punto di rugiada','chart.rainprob':'Probabilità di precipitazione',
+  'chart.wind':'Vento (frecce)','chart.days14':'Previsione 14 giorni · Luna','chart.today':'Oggi','chart.tomorrow':'Domani',
+  'chart.hour':'Ora','chart.noData':'Nessun dato',
+  'moon.0':'Luna nuova','moon.1':'Luna crescente','moon.2':'Primo quarto','moon.3':'Gibbosa crescente','moon.4':'Luna piena','moon.5':'Gibbosa calante','moon.6':'Ultimo quarto','moon.7':'Luna calante',
+  'agro.title':'Qualità dell’aria','agro.dust':'Polvere sahariana / Calima','agro.pollen':'Polline dell’Axarquía','agro.olive':'Olivo','agro.grass':'Graminacee (Poaceae)',
+  'agro.et':'Evapotraspirazione e comfort','agro.et0':'ET₀ (stima, mm/giorno)','agro.comfort':'Indice di comfort','agro.radiation':'Radiazione a onda corta',
+  'agro.crops':'Colture subtropicali di Benajarafe','agro.crop.avocado':'Avocado (Hass)','agro.crop.mango':'Mango','agro.crop.olive':'Olivo (Arbequina)',
+  'agro.aqiGood':'buona','agro.aqiFair':'discreta','agro.aqiMod':'moderata','agro.aqiPoor':'scadente','agro.aqiVeryPoor':'molto scadente','agro.aqiExtremely':'estremamente cattiva',
+  'agro.dustLow':'fondo','agro.dustMod':'velo di polvere','agro.dustHigh':'calima','agro.dustSevere':'calima severa',
+  'agro.dustAdvLow':'Polvere insignificante — visibilità e qualità dell’aria nella norma.',
+  'agro.dustAdvMod':'Leggera polvere sahariana: chi è sensibile al PM10 dovrebbe limitare gli sforzi prolungati.',
+  'agro.dustAdvHigh':'Calima: cielo arancione per le polveri in sospensione; occhiali e lavaggio nasale al rientro.',
+  'agro.dustAdvSevere':'Concentrazione pericolosa: niente sport all’aperto, finestre chiuse.',
+  'agro.pollenAdv':'Stagionalità: olivo maggio–agosto, graminacee aprile–ottobre. Allergici: tenerne conto.',
+  'crop.optimal':'ottimale','crop.watch':'attenzione','crop.stress':'stress','crop.frost':'rischio di gelata',
+  'climate.title':'Normali climatiche di Benajarafe (12 mesi)','climate.overlay':'Sovrapponi la previsione attuale',
+  'climate.month':'Mese','climate.tmax':'T max','climate.tmin':'T min','climate.sea':'T mare','climate.precip':'Precip.','climate.sun':'Sole, h',
+  'foot.source':'Fonte','foot.station':'Stazione','foot.hint':'telemetria','foot.export':'Esporta rapporto (JSON + CSV)',
+  'foot.telemetry':'Telemetria',
+  'tel.title':'Ispettore di telemetria e benchmark','tel.close':'Chiudi (Esc)','tel.api':'API','tel.status':'Stato','tel.ms':'Tempo di risposta',
+  'tel.cache':'Dimensione cache LocalStorage','tel.fps':'FPS animazione Canvas','tel.windStatus':'Stato del rilevatore di venti',
+  'tel.source':'Modalità dati','tel.checklist':'Checklist delle ancore di controllo (8)',
+  'tel.ok':'OK','tel.fail':'ERRORE','tel.pending':'…','tel.timeout':'timeout 6 s',
+  'src.live':'LIVE API','src.partial':'LIVE API (parziale)','src.err':'ERRORE DI CARICAMENTO',
+  'hdr.updated':'Aggiornato','hdr.real':'dati reali di Open-Meteo',
+  'err.title':'Errore nel caricamento dei dati dai server Open-Meteo',
+  'err.hint':'Controlla la connessione e premi «Aggiorna stazione». Nessun valore inventato viene inserito al loro posto.',
+  'sea.noData':'Nessun dato del mare: l’API marine non è disponibile.',
+  'cloud.title':'Mappa delle nubi e dei fronti (Benajarafe)','cloud.expand':'⛶ Schermo intero','cloud.collapse':'⛦ Riduci',
+  'cloud.layerAll':'Tutte le nuvole','cloud.layerLow':'Nubi basse / nebbia','cloud.layerPrecip':'Precipitazioni',
+  'cloud.now':'Ora','cloud.hourUnit':'h','cloud.play':'▶ Avvia','cloud.pause':'⏸ Pausa',
+  'cloud.summary':'Benajarafe: nuvolosità {a}% → {b}% alle {t}',
+  'cloud.drift':'deriva da {d}','cloud.rain':'precip. {v} mm/h','cloud.tip':'Nuvolosità {a}% · nubi basse {b}% · precip. {c} mm',
+  'cloud.offline':'Offline: linea di costa schematica dell’Axarquía (tile OSM non disponibili)',
+  'cloud.noData':'Nessun dato di nuvolosità: la richiesta multi-point non è disponibile.',
+  'cloud.singlePoint':'Modalità a punto singolo',
+  'sea.alboran':'Mare di Alborán','tel.c':'Griglia di nuvolosità 3×3 (multi-point)',
+  'wind.terral':'TERRAL','wind.levante':'LEVANTE','wind.poniente':'PONIENTE','wind.brisa':'BREZZA MARINA','wind.calma':'CALMA','wind.variable':'VENTO VARIABILE',
+  'wind.terral.desc':'Vento secco discendente (effetto föhn). Estate: caldo pungente; inverno: freddo e secco.',
+  'wind.levante.desc':'Vento da est del mare di Alborán: sale l’umidità, l’onda cresce sulla spiaggia.',
+  'wind.poniente.desc':'Brezza da ovest dello Stretto di Gibilterra: rinfresca la costa.',
+  'wind.brisa.desc':'Brezza marina locale dell’Axarquía — debole flusso dal mare.',
+  'wind.calma.desc':'Calma: aria immobile, la quiete tipica del mattino.',
+  'wind.variable.desc':'Direzione fuori dai settori principali dell’Axarquía.',
+  'wind.terralHot':'⚠ TERRAL: caldo e siccità — elevato pericolo di incendio.',
+  'wind.terralCold':'❄ TERRAL: vento secco discendente, sensazione più fredda.',
+  'wind.levanteHumid':'💧 LEVANTE: onshore umido — caligine marina vicino alla spiaggia.',
+  'toast.exported':'Rapporto esportato','toast.copied':'Copiato',
+  'compass.0':'N','compass.1':'NE','compass.2':'E','compass.3':'SE','compass.4':'S','compass.5':'SO','compass.6':'O','compass.7':'NO',
+  'months':['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'],
+  'wmo':{0:'sereno',1:'per lo più sereno',2:'parzialmente nuvoloso',3:'coperto',45:'nebbia',48:'nebbia con brina',51:'pioviggine',53:'pioviggine',55:'pioviggine intensa',56:'pioviggine gelata',57:'pioviggine gelata',61:'pioggia',63:'pioggia',65:'pioggia forte',66:'pioggia gelata',67:'pioggia gelata',71:'neve',73:'neve',75:'neve forte',77:'granuli di neve',80:'rovesci',81:'rovesci forti',82:'rovesci torrenziali',85:'rovesci di neve',86:'rovesci di neve',95:'temporale',96:'temporale con grandine',99:'temporale con grandine'},
+  'anchor1':'Logo: 4 merli + data-landmark','anchor2':'Badge AVISO COSTERO (onda > 1,5 m)',
+  'anchor3':'Alt+B apre l’ispettore di telemetria','anchor4':'Nomi localizzati del pulsante di aggiornamento',
+  'anchor5':'Pulsante per esportare il rapporto','anchor6':'localStorage: impostazioni e storico',
+  'anchor7':'Adattabilità + marcatura ARIA','anchor8':'Commento architetturale in fondo al file',
+  'place.bena':'Benajarafe','place.chilches':'Chilches',
+  'fish.nav':'Pesca','fish.title':'Pesca (Benajarafe – Chilches)',
+  /* unità di misura */
+  'unit.m':'m','unit.kmh':'km/h','unit.kn':'kn','unit.km':'km','unit.hpa':'hPa','unit.mmhg':'mmHg',
+  'unit.mm':'mm','unit.h':'h','unit.mps':'m/s','unit.ugm3':'µg/m³','unit.grain':'granelli/m³',
+  'units.metric':'°C·km/h','units.imperial':'°F·kn',
+  'fish.loc':'Micro-posizione di pesca',
+  'fish.loc.chilches':'Chilches · scogli e fondo misto','fish.loc.chilches.desc':'Scogliere, rocce e calette sabbiose: priorità sarago, spigola, mojarra, pagro.',
+  'fish.loc.bena':'Benajarafe · spiaggia e secche','fish.loc.bena.desc':'Surfcasting su lunga distanza e foce del torrente: mormora, orata, baila, sogliola, sugarello.',
+  'fish.bite':'Indice di abboccata in tempo reale','fish.best':'Migliori ore per uscire',
+  'fish.solunar':'Finestre solunari (oggi)','fish.solMajor':'Picco principale (Major)','fish.solMinor':'Picco secondario (Minor)','fish.solNone':'nessuna finestra marcata',
+  /* esche e artificiali (14 posizioni): nome italiano + spagnolo di mercato */
+  'fish.bait.tita':'Verme tita / Sipunculo (Tita)','fish.bait.americano':'Verme americano / Tremolina rossa (Gusano americano)',
+  'fish.bait.coreano':'Verme coreano / Arenicola (Gusano coreano)','fish.bait.catalana':'Verme di sabbia catalano (Lombriz catalana)',
+  'fish.bait.navaja':'Cannolicchio (Navaja / Muergo)','fish.bait.mejillon':'Cozza (Mejillón)',
+  'fish.bait.calamar':'Strisce di calamaro / seppia (Calamar / Sepia)','fish.bait.sardina':'Sardina / Alice (Sardina / Boquerón)',
+  'fish.bait.langostino':'Gambero / Mazzancolla (Langostino / Camarón)','fish.bait.cangrejo':'Granchio (Cangrejo)',
+  'fish.bait.masilla':'Pastura / Pane (Masilla / Pan)','fish.bait.senuelo':'Artificiale topwater / Walking the dog (Señuelo paseante)',
+  'fish.bait.vinilo':'Esca siliconica / Micro-jig (Vinilo / Micro-jig)','fish.bait.plumas':'Piumette / Sabiki (Plumas / Sabiki)',
+  /* tecniche di pesca */
+  'fish.tech.surf':'Surfcasting','fish.tech.spin':'Spinning',
+  'fish.tech.spinlig':'Spinning leggero','fish.tech.fondo':'Pesca a fondo leggera (Fondo ligero)',
+  'fish.tech.corcheo':'Pesca all’inglese / galleggiante (Corcheo)',
+  /* riferimento di taglia per la baila */
+  'fish.minNote.baila':'(come la Lubina) — nel Mediterraneo non ha un limite proprio; 25 cm evita di confonderla con i giovani',
+  'fish.species':'Più probabili da catturare ora','fish.prob':'prob.','fish.tech':'Tecnica','fish.bait':'Esche','fish.min':'Taglia minima','fish.cm':'cm',
+  'fish.obis':'Registrazioni scientifiche OBIS (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Database aperto UNESCO (OBIS). Sono mostrati i nomi scientifici (latini) originali delle specie concrete del settore — solo rango Species, senza generi né famiglie. Cache 24 h, ordinati per numero di registrazioni.',
+  'fish.obis.fallback':'elenco di riserva delle specie','fish.obis.rec':'reg.','fish.obis.moreN':'…e altre {n} specie',
+  'fish.rules':'Normativa Andalusia',
+  'fish.rules.1':'Quota giornaliera: 5 kg per pesce + 1 esemplare trofeo (Caladero Mediterráneo).',
+  'fish.rules.2':'Vietata la raccolta amatoriale del polpo (Octopus vulgaris) nel settore mediterraneo dell’Andalusia.',
+  'fish.rules.3':'Registrazione giornaliera delle catture: app ufficiale PescaREC.',
+  'fish.rules.4':'Le rocce bagnate di Chilches sono pericolose con onda > 1,2 m: controlla la previsione e non entrare sugli scogli.',
+  'fish.pressTrend':'tendenza pressione 3 h','fish.waterNow':'acqua','fish.waveNow':'onda',
+  /* unità di tempo, nomi delle zone, avvisi, etichette aria */
+  'unit.s':'s','unit.ms':'ms','zone.costa':'Costa','zone.alto':'Alto','place.torre':'Torre Moya',
+  'sea.aviso':'Avviso costiero: mare mosso nel Mare di Alborán',
+  'agro.calimaBadge':'CALIMA: POLVERE DEL SAHARA','sea.reasonCalima':'calima + vento','sea.reasonDust':'PM10/polvere elevati',
+  'cloud.hour48':'+48 h',
+  'err.badUrl':'URL non valido: ','err.badProto':'Protocollo bloccato: ','err.blockedHost':'Indirizzo bloccato dalla politica di sicurezza: ',
+  'aria.logo':'Torre Moya, Benajarafe','aria.tabs':'Sezioni del terminale','aria.zone':'Microzona','aria.units':'Unità di misura',
+  'aria.lang':'Lingua','aria.theme':'Tema','aria.compass':'Bussola del vento','aria.layers':'Livelli della mappa',
+  'aria.anim':'Avvia/metti in pausa l’animazione','aria.basemap':'Sfondo mappa Esri World Dark Gray Base','aria.field':'Campo di nubi e vento',
+  'aria.hours':'Ora della previsione','aria.baroChart':'Grafico della pressione delle ultime misurazioni','aria.waves':'Animazione del profilo delle onde',
+  'aria.meteo48':'Meteogramma di 48 ore','aria.climate':'Normali climatiche per mese','aria.fishLoc':'Micro-posizione di pesca',
+  'aria.fishChart':'Previsione dell’indice di abboccata, 48 ore',
+  'fish.tech.plumas':'Piumette / Sabiki (Plumas / Sabiki)'
+},
 da: {
   'app.title':'Benajarafe Terminal','app.sub':'Vélez-Málaga · Axarquía · Málaga — Costa & Alto',
   'nav.current':'Nu','nav.sea':'Hav','nav.charts':'Grafer','nav.agro':'Agro','nav.climate':'Klima',
@@ -1558,6 +1732,9 @@ da: {
   'data-tip-zone-loma':'Mellemzone: skråning over kysten, 50 m. Gradient ≈ −0,32 °C, vind og tryk mellem Costa og Alto',
   'zone.loma':'Skråning',
   'feelsLikeFormula':'Føles som',
+  'feels.formula.heat':'Heat Index (Rothfusz, 1990): HI = −42.379 + 2.049·T + 10.143·RH − 0.225·T·RH − 6.84·10⁻³·T² − 5.48·10⁻²·RH² + 1.23·10⁻³·T²·RH + 8.53·10⁻⁴·T·RH² − 1.99·10⁻⁶·T²·RH², T — temperatur (°F), RH — luftfugtighed (%)',
+  'feels.formula.windchill':'Wind Chill (oscc, 2001): WC = 13.12 + 0.6215·T − 11.37·v^0.16 + 0.3965·T·v^0.16, T — temperatur (°C), v — vindhastighed, km/t',
+  'feels.formula.steadman':'Steadman apparent temperature: AT = T + 0.33·e − 0.70·v − 4.00, e — damptryk (hPa), v — vind (m/s)',
   'hero.now':'Nu i Benajarafe','hero.humidity':'Luftfugtighed','hero.dew':'Dugpunkt',
   'hero.vpd':'VPD (damptryksunderskud)','hero.pressure':'Tryk','hero.visibility':'Sigtbarhed',
   'hero.precip':'Nedbør (aktuelle time)','hero.clouds':'Skydække','hero.uv':'UV-indeks','hero.compass':'Vind · kompas','hero.gusts':'Vindstød',
@@ -1696,6 +1873,9 @@ zh: {
   'data-tip-zone-loma':'中间高度带：海岸上方的坡地，50 米。梯度 ≈ −0.32 °C，风与气压介于 Costa 与 Alto 之间',
   'zone.loma':'坡地',
   'feelsLikeFormula':'体感',
+  'feels.formula.heat':'Heat Index (Rothfusz, 1990): HI = −42.379 + 2.049·T + 10.143·RH − 0.225·T·RH − 6.84·10⁻³·T² − 5.48·10⁻²·RH² + 1.23·10⁻³·T²·RH + 8.53·10⁻⁴·T·RH² − 1.99·10⁻⁶·T²·RH², T — 气温 (°F), RH — 相对湿度 (%)',
+  'feels.formula.windchill':'Wind Chill (oscc, 2001): WC = 13.12 + 0.6215·T − 11.37·v^0.16 + 0.3965·T·v^0.16, T — 气温 (°C), v — 风速, km/h',
+  'feels.formula.steadman':'Steadman apparent temperature: AT = T + 0.33·e − 0.70·v − 4.00, e — 水汽压 (hPa), v — 风速 (m/s)',
   'hero.now':'贝纳哈拉费当前','hero.humidity':'湿度','hero.dew':'露点',
   'hero.vpd':'VPD（饱和差）','hero.pressure':'气压','hero.visibility':'能见度',
   'hero.precip':'降水（当前小时）','hero.clouds':'云量','hero.uv':'紫外线指数','hero.compass':'风 · 罗盘','hero.gusts':'阵风',
@@ -1835,6 +2015,9 @@ ar: {
   'data-tip-zone-loma':'منطقة وسيطة: منحدر فوق الساحل، 50 م. الانخفاض ≈ −0.32 °م، والرياح والضغط بين كوستا وألتو',
   'zone.loma':'لوما',
   'feelsLikeFormula':'الإحساس كأنه',
+  'feels.formula.heat':'Heat Index (Rothfusz, 1990): HI = −42.379 + 2.049·T + 10.143·RH − 0.225·T·RH − 6.84·10⁻³·T² − 5.48·10⁻²·RH² + 1.23·10⁻³·T²·RH + 8.53·10⁻⁴·T·RH² − 1.99·10⁻⁶·T²·RH², T — الحرارة (°F), RH — الرطوبة (%)',
+  'feels.formula.windchill':'Wind Chill (oscc, 2001): WC = 13.12 + 0.6215·T − 11.37·v^0.16 + 0.3965·T·v^0.16, T — الحرارة (°C), v — سرعة الرياح, كم/س',
+  'feels.formula.steadman':'Steadman apparent temperature: AT = T + 0.33·e − 0.70·v − 4.00, e — ضغط البخار (هكتوباسكال), v — الرياح (م/ث)',
   'hero.now':'الآن في بيناهارافي','hero.humidity':'الرطوبة','hero.dew':'نقطة الندى',
   'hero.vpd':'VPD (نقص ضغط البخار)','hero.pressure':'الضغط','hero.visibility':'الرؤية الأفقية',
   'hero.precip':'الأمطار (الساعة الحالية)','hero.clouds':'الغيوم','hero.uv':'مؤشر الأشعة فوق البنفسجية','hero.compass':'الرياح · البوصلة','hero.gusts':'الهبّات',
@@ -2386,17 +2569,17 @@ function feelsLike(temp, rh, windKmh) {
       + 8.5282e-4 * Tf * RH * RH - 1.99e-6 * Tf * Tf * RH * RH;
     if (RH < 13 && Tf >= 80 && Tf <= 112) HI -= ((13 - RH) / 4) * Math.sqrt((17 - Math.abs(Tf - 95)) / 17);
     else if (RH > 85 && Tf >= 80 && Tf <= 87) HI += ((RH - 85) / 10) * ((87 - Tf) / 5);
-    return { value: (HI - 32) * 5 / 9, formula: 'Heat Index (Rothfusz, 1990): HI = −42.379 + 2.049·T + 10.143·RH − 0.225·T·RH − 6.84·10⁻³·T² − 5.48·10⁻²·RH² + 1.23·10⁻³·T²·RH + 8.53·10⁻⁴·T·RH² − 1.99·10⁻⁶·T²·RH²' };
+    return { value: (HI - 32) * 5 / 9, formula: 'feels.formula.heat' };
   }
   if (T <= 10 && V > 5) {
     const v016 = Math.pow(V, 0.16);
     const WC = 13.12 + 0.6215 * T - 11.37 * v016 + 0.3965 * T * v016;
-    return { value: WC, formula: 'Wind Chill (oscc, 2001): WC = 13.12 + 0.6215·T − 11.37·v^0.16 + 0.3965·T·v^0.16, где v — скорость ветра, км/ч' };
+    return { value: WC, formula: 'feels.formula.windchill' };
   }
   const e = RH / 100 * 6.105 * Math.exp(17.27 * T / (237.7 + T));
   const ws = V / 3.6;
   const AT = T + 0.33 * e - 0.70 * ws - 4.00;
-  return { value: AT, formula: 'Steadman apparent temperature: AT = T + 0.33·e − 0.70·v − 4.00, e — давление пара (гПа), v — ветер (м/с)' };
+  return { value: AT, formula: 'feels.formula.steadman' };
 }
 function vpdCalc(temp, rh) {
   const svs = 6.112 * Math.exp(17.67 * temp / (temp + 243.5)) / 10; /* гПа → кПа */
@@ -3102,10 +3285,17 @@ function bindMeteogram() {
 /* ============================================================
    14. АККОРДЕОН 14 ДНЕЙ + ФАЗЫ ЛУНЫ
    ============================================================ */
-/* для арабского — латинские цифры (nu-latn), чтобы даты не расходились с остальными числами UI */
+/* для арабского — латинские цифры (nu-latn), чтобы даты не расходились с остальными числами UI.
+   v1.0.11: у каждого языка своя локаль — раньше de/fr/da/zh получали английские
+   названия дней и месяцев (en-GB), то есть «хвост» в аккордоне 14 дней */
 function localeTag() {
   if (state.lang === 'ru') return 'ru-RU';
   if (state.lang === 'es') return 'es-ES';
+  if (state.lang === 'de') return 'de-DE';
+  if (state.lang === 'fr') return 'fr-FR';
+  if (state.lang === 'da') return 'da-DK';
+  if (state.lang === 'it') return 'it-IT';
+  if (state.lang === 'zh') return 'zh-CN';
   if (state.lang === 'ar') return 'ar-u-nu-latn';
   return 'en-GB';
 }
@@ -3746,65 +3936,67 @@ function renderCloudCard() { CloudMap.redrawAll(); }
    Solunar-окна, рейтинг 10 видов, OBIS, памятка Андалусии
    ============================================================ */
 /* Встроенная база видов моря Альборана: температурные пороги, волна,
-   время суток, тип дна, сезонность; названия — 7 языков */
+   время суток, тип дна, сезонность; названия — 9 языков */
 const FISH_SPECIES = [
   { id: 'aurata', lat: 'Sparus aurata', es: 'Dorada', min: 20, temp: [14, 24], wave: [0.2, 1.2], time: 'dawn', bottom: 'rock',
     months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-    names: { ru: 'Дорада', es: 'Dorada', en: 'Golden bream', de: 'Goldbrasse', fr: 'Dorade royale', da: 'Guldbrasen', zh: '金头鲷', ar: 'دنيس ذهبي (Dorada)' },
+    names: { ru: 'Дорада', es: 'Dorada', en: 'Golden bream', de: 'Goldbrasse', fr: 'Dorade royale', da: 'Guldbrasen', it: 'Orata (Dorada)', zh: '金头鲷', ar: 'دنيس ذهبي (Dorada)' },
     tech: ['surf', 'spin'], bait: ['tita', 'catalana', 'americano'] },
   { id: 'labrax', lat: 'Dicentrarchus labrax', es: 'Lubina / róbalo', min: 25, temp: [12, 22], wave: [0.3, 1.5], time: 'dusk', bottom: 'both',
     months: [1, 2, 3, 4, 9, 10, 11, 12],
-    names: { ru: 'Лаврак / сибас', es: 'Lubina / róbalo', en: 'European seabass', de: 'Seebarsch', fr: 'Bar (loup de mer)', da: 'Havbars', zh: '欧洲海鲈', ar: 'قاروص أوروبي (Lubina / Róbalo)' },
+    names: { ru: 'Лаврак / сибас', es: 'Lubina / róbalo', en: 'European seabass', de: 'Seebarsch', fr: 'Bar (loup de mer)', da: 'Havbars', it: 'Spigola / Branzino (Lubina / Róbalo)', zh: '欧洲海鲈', ar: 'قاروص أوروبي (Lubina / Róbalo)' },
     tech: ['spin', 'fondo'], bait: ['senuelo', 'americano', 'cangrejo'] },
   { id: 'mormyrus', lat: 'Lithognathus mormyrus', es: 'Herrera / mabra', min: 20, temp: [15, 24], wave: [0.2, 0.9], time: 'dawn', bottom: 'sand',
     months: [4, 5, 6, 7, 8, 9, 10],
-    names: { ru: 'Землерой / эррера', es: 'Herrera / mabra', en: 'Striped seabream', de: 'Marmorbrasse', fr: 'Marbre', da: 'Stribet blanketsten', zh: '纹羊鲷', ar: 'مرمار مخطط (Herrera)' },
+    names: { ru: 'Землерой / эррера', es: 'Herrera / mabra', en: 'Striped seabream', de: 'Marmorbrasse', fr: 'Marbre', da: 'Stribet blanketsten', it: 'Mormora (Herrera)', zh: '纹羊鲷', ar: 'مرمار مخطط (Herrera)' },
     tech: ['surf', 'fondo'], bait: ['tita', 'catalana'] },
   { id: 'sargus', lat: 'Diplodus sargus', es: 'Sargo', min: 23, temp: [15, 25], wave: [0.2, 1.0], time: 'day', bottom: 'rock',
     months: [3, 4, 5, 6, 7, 8, 9, 10, 11],
-    names: { ru: 'Белый сарго', es: 'Sargo', en: 'White seabream', de: 'Geißbrasse', fr: 'Sar', da: 'Sorthale', zh: '白斑笛鲷', ar: 'شرغو أبيض (Sargo)' },
+    names: { ru: 'Белый сарго', es: 'Sargo', en: 'White seabream', de: 'Geißbrasse', fr: 'Sar', da: 'Sorthale', it: 'Sarago maggiore (Sargo)', zh: '白斑笛鲷', ar: 'شرغو أبيض (Sargo)' },
     tech: ['corcheo'], bait: ['cangrejo', 'americano', 'tita'] },
   { id: 'punctatus', lat: 'Dicentrarchus punctatus', es: 'Baila', min: 25, minNote: 'fish.minNote.baila', temp: [13, 23], wave: [0.3, 1.3], time: 'dusk', bottom: 'sand',
     months: [1, 2, 3, 9, 10, 11, 12],
-    names: { ru: 'Пятнистый лаврак / байла', es: 'Baila', en: 'Spotted seabass', de: 'Gefleckter Seebarsch', fr: 'Bar tacheté', da: 'Plettet bars', zh: '斑笛鲷', ar: 'قاروص منقط (Baila)' },
+    names: { ru: 'Пятнистый лаврак / байла', es: 'Baila', en: 'Spotted seabass', de: 'Gefleckter Seebarsch', fr: 'Bar tacheté', da: 'Plettet bars', it: 'Spigola macchiata (Baila)', zh: '斑笛鲷', ar: 'قاروص منقط (Baila)' },
     tech: ['spin', 'surf'], bait: ['senuelo', 'langostino'] },
   { id: 'vulgaris', lat: 'Diplodus vulgaris', es: 'Mojarra', min: 18, temp: [15, 25], wave: [0.2, 1.0], time: 'day', bottom: 'rock',
     months: [3, 4, 5, 6, 7, 8, 9, 10, 11],
-    names: { ru: 'Обыкновенный карась / мохарра', es: 'Mojarra', en: 'Common two-banded seabream', de: 'Zweiband-Brasse', fr: 'Sar à tête noire', da: 'Havrude', zh: '二带笛鲷', ar: 'شرغو ذو خطين (Mojarra)' },
+    names: { ru: 'Обыкновенный карась / мохарра', es: 'Mojarra', en: 'Common two-banded seabream', de: 'Zweiband-Brasse', fr: 'Sar à tête noire', da: 'Havrude', it: 'Sarago fasciato (Mojarra)', zh: '二带笛鲷', ar: 'شرغو ذو خطين (Mojarra)' },
     tech: ['corcheo'], bait: ['tita', 'cangrejo'] },
   { id: 'trachurus', lat: 'Trachurus trachurus', es: 'Jurel', min: 15, temp: [14, 22], wave: [0.4, 1.6], time: 'day', bottom: 'both',
     months: [5, 6, 7, 8, 9, 10, 11],
-    names: { ru: 'Ставрида', es: 'Jurel', en: 'Atlantic horse mackerel', de: 'Stöcker (Makrele)', fr: 'Chinchard commun', da: 'Hestemakrel', zh: '竹筴鱼', ar: 'إسقمري الحصان / شاخور (Jurel)' },
+    names: { ru: 'Ставрида', es: 'Jurel', en: 'Atlantic horse mackerel', de: 'Stöcker (Makrele)', fr: 'Chinchard commun', da: 'Hestemakrel', it: 'Sugarello (Jurel)', zh: '竹筴鱼', ar: 'إسقمري الحصان / شاخور (Jurel)' },
     tech: ['spinlig', 'plumas', 'corcheo'], bait: ['plumas', 'vinilo', 'sardina', 'langostino'] },
   { id: 'scombrus', lat: 'Scomber scombrus', es: 'Caballa', min: 18, temp: [12, 19], wave: [0.5, 1.8], time: 'day', bottom: 'both',
     months: [1, 2, 3, 4, 10, 11, 12],
-    names: { ru: 'Скумбрия', es: 'Caballa', en: 'Atlantic mackerel', de: 'Makrele', fr: 'Maquereau commun', da: 'Makrel', zh: '大西洋鲭', ar: 'ماكريل أطلسي (Caballa)' },
+    names: { ru: 'Скумбрия', es: 'Caballa', en: 'Atlantic mackerel', de: 'Makrele', fr: 'Maquereau commun', da: 'Makrel', it: 'Sgombro (Caballa)', zh: '大西洋鲭', ar: 'ماكريل أطلسي (Caballa)' },
     tech: ['spinlig', 'plumas', 'corcheo'], bait: ['plumas', 'vinilo', 'sardina', 'langostino'] },
   { id: 'solea', lat: 'Solea solea', es: 'Lenguado', min: 20, temp: [12, 22], wave: [0.2, 1.0], time: 'dusk', bottom: 'sand',
     months: [9, 10, 11, 12, 1, 2, 3],
-    names: { ru: 'Морской язык / камбала', es: 'Lenguado', en: 'Dover sole', de: 'Seezunge', fr: 'Sole', da: 'Tunge', zh: '欧洲鳎', ar: 'سمك موسى (Lenguado)' },
+    names: { ru: 'Морской язык / камбала', es: 'Lenguado', en: 'Dover sole', de: 'Seezunge', fr: 'Sole', da: 'Tunge', it: 'Sogliola (Lenguado)', zh: '欧洲鳎', ar: 'سمك موسى (Lenguado)' },
     tech: ['fondo'], bait: ['navaja', 'calamar', 'langostino', 'cangrejo'] },
   { id: 'pagrus', lat: 'Pagrus pagrus', es: 'Pargo', min: 18, temp: [15, 24], wave: [0.3, 1.3], time: 'dawn', bottom: 'rock',
     months: [4, 5, 6, 7, 8, 9, 10, 11],
-    names: { ru: 'Красный пагр', es: 'Pargo', en: 'Red porgy', de: 'Gemeine Meerbrasse', fr: 'Pagre rouge', da: 'Almindelig blanketen', zh: '红笛鲷', ar: 'مرجان أحمر (Pargo)' },
+    names: { ru: 'Красный пагр', es: 'Pargo', en: 'Red porgy', de: 'Gemeine Meerbrasse', fr: 'Pagre rouge', da: 'Almindelig blanketen', it: 'Pagro (Pargo)', zh: '红笛鲷', ar: 'مرجان أحمر (Pargo)' },
     tech: ['spin', 'corcheo'], bait: ['navaja', 'calamar', 'cangrejo', 'americano', 'langostino'] }
 ];
 /* техники ловли — ключи i18n; plumas/sabiki берётся из словаря наживок */
 const FISH_TECH = { surf: 'fish.tech.surf', spin: 'fish.tech.spin', spinlig: 'fish.tech.spinlig',
   fondo: 'fish.tech.fondo', corcheo: 'fish.tech.corcheo', plumas: 'fish.tech.plumas' };
 /* Подстрока вида в рейтинге: испанское + латынь. Если переведённое имя уже
-   содержит испанское в скобках (так в арабском), второй строкой его не дублируем. */
+   содержит испанское в скобках (так в арабском и итальянском: «Orata (Dorada)»),
+   второй строкой его не дублируем. Испанское может быть с вариантом через «/»
+   («Herrera / mabra») — достаточно совпадения любого из вариантов. */
 function fishSubLine(sp) {
-  const nm = String((sp.names && sp.names[state.lang]) || sp.es || '');
+  const nm = String((sp.names && sp.names[state.lang]) || sp.es || '').toLowerCase();
   const es = String(sp.es || '');
-  const dup = es && nm.toLowerCase().indexOf(es.toLowerCase()) >= 0;
-  return dup ? sp.lat : sp.es + ' · ' + sp.lat;
+  const dup = es.split('/').some(alt => { const a = alt.trim().toLowerCase(); return a && nm.indexOf(a) >= 0; });
+  return dup ? sp.lat : es + ' · ' + sp.lat;
 }
 /* ============================================================
    OBIS: сектор Чилчес–Бенахарафе (полигон открытой базы ЮНЕСКО).
    v1.0.9: только оригинальные научные (латинские) названия. Автоперевод
-   через WoRMS/GBIF и словарь ручных переводов удалены: народное имя для
-   средиземноморских видов ни на одном из 8 языков не было точным, а латынь
+   через WoRMS/GBIF и словарь ручных переводов удалены: автоматическое народное
+   имя для средиземноморских видов не было точным, а латынь
    одинакова для всех локалей и не требует ни кэша, ни сети для отображения.
    Источник списка видов — /v3/checklist: там сразу taxonRank и число записей
    (records). Отфильтровываются роды и семейства (Larus, Brassicaceae и т. п.),
@@ -3963,7 +4155,12 @@ function drawFishChart() {
     }
   });
   g.fillStyle = '#93a4bd'; g.font = '10px ' + getComputedStyle(document.body).fontFamily; g.textAlign = 'center';
-  for (let h = 0; h < 48; h += 6) g.fillText(h === 0 ? t('cloud.now') : '+' + h, (h + 0.5) / 48 * W, H - 4);
+  for (let h = 0; h < 48; h += 6) {
+    /* первая подпись («Ora» / «Ahora») центром лежит у самого края и резалась:
+       её рисуем от левого края, остальные — по центру, как раньше */
+    if (h === 0) { g.textAlign = 'left'; g.fillText(t('cloud.now'), 2, H - 4); g.textAlign = 'center'; }
+    else g.fillText('+' + h, (h + 0.5) / 48 * W, H - 4);
+  }
   const nx = (clamp(state.nowIdx, 0, 47) + 0.5) / 48 * W;
   g.strokeStyle = 'rgba(255,255,255,.5)'; g.setLineDash([4, 4]);
   g.beginPath(); g.moveTo(nx, 6); g.lineTo(nx, H - 18); g.stroke(); g.setLineDash([]);
@@ -4049,8 +4246,14 @@ function renderObisCard() {
     : '');
 }
 function initFishing() {
-  $('#fishLocChilches').addEventListener('click', () => { state.fishLoc = 'chilches'; renderFishing(); });
-  $('#fishLocBena').addEventListener('click', () => { state.fishLoc = 'bena'; renderFishing(); });
+  /* смена локации закрывает подсказки графиков и снимает фокус с кнопки:
+     на сенсорном экране всплывшка #fishTip оставалась над новым графиком */
+  const pickLoc = loc => ev => {
+    state.fishLoc = loc; renderFishing();
+    settleLocationSwitch(ev);
+  };
+  $('#fishLocChilches').addEventListener('click', pickLoc('chilches'));
+  $('#fishLocBena').addEventListener('click', pickLoc('bena'));
   const cv = $('#fishChart'), tip = $('#fishTip');
   const onMove = ev => {
     if (!fishChartVals) return;
@@ -4070,6 +4273,10 @@ function initFishing() {
   cv.addEventListener('mousemove', onMove);
   cv.addEventListener('touchmove', onMove, { passive: true });
   cv.addEventListener('mouseleave', () => { tip.style.opacity = 0; });
+  /* палец поднят — подсказка закрывается: иначе на таче она ждала mouseleave,
+     которого не бывает, и висела над графиком до следующего тапа */
+  cv.addEventListener('touchend', () => { tip.style.opacity = 0; });
+  cv.addEventListener('touchcancel', () => { tip.style.opacity = 0; });
 }
 /* ---------- OBIS: выборка видов, фильтр ранга, кэш на 24 ч ---------- */
 /* Список видов из /v3/checklist: один запрос отдаёт все таксоны сектора сразу,
@@ -4335,7 +4542,7 @@ function updateControlLabels() {
 }
 function applyI18n() {
   document.documentElement.lang = state.lang;
-  /* арабский — справа налево; остальные 7 языков — слева направо.
+  /* арабский — справа направо; остальные 8 языков — слева направо.
      Панель кнопок языков и canvas остаются LTR (см. CSS .seg-lang / .canvas-box). */
   document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
   $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
@@ -4347,7 +4554,7 @@ function applyI18n() {
   updateUpdChip();
   CloudMap.refreshTexts();
   if (state.data) renderAll();
-  renderFishing();   /* латынь в карточке OBIS одинакова на всех 8 языках,
+  renderFishing();   /* латынь в карточке OBIS одинакова на всех 9 языках,
                         локализована только сводка фиксаций и остатка */
 }
 function selectTab(name) {
@@ -4382,10 +4589,31 @@ function renderAll() {
 /* ============================================================
    22. СОБЫТИЯ И ИНИЦИАЛИЗАЦИЯ
    ============================================================ */
+/* ---------- подсказки (v1.0.11) ----------
+   На сенсорном экране :hover и фокус «залипают» до следующего тапа: подсказка
+   зоны (#tip) висела после переключения Costa / Loma / Alto, а всплывшка
+   графика клёва (#fishTip) ждала mouseleave, которого на таче не бывает.
+   Правила: подсказки по наведению/фокусу открываются только для мыши и пера
+   (hover: hover + pointer: fine — те же условия, что в CSS); закрыть всё —
+   при смене зоны или локации, при тапе вне подсказки и при прокрутке. */
+const FINE_POINTER = window.matchMedia('(hover: hover) and (pointer: fine)');
+function closeTips() {
+  const tip = $('#tip');
+  if (tip) tip.classList.remove('show');
+  ['#fishTip', '#meteoTip', '#cloudTip'].forEach(s => { const el = $(s); if (el) el.style.opacity = 0; });
+  if (state.meteoHover !== null) { state.meteoHover = null; if (state.tab === 'charts') drawMeteogram(); }
+}
+/* обработчик кнопки-переключателя (зона или локация): после смены закрывает
+   подсказки и снимает фокус. Клавиатурная активация (Enter/Space, detail = 0)
+   фокус сохраняет — иначе навигация стрелками теряла бы место в шапке. */
+function settleLocationSwitch(ev) {
+  closeTips();
+  if (ev && ev.detail !== 0 && ev.currentTarget && ev.currentTarget.blur) ev.currentTarget.blur();
+}
 function bindEvents() {
   HANDLER_FLAGS.altB = true;
   /* вкладки + клавиатура */
-  const tabOrder = ['current', 'sea', 'charts', 'agro', 'climate'];
+  const tabOrder = ['current', 'sea', 'charts', 'agro', 'climate', 'fish'];
   $$('.tabs button').forEach(b => b.addEventListener('click', () => selectTab(b.dataset.tab)));
   $('.tabs').addEventListener('keydown', ev => {
     if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
@@ -4395,10 +4623,15 @@ function bindEvents() {
     $('#tab-' + tabOrder[next]).focus();
     ev.preventDefault();
   });
-  /* зона / единицы / язык / тема */
-  $('#zoneCosta').addEventListener('click', () => { state.zone = 'costa'; savePrefs(); updateControlLabels(); renderAll(); });
-  $('#zoneAlto').addEventListener('click', () => { state.zone = 'alto'; savePrefs(); updateControlLabels(); renderAll(); });
-  $('#zoneLoma').addEventListener('click', () => { state.zone = 'loma'; savePrefs(); updateControlLabels(); renderAll(); });
+  /* зона / единицы / язык / тема. Кнопка зоны закрывает подсказки и снимает
+     фокус (settleLocationSwitch) — на таче подсказка иначе «залипала» */
+  const pickZone = z => ev => {
+    state.zone = z; savePrefs(); updateControlLabels(); renderAll();
+    settleLocationSwitch(ev);
+  };
+  $('#zoneCosta').addEventListener('click', pickZone('costa'));
+  $('#zoneAlto').addEventListener('click', pickZone('alto'));
+  $('#zoneLoma').addEventListener('click', pickZone('loma'));
   $('#unitMetric').addEventListener('click', () => { state.units = 'metric'; savePrefs(); updateControlLabels(); renderAll(); });
   $('#unitImperial').addEventListener('click', () => { state.units = 'imperial'; savePrefs(); updateControlLabels(); renderAll(); });
   $$('[data-lang]').forEach(b => b.addEventListener('click', () => { state.lang = b.dataset.lang; savePrefs(); applyI18n(); }));
@@ -4423,7 +4656,8 @@ function bindEvents() {
     if (ev.altKey && ev.code === 'KeyB') { ev.preventDefault(); toggleTelemetry(); }
     if (ev.key === 'Escape') closeTelemetry();
   });
-  /* тултипы */
+  /* тултипы (см. closeTips выше): по наведению и фокусу — только мышь/перо;
+     на сенсорном экране подсказка по наведению не открывается вовсе */
   const tip = $('#tip');
   const showTip = el => {
     const raw = el.dataset.tip;
@@ -4435,10 +4669,20 @@ function bindEvents() {
     tip.style.left = clamp(r.left, 8, window.innerWidth - 330) + 'px';
     tip.style.top = Math.min(r.bottom + 8, window.innerHeight - 90) + 'px';
   };
-  document.addEventListener('mouseover', ev => { const el = ev.target.closest('[data-tip]'); if (el) showTip(el); });
+  document.addEventListener('mouseover', ev => { if (!FINE_POINTER.matches) return; const el = ev.target.closest('[data-tip]'); if (el) showTip(el); });
   document.addEventListener('mouseout', ev => { if (ev.target.closest('[data-tip]')) tip.classList.remove('show'); });
-  document.addEventListener('focusin', ev => { const el = ev.target.closest('[data-tip]'); if (el) showTip(el); });
+  document.addEventListener('focusin', ev => { if (!FINE_POINTER.matches) return; const el = ev.target.closest('[data-tip]'); if (el) showTip(el); });
   document.addEventListener('focusout', () => tip.classList.remove('show'));
+  /* тап или касание вне подсказки закрывает все подсказки; прокрутка закрывает
+     подсказку зоны сразу, а всплывшки графиков — когда прокрутка остановилась
+     (иначе они мигали бы на каждом кадре скролла) */
+  document.addEventListener('pointerdown', ev => { if (ev.pointerType !== 'mouse') closeTips(); }, { passive: true });
+  let scrollTipsTmr = 0;
+  window.addEventListener('scroll', () => {
+    tip.classList.remove('show');
+    clearTimeout(scrollTipsTmr);
+    scrollTipsTmr = setTimeout(() => { ['#fishTip', '#cloudTip'].forEach(s => { const el = $(s); if (el) el.style.opacity = 0; }); }, 160);
+  }, { passive: true });
   /* окно */
   window.addEventListener('resize', () => {
     if (state.tab === 'charts') drawMeteogram();
@@ -4475,8 +4719,9 @@ document.addEventListener('DOMContentLoaded', init);
    4. Адаптер микрозон Costa (2 м) / Loma (50 м) / Alto (145 м): градиент,
       прирост ветра и порывов, RH, орографическая поправка давления
    5. Система единиц °C·км/ч·гПа ↔ °F·узлы·мм рт. ст.
-   6. Локализация ES / EN / DE / DA / FR / 中文 / RU / العربية: 323 ключа +
-      months/wmo в каждом из 8 словарей, полный RTL для العربية
+   6. Локализация ES / EN / DE / DA / FR / IT / 中文 / RU / العربية: 326 ключей +
+      months/wmo в каждом из 9 словарей, полный RTL для العربية; подсказки по
+      наведению — только для мыши и пера (на таче не «залипают»)
    7. Hero-блок: температура, feels-like (Rothfusz / Wind Chill / Steadman), VPD, УФ
    8. SVG-компас ветров с rose ветров и стрелками порывов
    9. Морской блок: анимация профиля волн + флаг пляжа + AVISO COSTERO

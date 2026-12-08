@@ -17,8 +17,8 @@ const path = require('path');
 const ROOT = path.dirname(__dirname);
 const SRC_PATH = path.join(ROOT, 'index.html');
 const src = fs.readFileSync(SRC_PATH, 'utf8');
-/* список языков можно переопределить: node tools/audit_i18n.js ru,es,en,de,fr,da,zh */
-const LANGS = (process.argv[2] || 'ru,es,en,de,fr,da,zh,ar').split(',').map(s => s.trim()).filter(Boolean);
+/* список языков можно переопределить: node tools/audit_i18n.js ru,es,en,de,fr,it,da,zh */
+const LANGS = (process.argv[2] || 'ru,es,en,de,fr,it,da,zh,ar').split(',').map(s => s.trim()).filter(Boolean);
 
 const CYR = /[\u0400-\u04FF]/;
 const CJK = /[\u3040-\u30FF\u3400-\u4DFF\u4E00-\u9FFF]/;
@@ -126,7 +126,7 @@ for (const L of LANGS) {
 /* ---------- G. совпадения с английским (информация) ---------- */
 const SAME_OK = /^(SANDBOX|VPD|OBIS|AQI|AQI|hPa|km\/h|kn|mmHg|°C·km\/h|°F·kn|ES|EN|DE|FR|DA|RU|中文|Tita|Gusano|Navaja|Mejillón|Calamar|Sardina|Langostino|Cangrejo|Masilla|Pan|Señuelo|Vinilo|Micro-jig|Plumas|Sabiki|Surfcasting|Spinning|Fondo ligero|Corcheo|PescaREC|Caladero Mediterráneo|Torre Moya|Benajarafe|Chilches|Axarquía|Alborán|Andalusía|Andalucía|MM|PM|ET₀|PM10|UV|SUP|API|JSON|CSV|LocalStorage|Open-Meteo|WoRMS|GBIF|UNESCO|What-If|WMO)$/;
 let sameCount = 0;
-for (const L of ['ru', 'es', 'de', 'fr', 'da', 'zh']) {
+for (const L of ['ru', 'es', 'de', 'fr', 'it', 'da', 'zh']) {
   for (const [k, o] of Object.entries(dicts[L].flat)) {
     const en = dicts.en.flat[k];
     if (!en) continue;
@@ -198,7 +198,7 @@ if (dReal.length) warns.push('D ' + dReal.length + ' строк JS-кода с �
 /* ---------- E. HTML-текст без data-i18n ---------- */
 const bodyFrom = src.indexOf('<body>');
 const bodyTo = src.indexOf('</body>');
-const E_ALLOW = [/^ES$/, /^EN$/, /^RU$/, /^DE$/, /^FR$/, /^DA$/, /^中文$/, /^العربية$/, /^T$/, /^Td$/, /^💧%$/, /^💨$/, /^\d+$/, /^…$/, /^·$/, /^—$/, /^→$/, /^↑$/, /^↓$/, /^⤢$/, /^🌡$/];
+const E_ALLOW = [/^ES$/, /^EN$/, /^RU$/, /^DE$/, /^FR$/, /^DA$/, /^IT$/, /^中文$/, /^العربية$/, /^T$/, /^Td$/, /^💧%$/, /^💨$/, /^\d+$/, /^…$/, /^·$/, /^—$/, /^→$/, /^↑$/, /^↓$/, /^⤢$/, /^🌡$/];
 const eHits = [];
 if (bodyFrom > 0 && bodyTo > 0) {
   const body = src.slice(bodyFrom, bodyTo);

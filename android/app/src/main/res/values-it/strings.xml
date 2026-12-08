@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- v1.0.11: nome dell'app e widget della schermata Home per la localizzazione italiana -->
+    <string name="app_name">Benajarafe Weather</string>
+    <string name="title_activity_main">Benajarafe Weather</string>
+    <string name="widget_small_label">Benajarafe · Compatto (2×1)</string>
+    <string name="widget_medium_label">Benajarafe · Barra info (4×1)</string>
+    <string name="widget_large_label">Benajarafe · Previsioni (4×2)</string>
+    <string name="widget_feels">Percepita %s°</string>
+    <string name="widget_sea">Acqua %s°</string>
+    <string name="widget_wave">onda %s m</string>
+</resources>

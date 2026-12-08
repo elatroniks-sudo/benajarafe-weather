@@ -1,11 +1,12 @@
-// Паритет и покрытие ключей I18N во всех 8 языках index.html (без eval/vm, без запуска процессов).
+// Паритет и покрытие ключей I18N во всех 9 языках index.html (без eval/vm, без запуска процессов).
 // Запуск: node tools/smoke_i18n.js  — синтаксис проверять отдельно: извлечь <script> и node --check.
 // Полный аудит переводов (значения, RTL, aria, захардкоженные строки): node tools/audit_i18n.js
 const fs = require('fs');
 const path = require('path');
 const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
-const langs = ['ru', 'es', 'en', 'de', 'fr', 'da', 'zh', 'ar'];
+/* порядок = порядок секций в файле (границы блоков считаются по следующему языку) */
+const langs = ['ru', 'es', 'en', 'de', 'fr', 'it', 'da', 'zh', 'ar'];
 const starts = [];
 for (const L of langs) {
   const i = src.indexOf('\n' + L + ': {');
