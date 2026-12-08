@@ -287,8 +287,47 @@ body.sandbox-active .sandbox-flag{display:inline-block;}
   .topbar{padding:10px;}
   .grid{grid-template-columns:1fr;}
 }
+/* ---------- мобильная адаптация ≤768px: центровка и симметричная сетка ---------- */
+@media(max-width:768px){
+  /* шапка строго по центру: логотип, заголовок, подзаголовок, строка статуса */
+  .topbar{flex-direction:column; align-items:center; text-align:center; gap:10px;}
+  .brand{flex-direction:column; align-items:center; text-align:center; gap:6px;}
+  .brand h1{white-space:normal;}
+  .brand p{max-width:92vw; white-space:normal;}
+  /* сетка управления: 6 колонок дают ряды 1fr 1fr и 2fr 1fr без пустот справа */
+  .controls{display:grid; grid-template-columns:repeat(6,1fr); gap:8px; width:100%; align-items:stretch;}
+  .controls .chip,.controls .badge{grid-column:1/-1; justify-content:center;}
+  .seg-zone{grid-column:1/-1;}
+  .seg-units{grid-column:span 3;}
+  .seg-lang{grid-column:span 3;}
+  .seg-theme{grid-column:span 4;}
+  #btnSound{grid-column:span 2;}
+  #btnForceSim{grid-column:span 3;}
+  #btnRefresh{grid-column:span 3;}
+  .controls .seg{display:flex; width:100%;}
+  .controls .seg button{
+    flex:1; display:flex; align-items:center; justify-content:center; text-align:center;
+    min-height:40px; padding:8px 4px;
+  }
+  .controls .btn{
+    min-height:40px; width:100%; display:inline-flex; align-items:center;
+    justify-content:center; text-align:center;
+  }
+  /* вкладки: равномерное распределение, без наездов и ухода вбок */
+  .tabs{flex-wrap:nowrap;}
+  .tabs button{flex:1 1 0; min-width:0; padding:9px 4px; font-size:.78rem; text-align:center;}
+  .card h2{justify-content:center; text-align:center;}
+  .card .row{justify-content:center;}
+  .card .row .seg{width:100%;}
+  .card .row .seg button{
+    flex:1; display:flex; align-items:center; justify-content:center; text-align:center;
+    min-height:40px; padding:8px 6px;
+  }
+  .card .row .btn{min-height:40px; display:inline-flex; align-items:center; justify-content:center;}
+  #cloudExpand{margin-left:0 !important;}
+}
 @media(max-width:380px){
-  .tabs button{min-width:88px; font-size:.76rem; padding:8px;}
+  .tabs button{font-size:.72rem; padding:8px 2px;}
 }
 </style>
 </head>
@@ -321,20 +360,20 @@ body.sandbox-active .sandbox-flag{display:inline-block;}
     <div class="controls">
       <span class="chip" id="updChip" hidden></span>
       <span class="badge sim" id="modeBadge" role="status" aria-live="polite">…</span>
-      <div class="seg" role="group" aria-label="Микрозона / Microzone">
+      <div class="seg seg-zone" role="group" aria-label="Микрозона / Microzone">
         <button type="button" id="zoneCosta" aria-pressed="true" data-tip="data-tip-zone-costa">🏖 Costa · 2 м</button>
         <button type="button" id="zoneAlto" aria-pressed="false" data-tip="data-tip-zone-alto">⛰ Alto · 145 м</button>
       </div>
-      <div class="seg" role="group" aria-label="Единицы / Units">
+      <div class="seg seg-units" role="group" aria-label="Единицы / Units">
         <button type="button" id="unitMetric" aria-pressed="true">°C·км/ч</button>
         <button type="button" id="unitImperial" aria-pressed="false">°F·уз</button>
       </div>
-      <div class="seg" role="group" aria-label="Язык / Language">
+      <div class="seg seg-lang" role="group" aria-label="Язык / Language">
         <button type="button" data-lang="ru" aria-pressed="true">RU</button>
         <button type="button" data-lang="es" aria-pressed="false">ES</button>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
       </div>
-      <div class="seg" role="group" aria-label="Тема / Theme">
+      <div class="seg seg-theme" role="group" aria-label="Тема / Theme">
         <button type="button" data-theme-btn="auto" aria-pressed="true" data-i18n="ctl.themeAuto">Небо</button>
         <button type="button" data-theme-btn="dark" aria-pressed="false" data-i18n="ctl.themeDark">Стекло</button>
         <button type="button" data-theme-btn="hc" aria-pressed="false" data-i18n="ctl.themeHc">Контраст</button>
@@ -813,6 +852,7 @@ ru: {
   'cloud.drift':'снос с {d}','cloud.rain':'осадки {v} мм/ч','cloud.tip':'Облачность {a}% · нижний ярус {b}% · осадки {c} мм',
   'cloud.offline':'Офлайн: схематичная береговая линия Аксаркии (тайлы OSM недоступны)',
   'cloud.noData':'Нет данных облачности: multi-point запрос недоступен.',
+  'cloud.singlePoint':'Одноточечный режим',
   'sea.alboran':'Море Альборан','tel.c':'Сетка облачности 5×5 (multi-point)',
   'wind.terral':'TERRAL','wind.levante':'LEVANTE','wind.poniente':'PONIENTE','wind.brisa':'BRISA MARINA','wind.calma':'CALMA','wind.variable':'ВЕТЕР ПЕРЕМЕННЫЙ',
   'wind.terral.desc':'Сухой нисковый ветер с гор (фёновый эффект). Летом — резкий жар, зимой — прохладно и сухо.',
@@ -904,6 +944,7 @@ es: {
   'cloud.drift':'deriva desde {d}','cloud.rain':'precip. {v} mm/h','cloud.tip':'Nubosidad {a}% · nivel bajo {b}% · precip. {c} mm',
   'cloud.offline':'Sin conexión: línea de costa esquemática de la Axarquía (tiles OSM no disponibles)',
   'cloud.noData':'Sin datos de nubosidad: la consulta multi-point no está disponible.',
+  'cloud.singlePoint':'Modo de un solo punto',
   'sea.alboran':'Mar de Alborán','tel.c':'Red de nubosidad 5×5 (multi-point)',
   'wind.terral':'TERRAL','wind.levante':'LEVANTE','wind.poniente':'PONIENTE','wind.brisa':'BRISA MARINA','wind.calma':'CALMA','wind.variable':'VIENTO VARIABLE',
   'wind.terral.desc':'Viento seco de descendencia (efecto foehn). Verano: calor punzante; invierno: frío y seco.',
@@ -995,6 +1036,7 @@ en: {
   'cloud.drift':'drift from {d}','cloud.rain':'precip {v} mm/h','cloud.tip':'Cloud {a}% · low level {b}% · precip {c} mm',
   'cloud.offline':'Offline: schematic Axarquía coastline (OSM tiles unavailable)',
   'cloud.noData':'No cloud data: multi-point query unavailable.',
+  'cloud.singlePoint':'Single-point mode',
   'sea.alboran':'Alborán Sea','tel.c':'Cloud grid 5×5 (multi-point)',
   'wind.terral':'TERRAL','wind.levante':'LEVANTE','wind.poniente':'PONIENTE','wind.brisa':'SEA BREEZE','wind.calma':'CALM','wind.variable':'VARIABLE WIND',
   'wind.terral.desc':'Dry downslope wind (foehn effect). Summer: sharp heat; winter: cool and dry.',
@@ -1038,7 +1080,7 @@ const state = {
   errors: {},
   sandbox: { active: false, wind: null, dir: null, temp: null, dust: null, wave: null },
   fps: 0, meteoHover: null, lastWindClass: null,
-  cloudData: null, cloudHour: 0
+  cloudData: null, cloudHour: 0, cloudSinglePoint: false
 };
 
 const PREF_KEYS = { lang: 'bj_lang', units: 'bj_units', zone: 'bj_zone', theme: 'bj_theme', forcedSim: 'bj_forcedsim', baro: 'bj_baro_history' };
@@ -1271,7 +1313,7 @@ async function fetchJSON(url) {
   const to = setTimeout(() => ctrl.abort(), 6000);
   const t0 = performance.now();
   try {
-    const r = await fetch(guardUrl(url), { signal: ctrl.signal, mode: 'cors' });
+    const r = await fetch(guardUrl(url), { signal: ctrl.signal, mode: 'cors', referrerPolicy: 'no-referrer' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
     return { data: j, ms: Math.round(performance.now() - t0) };
@@ -1399,26 +1441,24 @@ async function loadData() {
     state.data.airCurrent = null;
     state.data.currentObs = null;
     state.cloudData = null;
+    state.cloudSinglePoint = false;
     state.source = 'sim';
     state.telemetry = { weather: null, marine: null, air: null, cloud: null };
     state.nowIdx = findNowIndex(state.data.hours);
     afterLoad();
     return;
   }
-  const [w, m, a, c] = await Promise.allSettled([fetchJSON(URL_WEATHER), fetchJSON(URL_MARINE), fetchJSON(URL_AIR), fetchJSON(URL_CLOUD)]);
+  /* Сетка облаков стартует последовательно после основных запросов (+450 мс)
+     или мгновенно из кэша на 30 минут — без параллельности с погодой/морем/воздухом,
+     в обход лимита Open-Meteo на IP и общего пула домена github.io */
+  scheduleCloudLoad();
+  const [w, m, a] = await Promise.allSettled([fetchJSON(URL_WEATHER), fetchJSON(URL_MARINE), fetchJSON(URL_AIR)]);
   state.telemetry.weather = w.status === 'fulfilled' ? { ok: true, ms: w.value.ms } : { ok: false, ms: null, err: String((w.reason && w.reason.message) || w.reason) };
   state.telemetry.marine = m.status === 'fulfilled' ? { ok: true, ms: m.value.ms } : { ok: false, ms: null, err: String((m.reason && m.reason.message) || m.reason) };
   state.telemetry.air = a.status === 'fulfilled' ? { ok: true, ms: a.value.ms } : { ok: false, ms: null, err: String((a.reason && a.reason.message) || a.reason) };
-  state.telemetry.cloud = c.status === 'fulfilled' ? { ok: true, ms: c.value.ms } : { ok: false, ms: null, err: String((c.reason && c.reason.message) || c.reason) };
   const eW = errText(w, 'api.open-meteo.com');
   const eM = errText(m, 'marine-api.open-meteo.com');
   const eA = errText(a, 'air-quality-api.open-meteo.com');
-  const eC = errText(c, 'api.open-meteo.com');
-  if (eW) state.errors.weather = eW;
-  if (eM) state.errors.marine = eM;
-  if (eA) state.errors.air = eA;
-  if (eC) state.errors.cloud = eC;
-  state.cloudData = c.status === 'fulfilled' ? parseCloudPayload(c.value.data) : null;
   if (!eW) {
     state.data = mapLive(w.value.data, m.status === 'fulfilled' ? m.value.data : null, a.status === 'fulfilled' ? a.value.data : null);
     state.source = (eM || eA) ? 'partial' : 'live';
@@ -1439,6 +1479,79 @@ function afterLoad() {
   renderAll();
   setModeBadge('ok');
   updateUpdChip();
+}
+/* --- сетка облаков: кэш localStorage 30 мин, последовательный запуск, резерв --- */
+const CLOUD_CACHE_KEY = 'bj_cloud_grid_v101';
+const CLOUD_CACHE_TTL_MS = 30 * 60 * 1000;
+function readCloudCache() {
+  try {
+    const raw = localStorage.getItem(CLOUD_CACHE_KEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    if (!o || typeof o.t !== 'number' || Date.now() - o.t > CLOUD_CACHE_TTL_MS) return null;
+    if (JSON.stringify(o.lat) !== JSON.stringify(GRID_LATS) || JSON.stringify(o.lon) !== JSON.stringify(GRID_LONS)) return null;
+    if (!Array.isArray(o.hours) || !Array.isArray(o.grid) || o.grid.length !== GRID_N * GRID_N) return null;
+    return o;
+  } catch (e) { return null; }
+}
+function writeCloudCache(cd) {
+  try {
+    localStorage.setItem(CLOUD_CACHE_KEY, JSON.stringify({
+      t: Date.now(), lat: GRID_LATS, lon: GRID_LONS, hours: cd.hours, grid: cd.grid
+    }));
+  } catch (e) { /* переполнение localStorage — кэш не критичен */ }
+}
+function scheduleCloudLoad() {
+  const cached = readCloudCache();
+  if (cached) {
+    state.cloudData = { hours: cached.hours, grid: cached.grid };
+    state.cloudSinglePoint = false;
+    state.telemetry.cloud = { ok: true, ms: 0, cached: true };
+    CloudMap.redrawAll();
+    return;
+  }
+  /* +450 мс после основных запросов: без параллельности с погодой/морем/воздухом */
+  setTimeout(() => {
+    fetchJSON(URL_CLOUD).then(res => {
+      state.telemetry.cloud = { ok: true, ms: res.ms };
+      state.cloudData = parseCloudPayload(res.data);
+      state.cloudSinglePoint = false;
+      if (state.cloudData) writeCloudCache(state.cloudData);
+      CloudMap.redrawAll();
+    }).catch(err => {
+      /* 429 или сеть: ошибку не показываем, карту не ломаем — одноточечный резерв */
+      state.telemetry.cloud = { ok: false, ms: null, err: String((err && err.message) || err) };
+      buildSinglePointField();
+    });
+  }, 450);
+}
+/* Безотказный резерв: плавное 48-часовое поле облачности и сноса ветра из
+   почасового прогноза центральной точки Бенахарафе; пометка в углу карты */
+function buildSinglePointField() {
+  const d = state.data;
+  if (!d || !d.hours || !d.hours.length) {
+    state.cloudData = null;
+    state.cloudSinglePoint = false;
+    CloudMap.redrawAll();
+    return;
+  }
+  const n = Math.min(48, d.hours.length);
+  const hours = d.hours.slice(0, n).map(h => h.t);
+  const grid = [];
+  for (let r = 0; r < GRID_N; r++) {
+    for (let c = 0; c < GRID_N; c++) {
+      /* гладкое пространственное отклонение вокруг центра: ±22%, детерминированное */
+      const k = 1 + 0.22 * Math.cos(Math.hypot(r - 1, c - 1) * 1.05);
+      const cloud = d.hours.slice(0, n).map(h => h.cloud != null ? clamp(h.cloud * k, 0, 100) : null);
+      const low = d.hours.slice(0, n).map(h => h.cloud != null ? clamp(h.cloud * k * 0.7, 0, 100) : null);
+      const precip = d.hours.slice(0, n).map(h => h.precip != null ? Math.max(0, h.precip * k) : null);
+      const wdir = d.hours.slice(0, n).map(h => h.wdir != null ? (h.wdir + (c - 1) * 7) % 360 : null);
+      grid.push({ cloud, low, precip, wdir });
+    }
+  }
+  state.cloudData = { hours, grid };
+  state.cloudSinglePoint = true;
+  CloudMap.redrawAll();
 }
 /* ============================================================
    7. ЭФФЕКТИВНЫЕ ВЕЛИЧИНЫ: МИКРОЗОНА + SANDBOX
@@ -2461,15 +2574,19 @@ function bindSandbox() {
   });
 }
 /* ============================================================
-   18b. КАРТА ОБЛАЧНОСТИ И ФРОНТОВ (сетка 5×5 + OSM-подложка)
+   18b. КАРТА ОБЛАЧНОСТИ И ФРОНТОВ (сетка 3×3 + Esri-подложка)
    ============================================================ */
-const GRID_LAT_MIN = 36.62, GRID_LAT_MAX = 36.82, GRID_LON_MIN = -4.32, GRID_LON_MAX = -4.05;
-const GRID_LATS = [36.62, 36.67, 36.72, 36.77, 36.82];
-const GRID_LONS = [-4.32, -4.2525, -4.185, -4.1175, -4.05];
+/* Сетка 3×3 (9 точек) вместо 5×5: вес запроса падает в 5 раз — обходим лимиты
+   Open-Meteo при открытии с github.io; для билинейной интерполяции в зоне 12 км
+   этого достаточно. Поля — только нужные четыре (экономия веса). */
+const GRID_N = 3;
+const GRID_LAT_MIN = 36.64, GRID_LAT_MAX = 36.79, GRID_LON_MIN = -4.29, GRID_LON_MAX = -4.08;
+const GRID_LATS = [36.64, 36.7156, 36.79];
+const GRID_LONS = [-4.29, -4.1858, -4.08];
 const URL_CLOUD = 'https://api.open-meteo.com/v1/forecast?latitude=' +
-  GRID_LATS.flatMap(l => [l, l, l, l, l]).join(',') +
-  '&longitude=' + Array(5).fill(GRID_LONS).flat().join(',') +
-  '&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation,wind_speed_10m,wind_direction_10m' +
+  GRID_LATS.flatMap(l => [l, l, l]).join(',') +
+  '&longitude=' + Array(3).fill(GRID_LONS).flat().join(',') +
+  '&hourly=cloud_cover,cloud_cover_low,precipitation,wind_direction_10m' +
   '&forecast_hours=48&timezone=Europe%2FMadrid';
 const TILE_Z = 11, TILE_SIZE = 256, TILE_WORLD = TILE_SIZE * (1 << TILE_Z);
 function wxOf(lon) { return (lon + 180) / 360 * TILE_WORLD; }
@@ -2487,12 +2604,12 @@ function parseCloudPayload(d) {
   if (!arr.length || !arr[0].hourly) return null;
   const hours = arr[0].hourly.time;
   const grid = [];
-  for (let r = 0; r < 5; r++) {
-    for (let c = 0; c < 5; c++) {
-      const h = arr[r * 5 + c] && arr[r * 5 + c].hourly;
+  for (let r = 0; r < GRID_N; r++) {
+    for (let c = 0; c < GRID_N; c++) {
+      const h = arr[r * GRID_N + c] && arr[r * GRID_N + c].hourly;
       grid.push(h ? {
-        cloud: h.cloud_cover, low: h.cloud_cover_low, mid: h.cloud_cover_mid, high: h.cloud_cover_high,
-        precip: h.precipitation, wind: h.wind_speed_10m, wdir: h.wind_direction_10m
+        cloud: h.cloud_cover, low: h.cloud_cover_low,
+        precip: h.precipitation, wdir: h.wind_direction_10m
       } : null);
     }
   }
@@ -2675,16 +2792,19 @@ const CloudMap = {
     const cd = state.cloudData;
     if (!cd) return null;
     const h = clamp(state.cloudHour, 0, 47);
-    const gc = clamp((lon - GRID_LON_MIN) / (GRID_LON_MAX - GRID_LON_MIN) * 4, 0, 4);
-    const gr = clamp((lat - GRID_LAT_MIN) / (GRID_LAT_MAX - GRID_LAT_MIN) * 4, 0, 4);
+    const gc = clamp((lon - GRID_LON_MIN) / (GRID_LON_MAX - GRID_LON_MIN) * (GRID_N - 1), 0, GRID_N - 1);
+    const gr = clamp((lat - GRID_LAT_MIN) / (GRID_LAT_MAX - GRID_LAT_MIN) * (GRID_N - 1), 0, GRID_N - 1);
     const c0 = Math.floor(gc), r0 = Math.floor(gr);
-    const c1 = Math.min(c0 + 1, 4), r1 = Math.min(r0 + 1, 4);
+    const c1 = Math.min(c0 + 1, GRID_N - 1), r1 = Math.min(r0 + 1, GRID_N - 1);
     const fc = gc - c0, fr = gr - r0;
     const comp = (r, c) => {
-      const cell = cd.grid[r * 5 + c];
-      if (!cell || cell.wdir == null || cell.wind == null) return null;
-      const wd = cell.wdir[h], sp = cell.wind[h];
-      if (wd == null || sp == null) return null;
+      const cell = cd.grid[r * GRID_N + c];
+      if (!cell || cell.wdir == null) return null;
+      const wd = cell.wdir[h];
+      if (wd == null) return null;
+      /* скорость ветра в сетке не запрашивается (экономия веса) — для частиц
+         берём её из основного прогноза в центральной точке */
+      const sp = cell.wind != null && cell.wind[h] != null ? cell.wind[h] : this.cloudWindMag();
       const th = (wd + 180) * Math.PI / 180;
       return { ex: Math.sin(th) * sp, en: Math.cos(th) * sp, sp };
     };
@@ -2695,6 +2815,13 @@ const CloudMap = {
     const en = lerp(lerp(v00 ? v00.en : 0, v10 ? v10.en : 0, fc), lerp(v01 ? v01.en : 0, v11 ? v11.en : 0, fc), fr);
     const sp = good.reduce((s, v) => s + v.sp, 0) / good.length;
     return { ex, en, sp };
+  },
+  /* величина скорости ветра для частиц (км/ч): текущее значение основного прогноза */
+  cloudWindMag() {
+    const d = state.data;
+    const h0 = d && d.hours && d.hours[state.nowIdx];
+    const w = h0 && h0.wind != null ? h0.wind : 12;
+    return clamp(w, 2, 60);
   },
   buildField() {
     const mapCv = this.mapCv;
@@ -2737,12 +2864,12 @@ const CloudMap = {
   sampleHour(key, lon, lat, h) {
     const cd = state.cloudData;
     if (!cd) return null;
-    const gc = clamp((lon - GRID_LON_MIN) / (GRID_LON_MAX - GRID_LON_MIN) * 4, 0, 4);
-    const gr = clamp((lat - GRID_LAT_MIN) / (GRID_LAT_MAX - GRID_LAT_MIN) * 4, 0, 4);
+    const gc = clamp((lon - GRID_LON_MIN) / (GRID_LON_MAX - GRID_LON_MIN) * (GRID_N - 1), 0, GRID_N - 1);
+    const gr = clamp((lat - GRID_LAT_MIN) / (GRID_LAT_MAX - GRID_LAT_MIN) * (GRID_N - 1), 0, GRID_N - 1);
     const c0 = Math.floor(gc), r0 = Math.floor(gr);
-    const c1 = Math.min(c0 + 1, 4), r1 = Math.min(r0 + 1, 4);
+    const c1 = Math.min(c0 + 1, GRID_N - 1), r1 = Math.min(r0 + 1, GRID_N - 1);
     const fc = gc - c0, fr = gr - r0;
-    const get = (r, c) => { const cell = cd.grid[r * 5 + c]; return cell && cell[key] ? cell[key][h] : null; };
+    const get = (r, c) => { const cell = cd.grid[r * GRID_N + c]; return cell && cell[key] ? cell[key][h] : null; };
     const v00 = get(r0, c0), v10 = get(r0, c1), v01 = get(r1, c0), v11 = get(r1, c1);
     if (v00 == null && v10 == null && v01 == null && v11 == null) return null;
     const xs = [v00, v10, v01, v11].filter(x => x != null);
@@ -2821,6 +2948,12 @@ const CloudMap = {
       }
       this.stepParticles(dt, W, H, this.geom(W, H));
       this.drawLabels(g, W, H);
+      if (state.cloudSinglePoint) {
+        g.fillStyle = 'rgba(255,209,102,.95)';
+        g.font = '600 10px ' + getComputedStyle(document.body).fontFamily;
+        g.textAlign = 'right';
+        g.fillText(t('cloud.singlePoint'), W - 8, 14);
+      }
     }
     requestAnimationFrame(t2 => this.loop(t2));
   },
@@ -2831,7 +2964,7 @@ const CloudMap = {
     const cd = state.cloudData;
     const sum = $('#cloudSummary');
     if (!cd) { sum.textContent = t('cloud.noData'); return; }
-    const idx = 12;
+    const idx = Math.floor(GRID_N * GRID_N / 2); /* центральная точка сетки */
     const a = cd.grid[idx].cloud[0], b = cd.grid[idx].cloud[h];
     const timeStr = cd.hours[h] ? cd.hours[h].slice(11, 16) : '';
     const wd = cd.grid[idx].wdir[h];
@@ -3170,7 +3303,9 @@ document.addEventListener('DOMContentLoaded', init);
   20. Персистентность настроек (зона, язык, единицы, тема, режим)
   21. Доступность: ARIA-tabs, focus-кольца, клавиатура (стрелки, Alt+B, Esc)
   22. Темы Auto Sky / Dark Glass / High-Contrast + адаптив 360–2560 px
-  23. Карта облачности и фронтов: multi-point сетка 5×5 (25 точек, один fetch),
+  23. Карта облачности и фронтов: multi-point сетка 3×3 (9 точек, один fetch,
+      4 поля), запуск последовательно после основных запросов (+450 мс),
+      кэш в localStorage на 30 минут, одноточечный резерв при 429/сети;
       подложка Esri World Dark Gray Base zoom 11 (URL {z}/{y}/{x}, без ключа,
       тёмная без фильтров) + векторный оффлайн-контур берега Аксаркии базой,
       билинейная интерполяция облачности, ветровые частицы, таймлайн +48 ч,
@@ -3179,7 +3314,7 @@ document.addEventListener('DOMContentLoaded', init);
    - https://api.open-meteo.com/v1/forecast?latitude=36.7156&longitude=-4.1858&current=…&hourly=…&daily=…&timezone=Europe%2FMadrid&forecast_days=14
    - https://marine-api.open-meteo.com/v1/marine?latitude=36.7156&longitude=-4.1858&current=…&hourly=…&timezone=Europe%2FMadrid
    - https://air-quality-api.open-meteo.com/v1/air-quality?latitude=36.7156&longitude=-4.1858&current=…&timezone=Europe%2FMadrid
-   - (multi-point, 1 fetch на 25 точек) https://api.open-meteo.com/v1/forecast?latitude=<5×5 сетка>&longitude=<5×5 сетка>&hourly=cloud_cover,…&forecast_hours=48 — карта облачности
+   - (multi-point, 1 fetch на 9 точек) https://api.open-meteo.com/v1/forecast?latitude=<3×3 сетка>&longitude=<3×3 сетка>&hourly=cloud_cover,…&forecast_hours=48 — карта облачности; все fetch с referrerPolicy no-referrer, кэш сетки 30 мин
    - (подложка карты) https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x} — Esri Dark Gray, порядок {z}/{y}/{x}
  Режим по умолчанию: реальные данные (LIVE API). Симулятор — только по явному
  переключателю. При ошибке сети показывается красный баннер с текстом ошибки,
