@@ -1,36 +1,32 @@
-# Benajarafe Weather Station · Метеостанция Бенахарафе · Estación meteorológica de Benajarafe
+# Benajarafe Weather Station · Estación meteorológica de Benajarafe
 
-## 📱 Download for Android (.apk) · Скачать для Android · Descargar para Android
+## 📱 Download for Android (.apk) · Descargar para Android
 
-**[⬇️ benajarafe-weather-v1.0.5.apk — direct download link · прямая ссылка · enlace directo](https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.5.apk)**
+**[⬇️ benajarafe-weather-v1.0.5.apk — direct download link · enlace directo](https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.5.apk)**
 
 - **EN:** Signed release APK (Capacitor wrapper of the terminal, APK Signature Scheme v2/v3).
   Installs on Android 7.0+; allow "unknown sources" if prompted.
   The signing key (`release.jks`) is kept locally and deliberately excluded from git —
   future updates install over the top with the same key.
-- **RU:** Подписанный релизный APK (Capacitor-обёртка терминала, подпись APK Signature Scheme v2/v3).
-  Устанавливается на Android 7.0+; при установке может потребоваться разрешение «из неизвестных источников».
-  Приватный ключ подписи (`release.jks`) хранится локально и намеренно не попадает в git —
-  будущие обновления ставятся поверх тем же ключом.
 - **ES:** APK de release firmado (envoltura Capacitor del terminal, APK Signature Scheme v2/v3).
   Se instala en Android 7.0+; permite «orígenes desconocidos» si se pide.
   La clave de firma (`release.jks`) se conserva en local y se excluye deliberadamente de git —
   las actualizaciones futuras se instalan encima con la misma clave.
 
-[🟢 Live demo · Живая демо-версия · Demo en vivo](https://elatroniks-sudo.github.io/benajarafe-weather/)
+[🟢 Live demo · Demo en vivo](https://elatroniks-sudo.github.io/benajarafe-weather/)
 
-## 🖼 Showcase · Витрина · Escaparate
+## 🖼 Showcase · Escaparate
 
 <table align="center">
   <tr>
     <td align="center" width="50%">
       <a href="https://elatroniks-sudo.github.io/benajarafe-weather/"><img src="assets/qr/qr-web.png" width="180" alt="QR: web app (HTML)"></a><br>
-      <b>Web-версия / Web App (HTML)</b><br>
+      <b>Web App (HTML) · Versión web</b><br>
       <a href="https://elatroniks-sudo.github.io/benajarafe-weather/">elatroniks-sudo.github.io/benajarafe-weather</a>
     </td>
     <td align="center" width="50%">
       <a href="https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.5.apk"><img src="assets/qr/qr-apk.png" width="180" alt="QR: Android APK v1.0.5"></a><br>
-      <b>Android приложение (Signed APK v1.0.5)</b><br>
+      <b>Android app (Signed APK v1.0.5) · Aplicación Android (APK firmado v1.0.5)</b><br>
       <a href="https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.5.apk">⬇️ benajarafe-weather-v1.0.5.apk</a>
     </td>
   </tr>
@@ -205,3 +201,211 @@ el simulador climático existe solo como modo de prueba explícito.
 - Mar: `marine-api.open-meteo.com/v1/marine`
 - Calidad del aire: `air-quality-api.open-meteo.com/v1/air-quality`
 - Fondo del mapa: Esri World Dark Gray Base (sin clave)
+
+---
+
+## DE
+
+**Benajarafe Terminal** ist ein eigenständiges Terminal in einer einzigen Datei (`index.html`)
+für Meteorologie, Meer und Klima des Dorfes **Benajarafe** (Vélez-Málaga, Axarquía, Málaga,
+Spanien). Ohne Frameworks, Bundler oder CDNs: reines HTML + CSS + Vanilla JS
+(Canvas 2D, Web Audio API, SVG, Fetch API, LocalStorage).
+
+### Funktionen
+
+- **Live-Prognose von Open-Meteo** (schlüssellose offene APIs): aktuelle Bedingungen,
+  14 Tage stündlich und täglich, Sonnenauf- und -untergang, UV-Index mit sicherer
+  Sonnenzeit für 4 Hauttypen.
+- **Meer von Alborán**: Wellenhöhe und -periode, Swell, Wassertemperatur, Strömungen,
+  automatische Strandflagge (grün/gelb/rot) mit Empfehlung für Baden, SUP, Kajak und
+  Angeln an der Küste; `AVISO COSTERO: MAREJADA EN ALBORÁN`-Badge bei Wellen über 1,5 m.
+- **Lokaler Wind-detektor der Axarquía**: Terral (trockener Föhn), Levante (feuchte
+  Onshore-Brise), Poniente (Ozeanbrise), Seewind und Flaute — mit Feuer-/Hitzelast-Index.
+- **Karte der Wolken und Fronten**: 3×3-Punkteraster (9 Punkte) in einer einzigen
+  Multi-Punkt-Anfrage mit 4 Feldern, sequenzieller Abruf nach den Hauptanfragen
+  (450 ms Verzögerung), `referrerPolicy: no-referrer`, 30-Minuten-LocalStorage-Cache und
+  Einzelpunkt-Fallback bei Limits; Esri-Dark-Gray-Basemap, bilineare Interpolation des
+  Wolkenfelds, Windpartikel, +48 h-Zeitachse mit Wiedergabe, Ebenen (alle Wolken /
+  Unterlage / Niederschlag), Offline-Küstenlinie als Vektor.
+- **Agro- und Öko-Monitoring**: European AQI, PM10/PM2.5, Saharastaub (Calima),
+  Oliven- und Gräserpollen, ET₀ und Komfortindex für subtropische Kulturen
+  (Avocado, Mango, Olive).
+- **Klimaatlas**: 12-Monats-Normalen mit Prognose-Überlagerung.
+- **What-If-Lab**: Schieberegler für Wind, Temperatur, Staub und Wellen zur Szenarioprüfung.
+- **Prozedurales Surfr- und Wind-Audio** (Web Audio API) synchron zur echten Wellenhöhe.
+- **Native Android-Home-Widgets**: drei Größen (2×1 kompakt, 4×1 Infoleiste, 4×2 Karte mit
+  +3…+12 h-Prognose), Axarquía-Wind und Alborán-Messtemperatur; offline werden die zuletzt
+  gespeicherten Werte angezeigt.
+- **Angelprognose-Tab (Benajarafe – Chilches)**: Live-Bissindex mit 48-h-Chart und
+  Solunar-Fenstern, Echtzeit-Ranking von 10 Zielfischen, OBIS-Artenfunde (24-h-Cache) und
+  andalusische Angelregeln.
+- Oberfläche in **7 Sprachen (RU/ES/EN/DE/FR/DA/ZH)**, Einheiten °C·km/h·hPa ↔ °F·Knoten·mmHg,
+  Mikrozonaden Costa (2 m) / Alto (145 m), Themen Auto Sky / Dark Glass / High-Contrast.
+
+### Nutzung
+
+Öffne `index.html` in einem modernen Browser — oder nutze die Live-Demo oben.
+Ohne Internet zeigt das Terminal eine rote Meldung mit dem exakten Fehler text;
+der Klimasimulator existiert nur als expliziter Testmodus.
+
+### Datenquellen
+
+- Wetter: `api.open-meteo.com/v1/forecast` (Zeitzone Europe/Madrid)
+- Meer: `marine-api.open-meteo.com/v1/marine`
+- Luftqualität: `air-quality-api.open-meteo.com/v1/air-quality`
+- Kartenhintergrund: Esri World Dark Gray Base (ohne Schlüssel)
+
+---
+
+## FR
+
+**Benajarafe Terminal** est un terminal météorologique, marin et climatique autonome
+dans un seul fichier (`index.html`) pour le village de **Benajarafe** (Vélez-Málaga,
+Axarquía, Málaga, Espagne). Sans frameworks, bundlers ni CDN : HTML + CSS + Vanilla JS pur
+(Canvas 2D, Web Audio API, SVG, Fetch API, LocalStorage).
+
+### Fonctions
+
+- **Prévision en direct Open-Meteo** (APIs ouvertes sans clé) : conditions actuelles,
+  14 jours par heure et par jour, lever et coucher du soleil, indice UV avec temps
+  d'exposition sûr pour 4 phototypes de peau.
+- **Mer d'Alborán** : hauteur et période des vagues, houle, température de la mer,
+  courants, drapeau de plage automatique (vert/jaune/rouge) avec recommandations pour
+  la baignade, le SUP, le kayak et la pêche depuis la rive ; badge `AVISO COSTERO:
+  MAREJADA EN ALBORÁN` quand les vagues dépassent 1,5 m.
+- **Détecteur de vents locaux de l'Axarquía** : Terral (foehn sec), Levante (embruns
+  marins), Poniente (brise océanique), brise marine et calme — avec indice de charge
+  d'incendie et de chaleur.
+- **Carte de couverture nuageuse et fronts** : grille 3×3 (9 points) en une seule
+  requête multi-point avec 4 champs, chargement séquentiel après les requêtes
+  principales (retard de 450 ms), `referrerPolicy: no-referrer`, cache de 30 minutes en
+  localStorage et repli sur un seul point en cas de limite ; fond Esri Dark Gray,
+  interpolation bilinéaire du champ de nuages, particules de vent, chrono +48 h avec
+  lecture, couches (tous nuages / niveau bas / précipitations) et contour côtier
+  vectoriel hors ligne.
+- **Suivi agro et écologique** : European AQI, PM10/PM2.5, poussière saharienne
+  (calima), pollen d'olivier et de graminées, ET₀ et indice de confort pour cultures
+  subtropicales (avocat, mangue, olivier).
+- **Archives climatiques** : normales de 12 mois avec superposition de la prévision.
+- **What-If Lab** : curseurs vent, température, poussière et vagues pour tester des scénarios.
+- **Audio procédural de houle et de vent** (Web Audio API) synchronisé à la hauteur réelle des vagues.
+- **Widgets natifs Android** : trois tailles (2×1 compact, 4×1 barre d'informations,
+  4×2 carte avec prévision +3…+12 h), vent de l'Axarquía et température de la mer
+  d'Alborán ; hors connexion affiche les dernières valeurs enregistrées.
+- **Onglet pêche (Benajarafe – Chilches)** : indice de morsure en direct avec graphique
+  48 h et fenêtres Solunar, classement en temps réel de 10 espèces, relevés OBIS
+  (cache 24 h) et règles du pêcheur andalou.
+- Interface en **7 langues (RU/ES/EN/DE/FR/DA/ZH)**, unités °C·km/h·hPa ↔ °F·nœuds·mmHg,
+  microzones Costa (2 m) / Alto (145 m), thèmes Auto Sky / Dark Glass / High-Contrast.
+
+### Utilisation
+
+Ouvre `index.html` dans un navigateur moderne, ou utilise la démo en direct ci-dessus.
+Sans Internet le terminal affiche une notification rouge avec le texte exact de l'erreur ;
+le simulateur climatique n'existe que comme mode de test explicite.
+
+### Sources de données
+
+- Météo : `api.open-meteo.com/v1/forecast` (fuseau Europe/Madrid)
+- Mer : `marine-api.open-meteo.com/v1/marine`
+- Qualité de l'air : `air-quality-api.open-meteo.com/v1/air-quality`
+- Fond de carte : Esri World Dark Gray Base (sans clé)
+
+---
+
+## DA
+
+**Benajarafe Terminal** er en selvstændig meteorologisk, maritim og klimaterminal i én
+eneste fil (`index.html`) til landsbyen **Benajarafe** (Vélez-Málaga, Axarquía, Málaga,
+Spanien). Uden frameworks, bundlere eller CDNs: ren HTML + CSS + Vanilla JS
+(Canvas 2D, Web Audio API, SVG, Fetch API, LocalStorage).
+
+### Funktioner
+
+- **Live-varsel fra Open-Meteo** (nøglefri åbne APIs): aktuelle forhold, 14 dage
+  timevis og dagligt, solop- og solnedgang, UV-indeks med sikker soltid for 4 hudtyper.
+- **Alborán-havet**: bølgehøjde og -periode, swell, havtemperatur, strøm, automatisk
+  strandflag (grøn/gul/rød) med anbefalinger til badning, SUP, kajak og kystfiskeri;
+  `AVISO COSTERO: MAREJADA EN ALBORÁN`-badge når bølger overstiger 1,5 m.
+- **Detektor for lokale vinde i Axarquía**: Terral (tør fohn), Levante (fugtig
+  landbrise), Poniente (havsbrise), søbrise og stilde — med brand-/hedelast-indeks.
+- **Skydækket og frontkort**: 3×3-punktrute (9 punkter) i én multi-point-forespørgsel
+  med 4 felter, sekventiel indlæsning efter de primære (+450 ms),
+  `referrerPolicy: no-referrer`, 30-minutters localStorage-cache og punktfallback ved
+  grænser; Esri Dark Gray-basemap, bilineær interpolation af skyfeltet, vindpartikler,
+  +48 t-tidslinje med afspilning, lag (alle skyer / lavt niveau / nedbør),
+  offline kontur af kysten.
+- **Agro- og økoområdestyring**: European AQI, PM10/PM2.5, sahara-støv (calima),
+  oliven- og græsser-pollen, ET₀ og komfort-indeks for subtropiske afgrøder
+  (avocado, mango, oliven).
+- **Klimaarkiv**: 12-måneders normaler med fremskrivningsoverlejring.
+- **What-If Lab**: skydere for vind, temperatur, støv og bølger til scenariotest.
+- **Procedural bølge- og vindlyd** (Web Audio API) synkroniseret med reel bølgehøjde.
+- **Native Android-hjemmeskærms-widgets**: tre størrelser (2×1 kompakt, 4×1
+  informationslinje, 4×2 kort med +3…+12 t-varsel), Axarquía-vind og
+  Alborán-havtemperatur; offline vises de sidste gemte værdier.
+- **Fiskeri-fane (Benajarafe – Chilches)**: live bid-index med 48-t-graf og
+  Solunar-vinduer, realtidsrangering af 10 målfisk, OBIS-artsfund (24-t-cache) og
+  andalusiske fiskereregler.
+- Grænseflade på **7 sprog (RU/ES/EN/DE/FR/DA/ZH)**, enheder °C·km/t·hPa ↔ °F·knob·mmHg,
+  mikrozonar Costa (2 m) / Alto (145 m), temaer Auto Sky / Dark Glass / High-Contrast.
+
+### Brug
+
+Åbn `index.html` i en moderne browser — eller brug live-demoen ovenfor.
+Uden internet viser terminalen en rød meddelelse med den nøjagtige fejltekst;
+klimasimulatoren findes kun som eksplicit testtilstand.
+
+### Datakilder
+
+- Vejr: `api.open-meteo.com/v1/forecast` (tidszone Europe/Madrid)
+- Hav: `marine-api.open-meteo.com/v1/marine`
+- Luftkvalitet: `air-quality-api.open-meteo.com/v1/air-quality`
+- Kortbaggrund: Esri World Dark Gray Base (uden nøgle)
+
+---
+
+## ZH
+
+**Benajarafe Terminal** 是一个自包含单文件（`index.html`）气象、海洋与气候终端，
+面向**贝纳哈拉费**村（西班牙 Málaga 省 Axarquía，Vélez-Málaga）。
+无框架、无打包器、无 CDN：纯 HTML + CSS + Vanilla JS
+（Canvas 2D、Web Audio API、SVG、Fetch API、LocalStorage）。
+
+### 功能
+
+- **Open-Meteo 实时预报**（免密钥开放 API）：当前天气、14 天逐时与逐日、
+  日出日落、紫外线指数及 4 种肤质的安全日晒时间。
+- **阿尔沃兰海**：浪高与周期、涌浪、海表温度、洋流，自动海滩旗（绿/黄/红）
+  及游泳、SUP、皮划艇与岸钓建议；浪高超过 1.5 米时显示
+  `AVISO COSTERO: MAREJADA EN ALBORÁN` 徽章。
+- **Axarquía 本地风检测**：Terral（干性焚风）、Levante（湿润向岸风）、
+  Poniente（海洋微风）、海陆风与静风——附火灾/热负荷指数。
+- **云量与锋面地图**：3×3 点阵（9 点）单次多点请求 4 个场，主请求后顺序加载
+  （+450 毫秒），`referrerPolicy: no-referrer`，localStorage 30 分钟缓存，
+  受限单点回退；Esri Dark Gray 底图、云场双线性插值、风粒子、+48 小时时间轴
+  与播放、图层（全部云/低层/降水）、离线海岸线。
+- **农业与生态监测**：European AQI、PM10/PM2.5、撒哈拉尘埃（calima）、
+  橄榄与禾草花粉、ET₀ 与亚热带作物（牛油果、芒果、橄榄）舒适度指数。
+- **气候档案**：12 个月 normals 与预报叠加。
+- **What-If Lab**：风、温度、尘埃、浪高滑块情景测试。
+- **程序化浪声与风声**（Web Audio API），与真实浪高同步。
+- **原生 Android 主屏小组件**：三种尺寸（2×1 紧凑、4×1 信息条、4×2 卡片含
+  +3…+12 小时预报），Axarquía 风与阿尔沃兰海温；离线显示最近保存值。
+- **钓鱼页（Benajarafe – Chilches）**：实时咬钩指数与 48 小时图表及 Solunar
+  窗口，10 种目标鱼实时排名，UNESCO OBIS 物种记录（24 小时缓存），
+  安达卢西亚钓鱼规则。
+- 界面支持 **7 种语言（RU/ES/EN/DE/FR/DA/ZH）**，单位 °C·km/h·hPa ↔ °F·节·mmHg，
+  微区 Costa (2 m) / Alto (145 m)，主题 Auto Sky / Dark Glass / High-Contrast。
+
+### 运行
+
+在任何现代浏览器中打开 `index.html`——或使用上面的在线演示。
+无网络时终端显示红色通知与确切错误文本；气候模拟器仅作为显式测试模式存在。
+
+### 数据源
+
+- 天气：`api.open-meteo.com/v1/forecast`（时区 Europe/Madrid）
+- 海洋：`marine-api.open-meteo.com/v1/marine`
+- 空气质量：`air-quality-api.open-meteo.com/v1/air-quality`
+- 地图底图：Esri World Dark Gray Base（无密钥）
