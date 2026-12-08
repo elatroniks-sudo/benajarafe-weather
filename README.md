@@ -22,18 +22,12 @@
 - **EN — 8 languages**, switchable from the header (button order `ES | EN | DE | DA | FR | 中文 | RU | العربية`),
   default **ES**; the choice is stored in LocalStorage. Units (°C·km/h·hPa ↔ °F·knots·mmHg),
   months, WMO codes, wind classes and even the native Android widget labels are localized.
-- **العربية (Arabic) ships full RTL support**: `<html dir="rtl">` mirrors the whole layout,
-  panels and buttons, while the canvas cloud map, the wind compass, the charts and all numeric
-  values stay LTR islands (`direction:ltr` + `unicode-bidi:isolate`) — so dates like
-  `2025-12-25` and readings never render reversed.
+- **EN — Arabic (`العربية`) ships full RTL support:** `<html dir="rtl">` mirrors the whole layout, panels and buttons, while the canvas cloud map, the wind compass, the charts and all numeric values stay LTR islands (`direction: ltr` + `unicode-bidi: isolate`) — so dates like `2025-12-25` and readings never render reversed.
 - **ES — 8 idiomas**, conmutable desde la cabecera (orden de botones
   `ES | EN | DE | DA | FR | 中文 | RU | العربية`), por defecto **es**; las unidades (°C·km/h·hPa ↔
   °F·nudos·mmHg), los meses, los códigos WMO, las clases de viento y hasta las etiquetas de los
   widgets nativos de Android están traducidas.
-- **ES — العربية con soporte RTL completo**: `<html dir="rtl">` refleja todo el diseño, paneles y
-  botones, mientras el mapa de nubes en canvas, la brújula del viento, las gráficas y todos los
-  valores numéricos permanecen como islas LTR (`direction:ltr` + `unicode-bidi:isolate`): las
-  fechas como `2025-12-25` nunca se invierten.
+- **ES — Árabe (`العربية`) con soporte RTL completo:** `<html dir="rtl">` refleja todo el diseño, paneles y botones, mientras el mapa de nubes en canvas, la brújula del viento, las gráficas y todos los valores numéricos permanecen como islas LTR (`direction: ltr` + `unicode-bidi: isolate`): las fechas como `2025-12-25` nunca se invierten.
 
 ## 🖼 Showcase · Escaparate
 
