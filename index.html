@@ -61,9 +61,15 @@ html[data-theme="hc"] .logo{color:#fff;}
 .seg{display:inline-flex; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:var(--glass2);}
 .seg button{
   background:transparent; color:var(--muted); border:0; padding:6px 10px; font-size:.78rem;
-  transition:background .15s,color .15s; white-space:nowrap;
+  white-space:nowrap;
 }
-.seg button[aria-pressed="true"]{background:var(--accent); color:#1a1206; font-weight:700;}
+/* v1.0.12 — переключение мгновенное, без «мигания». Раньше фон и текст плавно
+   перекрашивались 150 мс: при быстрой смене на экране висели две-три кнопки в
+   грязно-коричневом промежуточном состоянии, а тёмный текст успевал потеряться
+   на ещё тёмном фоне. Жирность заменена утолщением контура (text-stroke): она
+   визуально та же, но не меняет ширину кнопки — font-weight:700 раздвигал
+   соседей на 2–4 px при каждом клике. */
+.seg button[aria-pressed="true"]{background:var(--accent); color:#1a1206; -webkit-text-stroke:.5px currentColor;}
 html[data-theme="hc"] .seg button[aria-pressed="true"]{color:#000;}
 /* микрозоны Costa 2 м / Loma 50 м / Alto 145 м — строго один ряд, три кнопки поровну */
 .seg-zone{display:flex; width:100%;}
@@ -103,9 +109,11 @@ html[data-theme="hc"] .btn.primary{color:#000;}
 }
 .tabs button{
   flex:1 1 auto; min-width:110px; background:transparent; border:1px solid transparent; color:var(--muted);
-  padding:9px 12px; border-radius:11px; font-size:.85rem; transition:all .15s;
+  padding:9px 12px; border-radius:11px; font-size:.85rem; transition:border-color .15s;
 }
-.tabs button[aria-selected="true"]{background:var(--accent); color:#1a1206; font-weight:700;}
+/* v1.0.12: выбор вкладки меняется мгновенно (см. .seg button выше) — плавный
+   переход фона и текста при быстром переключении выглядел как мигание */
+.tabs button[aria-selected="true"]{background:var(--accent); color:#1a1206; -webkit-text-stroke:.55px currentColor;}
 html[data-theme="hc"] .tabs button[aria-selected="true"]{color:#000; border-color:#000;}
 
 /* ---------- bento grid & cards ---------- */
@@ -4597,9 +4605,14 @@ function renderAll() {
    (hover: hover + pointer: fine — те же условия, что в CSS); закрыть всё —
    при смене зоны или локации, при тапе вне подсказки и при прокрутке. */
 const FINE_POINTER = window.matchMedia('(hover: hover) and (pointer: fine)');
+/* v1.0.12: мышь всё ещё над элементом с подсказкой — #tip не гасим. Иначе после
+   клика по зоне подсказка исчезала и тут же вспыхивала при следующем движении
+   мыши — на десктопе это читалось как мигание. */
+function hoverKeepsTip() {
+  return FINE_POINTER.matches && !!document.querySelector('[data-tip]:hover');
+}
 function closeTips() {
-  const tip = $('#tip');
-  if (tip) tip.classList.remove('show');
+  if (!hoverKeepsTip()) { const tip = $('#tip'); if (tip) tip.classList.remove('show'); }
   ['#fishTip', '#meteoTip', '#cloudTip'].forEach(s => { const el = $(s); if (el) el.style.opacity = 0; });
   if (state.meteoHover !== null) { state.meteoHover = null; if (state.tab === 'charts') drawMeteogram(); }
 }
@@ -4672,7 +4685,7 @@ function bindEvents() {
   document.addEventListener('mouseover', ev => { if (!FINE_POINTER.matches) return; const el = ev.target.closest('[data-tip]'); if (el) showTip(el); });
   document.addEventListener('mouseout', ev => { if (ev.target.closest('[data-tip]')) tip.classList.remove('show'); });
   document.addEventListener('focusin', ev => { if (!FINE_POINTER.matches) return; const el = ev.target.closest('[data-tip]'); if (el) showTip(el); });
-  document.addEventListener('focusout', () => tip.classList.remove('show'));
+  document.addEventListener('focusout', () => { if (!hoverKeepsTip()) tip.classList.remove('show'); });
   /* тап или касание вне подсказки закрывает все подсказки; прокрутка закрывает
      подсказку зоны сразу, а всплывшки графиков — когда прокрутка остановилась
      (иначе они мигали бы на каждом кадре скролла) */
