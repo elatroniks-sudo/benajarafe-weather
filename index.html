@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="Benajarafe (Vélez-Málaga, Axarquía) — метеорологический, морской и климатологический терминал. Автономный single-file.">
-<title>Benajarafe Terminal — Метео / Море / Климат Аксаркии</title>
+<title>Benajarafe Terminal</title>
 <style>
 /* ============================================================
    BENAJARAFE TERMINAL — estilo base, temas y bento grid
@@ -206,6 +206,13 @@ html[data-theme="hc"] .card{backdrop-filter:none;}
 #cloudCard.fullscreen #cloudTiles, #cloudCard.fullscreen #cloudMap { height: calc(100vh - 190px); min-height: 320px; }
 .cloud-hour-row { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
 .cloud-hour-row input[type="range"] { flex: 1; }
+/* ---------- fishing tab ---------- */
+#fishChart{height:190px; width:100%; display:block; border-radius:12px; background:rgba(10,20,40,.25);}
+#fishTip{
+  position:absolute; pointer-events:none; background:var(--glass2); border:1px solid var(--border);
+  border-radius:10px; padding:6px 9px; font-size:.72rem; opacity:0; transition:opacity .1s;
+  white-space:pre-line; z-index:5; backdrop-filter:blur(8px); max-width:220px;
+}
 
 /* ---------- accordion 14 days ---------- */
 .day{border:1px solid var(--border); border-radius:12px; margin-bottom:8px; overflow:hidden; background:var(--glass2);}
@@ -399,6 +406,7 @@ body.sandbox-active .sandbox-flag{display:inline-block;}
     <button type="button" role="tab" id="tab-charts" aria-controls="panel-charts" aria-selected="false" tabindex="-1" data-tab="charts" data-i18n="nav.charts">Графики</button>
     <button type="button" role="tab" id="tab-agro" aria-controls="panel-agro" aria-selected="false" tabindex="-1" data-tab="agro" data-i18n="nav.agro">Агро</button>
     <button type="button" role="tab" id="tab-climate" aria-controls="panel-climate" aria-selected="false" tabindex="-1" data-tab="climate" data-i18n="nav.climate">Климат</button>
+    <button type="button" role="tab" id="tab-fish" aria-controls="panel-fish" aria-selected="false" tabindex="-1" data-tab="fish">🎣 <span data-i18n="fish.nav">Рыбалка</span></button>
   </nav>
 
   <main>
@@ -686,6 +694,41 @@ body.sandbox-active .sandbox-flag{display:inline-block;}
       </div>
     </div>
   </section>
+  <!-- ================= PANEL: FISHING ================= -->
+  <section id="panel-fish" role="tabpanel" aria-labelledby="tab-fish" hidden>
+    <div class="grid">
+      <div class="card wide">
+        <h2><span class="ico">🎣</span><span data-i18n="fish.title">Рыбалка</span></h2>
+        <div class="row" style="margin-bottom:8px">
+          <div class="seg seg-fishloc" role="group" aria-label="Микро-локация ловли">
+            <button type="button" id="fishLocChilches" aria-pressed="true" data-i18n="fish.loc.chilches">Чилчес</button>
+            <button type="button" id="fishLocBena" aria-pressed="false" data-i18n="fish.loc.bena">Бенахарафе</button>
+          </div>
+        </div>
+        <p class="sub" id="fishLocDesc" style="margin-bottom:8px">—</p>
+        <div class="canvas-box">
+          <canvas id="fishChart" aria-label="Прогноз индекса клёва, 48 часов"></canvas>
+          <div id="fishTip"></div>
+        </div>
+        <div class="legend" id="fishLegend"></div>
+        <p class="sub" id="fishSolunar" style="margin-top:6px">—</p>
+      </div>
+      <div class="card wide">
+        <h2><span class="ico">🐟</span><span data-i18n="fish.species">Рейтинг видов</span></h2>
+        <div id="fishRank"></div>
+      </div>
+      <div class="card">
+        <h2><span class="ico">🔬</span><span data-i18n="fish.obis">OBIS</span></h2>
+        <p class="sub" style="margin-bottom:8px" data-i18n="fish.obis.hint">OBIS</p>
+        <div id="fishObis" style="max-height:240px; overflow:auto"></div>
+      </div>
+      <div class="card">
+        <h2><span class="ico">📜</span><span data-i18n="fish.rules">Памятка</span></h2>
+        <ul class="checklist" id="fishRules"></ul>
+      </div>
+    </div>
+  </section>
+
   </main>
 
   <!-- ================= FOOTER ================= -->
@@ -877,7 +920,23 @@ ru: {
   'anchor1':'Логотип: 4 бойницы + data-landmark','anchor2':'Бейдж AVISO COSTERO (волны > 1,5 м)',
   'anchor3':'Alt+B открывает инспектор телеметрии','anchor4':'Локализованные названия кнопки синхронизации',
   'anchor5':'Кнопка экспорта отчёта','anchor6':'localStorage: настройки и история',
-  'anchor7':'Адаптивность + ARIA-разметка','anchor8':'Архитектурный комментарий в конце файла'
+  'anchor7':'Адаптивность + ARIA-разметка','anchor8':'Архитектурный комментарий в конце файла',
+  'place.bena':'Бенахарафе','place.chilches':'Чилчес',
+  'fish.nav':'Рыбалка','fish.title':'🎣 Рыбалка (Бенахарафе – Чилчес)',
+  'fish.loc':'Микро-локация ловли',
+  'fish.loc.chilches':'Чилчес · скалы и смешанное дно','fish.loc.chilches.desc':'Прибрежные рифы, камни и песчаные прогалины: приоритет sargo, lubina, mojarra, pargo.',
+  'fish.loc.bena':'Бенахарафе · пляж и косы','fish.loc.bena.desc':'Протяжённый песчано-галечный серфкастинг и устье ручья: herrera, dorada, baila, lenguado, jurel.',
+  'fish.bite':'Живой индекс клёва','fish.best':'Лучшие часы для выхода на берег',
+  'fish.solunar':'Solunar-окна (сегодня)','fish.solMajor':'Major','fish.solMinor':'Minor','fish.solNone':'нет выраженных окон',
+  'fish.species':'Кого больше шансов поймать сейчас','fish.prob':'шанс','fish.tech':'Техника','fish.bait':'Наживки','fish.min':'Мин. размер','fish.cm':'см',
+  'fish.obis':'Научные фиксации OBIS (море Альборан, сектор Чилчес–Бенахарафе)','fish.obis.hint':'Открытая база ЮНЕСКО, кэш 24 ч; при отсутствии сети — резервный список.',
+  'fish.obis.fallback':'резервный список видов','fish.obis.date':'запись',
+  'fish.rules':'Памятка рыболова Андалусии',
+  'fish.rules.1':'Суточная норма: 5 кг на рыбу + 1 трофейный экземпляр (Caladero Mediterráneo).',
+  'fish.rules.2':'Любительский вылов осьминога (Octopus vulgaris) в Андалусии запрещён.',
+  'fish.rules.3':'Ежедневная регистрация улова через официальное приложение PescaREC.',
+  'fish.rules.4':'Мокрые скалы Чилчеса опасны при волне > 1,2 м: проверяйте прогноз и не заходите на рифы.',
+  'fish.pressTrend':'тренд давления 3 ч','fish.waterNow':'вода','fish.waveNow':'волна'
 },
 es: {
   'app.title':'Benajarafe Terminal','app.sub':'Vélez-Málaga · Axarquía · Málaga — Costa & Alto',
@@ -969,7 +1028,23 @@ es: {
   'anchor1':'Logo: 4 almenas + data-landmark','anchor2':'Badge AVISO COSTERO (ola > 1,5 m)',
   'anchor3':'Alt+B abre el inspector de telemetría','anchor4':'Nombres localizados del botón de sincronización',
   'anchor5':'Botón de exportar informe','anchor6':'localStorage: ajustes e historial',
-  'anchor7':'Adaptabilidad + marcado ARIA','anchor8':'Comentario arquitectónico al final del archivo'
+  'anchor7':'Adaptabilidad + marcado ARIA','anchor8':'Comentario arquitectónico al final del archivo',
+  'place.bena':'Benajarafe','place.chilches':'Chilches',
+  'fish.nav':'Pesca','fish.title':'🎣 Pesca (Benajarafe – Chilches)',
+  'fish.loc':'Micro-ubicación de pesca',
+  'fish.loc.chilches':'Chilches · roquedos y fondo mixto','fish.loc.chilches.desc':'Arrecifes, rocas y calas arenosas: prioridad sargo, lubina, mojarra, pargo.',
+  'fish.loc.bena':'Benajarafe · playa y barras','fish.loc.bena.desc':'Surfcasting largo y desembocadura del arroyo: herrera, dorada, baila, lenguado, jurel.',
+  'fish.bite':'Índice de picada en vivo','fish.best':'Mejores horas para salir',
+  'fish.solunar':'Ventanas solunares (hoy)','fish.solMajor':'Major','fish.solMinor':'Minor','fish.solNone':'sin ventanas marcadas',
+  'fish.species':'Más probables de pillar ahora','fish.prob':'prob.','fish.tech':'Técnica','fish.bait':'Cebos','fish.min':'Talla mínima','fish.cm':'cm',
+  'fish.obis':'Registros científicos OBIS (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Base abierta UNESCO, caché 24 h; sin red, lista de reserva.',
+  'fish.obis.fallback':'lista de reserva de especies','fish.obis.date':'registro',
+  'fish.rules':'Normas del pescador andaluz',
+  'fish.rules.1':'Cuota diaria: 5 kg por pez + 1 ejemplar trofeo (Caladero Mediterráneo).',
+  'fish.rules.2':'Prohibido el aprovechamiento amateur del pulpo (Octopus vulgaris) en Andalucía.',
+  'fish.rules.3':'Registro diario de capturas: app oficial PescaREC.',
+  'fish.rules.4':'Rocas mojadas de Chilches peligrosas con ola > 1,2 m: consulte el pronóstico y no entre a los arrecifes.',
+  'fish.pressTrend':'tendencia de presión 3 h','fish.waterNow':'mar','fish.waveNow':'ola'
 },
 en: {
   'app.title':'Benajarafe Terminal','app.sub':'Vélez-Málaga · Axarquía · Málaga — Costa & Alto',
@@ -1061,7 +1136,23 @@ en: {
   'anchor1':'Logo: 4 embrasures + data-landmark','anchor2':'AVISO COSTERO badge (wave > 1.5 m)',
   'anchor3':'Alt+B opens telemetry inspector','anchor4':'Localized sync button names',
   'anchor5':'Export report button','anchor6':'localStorage: settings and history',
-  'anchor7':'Responsive layout + ARIA markup','anchor8':'Architecture comment at end of file'
+  'anchor7':'Responsive layout + ARIA markup','anchor8':'Architecture comment at end of file',
+  'place.bena':'Benajarafe','place.chilches':'Chilches',
+  'fish.nav':'Fishing','fish.title':'🎣 Fishing (Benajarafe – Chilches)',
+  'fish.loc':'Fishing micro-location',
+  'fish.loc.chilches':'Chilches · rocks & mixed bottom','fish.loc.chilches.desc':'Coastal reefs, rocks and sandy gaps: sargo, lubina, mojarra, pargo prioritised.',
+  'fish.loc.bena':'Benajarafe · beach & sandbars','fish.loc.bena.desc':'Long sandy-pebble surfcasting and the creek mouth: herrera, dorada, baila, lenguado, jurel.',
+  'fish.bite':'Live bite index','fish.best':'Best hours to head out',
+  'fish.solunar':'Solunar windows (today)','fish.solMajor':'Major','fish.solMinor':'Minor','fish.solNone':'no marked windows',
+  'fish.species':'Most likely to catch now','fish.prob':'chance','fish.tech':'Technique','fish.bait':'Baits','fish.min':'Min. size','fish.cm':'cm',
+  'fish.obis':'Scientific OBIS records (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Open UNESCO database, 24 h cache; offline fallback list.',
+  'fish.obis.fallback':'fallback species list','fish.obis.date':'record',
+  'fish.rules':'Andalusian angler’s memo',
+  'fish.rules.1':'Daily limit: 5 kg per fish + 1 trophy specimen (Caladero Mediterráneo).',
+  'fish.rules.2':'Amateur harvest of octopus (Octopus vulgaris) is prohibited in Andalusia.',
+  'fish.rules.3':'Daily catch registration via the official PescaREC app.',
+  'fish.rules.4':'Chilches wet rocks are dangerous when waves exceed 1.2 m: check the forecast, stay off the reefs.',
+  'fish.pressTrend':'3 h pressure trend','fish.waterNow':'sea','fish.waveNow':'wave'
 },
 de: {
   'app.title':'Benajarafe Terminal','app.sub':'Vélez-Málaga · Axarquía · Málaga — Costa & Alto',
@@ -1153,7 +1244,23 @@ de: {
   'anchor1':'Logo: 4 Schießscharten + data-landmark','anchor2':'AVISO-COSTERO-Badge (Welle > 1,5 m)',
   'anchor3':'Alt+B öffnet den Telemetrie-Inspector','anchor4':'Lokalisiert Namen der Sync-Schaltfläche',
   'anchor5':'Schaltfläche zum Exportieren des Berichts','anchor6':'localStorage: Einstellungen und Verlauf',
-  'anchor7':'Responsives Layout + ARIA-Markup','anchor8':'Architekturkommentar am Dateiende'
+  'anchor7':'Responsives Layout + ARIA-Markup','anchor8':'Architekturkommentar am Dateiende',
+  'place.bena':'Benajarafe','place.chilches':'Chilches',
+  'fish.nav':'Angeln','fish.title':'🎣 Angeln (Benajarafe – Chilches)',
+  'fish.loc':'Angel-Mikrostandort',
+  'fish.loc.chilches':'Chilches · Felsen & gemischter Grund','fish.loc.chilches.desc':'Riffe, Felsen und Sandbuchten: sargo, lubina, mojarra, pargo stehen im Vordergrund.',
+  'fish.loc.bena':'Benajarafe · Strand & Sandbänke','fish.loc.bena.desc':'Langer Surfcasting-Strand und Bachmündung: herrera, dorada, baila, lenguado, jurel.',
+  'fish.bite':'Live-Bissindex','fish.best':'Beste Stunden für den Ausflug',
+  'fish.solunar':'Solunar-Fenster (heute)','fish.solMajor':'Major','fish.solMinor':'Minor','fish.solNone':'keine markanten Fenster',
+  'fish.species':'Wahrscheinlichster Fang jetzt','fish.prob':'Chance','fish.tech':'Methode','fish.bait':'Köder','fish.min':'Min.-maß','fish.cm':'cm',
+  'fish.obis':'Wissenschaftliche OBIS-Funde (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Offene UNESCO-Datenbank, 24 h Cache; Offline-Ersatzliste.',
+  'fish.obis.fallback':'Ersatzliste der Arten','fish.obis.date':'Fund',
+  'fish.rules':'Merkblatt des andalusischen Anglers',
+  'fish.rules.1':'Tageslimit: 5 kg pro Fisch + 1 Trophäe (Caladero Mediterráneo).',
+  'fish.rules.2':'Der amateurische Fang von Krake (Octopus vulgaris) ist in Andalusien verboten.',
+  'fish.rules.3':'Tägliche Fanganmeldung über die offizielle PescaREC-App.',
+  'fish.rules.4':'Nasse Felsen von Chilches bei Welle > 1,2 m gefährlich — Prognose prüfen, Riffe meiden.',
+  'fish.pressTrend':'3 h Drucktrend','fish.waterNow':'Wasser','fish.waveNow':'Welle'
 },
 fr: {
   'app.title':'Benajarafe Terminal','app.sub':'Vélez-Málaga · Axarquía · Málaga — Costa & Alto',
@@ -1245,7 +1352,23 @@ fr: {
   'anchor1':'Logo : 4 meurtrières + data-landmark','anchor2':'Badge AVISO COSTERO (houle > 1,5 m)',
   'anchor3':'Alt+B ouvre l’inspecteur de télémétrie','anchor4':'Noms localisés du bouton de synchronisation',
   'anchor5':'Bouton d’export du rapport','anchor6':'localStorage : réglages et historique',
-  'anchor7':'Mise en page responsive + balisage ARIA','anchor8':'Commentaire d’architecture en fin de fichier'
+  'anchor7':'Mise en page responsive + balisage ARIA','anchor8':'Commentaire d’architecture en fin de fichier',
+  'place.bena':'Benajarafe','place.chilches':'Chilches',
+  'fish.nav':'Pêche','fish.title':'🎣 Pêche (Benajarafe – Chilches)',
+  'fish.loc':'Micro-site de pêche',
+  'fish.loc.chilches':'Chilches · rochers & fond mixte','fish.loc.chilches.desc':'Récifs, rochers et trouées de sable : sargo, lubina, mojarra, pargo en priorité.',
+  'fish.loc.bena':'Benajarafe · plage & barres','fish.loc.bena.desc':'Surfcasting long et embouchure du ruisseau : herrera, dorada, baila, lenguado, jurel.',
+  'fish.bite':'Indice de touche en direct','fish.best':'Meilleures heures pour sortir',
+  'fish.solunar':'Fenêtres solunaires (aujourd’hui)','fish.solMajor':'Major','fish.solMinor':'Minor','fish.solNone':'aucune fenêtre marquée',
+  'fish.species':'Les plus probables à prendre maintenant','fish.prob':'chance','fish.tech':'Technique','fish.bait':'Appâts','fish.min':'Taille min.','fish.cm':'cm',
+  'fish.obis':'Observations scientifiques OBIS (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Base ouverte UNESCO, cache 24 h ; liste de secours hors ligne.',
+  'fish.obis.fallback':'Liste de secours des espèces','fish.obis.date':'observation',
+  'fish.rules':'Mémo du pêcheur andalou',
+  'fish.rules.1':'Quote quotidienne : 5 kg par poisson + 1 trophée (Caladero Mediterráneo).',
+  'fish.rules.2':'La pêche amateur du poulpe (Octopus vulgaris) est interdite en Andalusie.',
+  'fish.rules.3':'Enregistrement quotidien des captures via l’app officielle PescaREC.',
+  'fish.rules.4':'Rochers mouillés de Chilches dangereux quand la houle dépasse 1,2 m : vérifiez la prévision, restez hors des récifs.',
+  'fish.pressTrend':'tendance de pression 3 h','fish.waterNow':'mer','fish.waveNow':'houle'
 },
 da: {
   'app.title':'Benajarafe Terminal','app.sub':'Vélez-Málaga · Axarquía · Málaga — Costa & Alto',
@@ -1337,7 +1460,23 @@ da: {
   'anchor1':'Logo: 4 skydespalter + data-landmark','anchor2':'AVISO COSTERO-badge (bølge > 1,5 m)',
   'anchor3':'Alt+B åbner telemetri-inspektoren','anchor4':'Lokaliseret navne på sync-knap',
   'anchor5':'Eksportér-rapport-knap','anchor6':'localStorage: indstillinger og historik',
-  'anchor7':'Responsiv layout + ARIA-markup','anchor8':'Arkitekturkommentar i filens ende'
+  'anchor7':'Responsiv layout + ARIA-markup','anchor8':'Arkitekturkommentar i filens ende',
+  'place.bena':'Benajarafe','place.chilches':'Chilches',
+  'fish.nav':'Fiskeri','fish.title':'🎣 Fiskeri (Benajarafe – Chilches)',
+  'fish.loc':'Mikro-lokalitet for fiskeri',
+  'fish.loc.chilches':'Chilches · klipper & blandede bunde','fish.loc.chilches.desc':'Rev, sten og sandpassager: sargo, lubina, mojarra, pargo i fokus.',
+  'fish.loc.bena':'Benajarafe · strand & banker','fish.loc.bena.desc':'Lang surfcasting-strand og åmunding: herrera, dorada, baila, lenguado, jurel.',
+  'fish.bite':'Live-bideindeks','fish.best':'Bedste timer at gå ud',
+  'fish.solunar':'Soluar-vinduer (i dag)','fish.solMajor':'Major','fish.solMinor':'Minor','fish.solNone':'ingen markerede vinduer',
+  'fish.species':'Mest sandsynligt at fange nu','fish.prob':'chance','fish.tech':'Teknik','fish.bait':'Agn','fish.min':'Min. størrelse','fish.cm':'cm',
+  'fish.obis':'Videnskabelige OBIS-fund (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Åben UNESCO-database, 24 t cache; reserve liste offline.',
+  'fish.obis.fallback':'Reserve liste over arter','fish.obis.date':'fund',
+  'fish.rules':'Huskeliste til andalusisk fisker',
+  'fish.rules.1':'Daglig grænse: 5 kg pr. fisk + 1 trofæ (Caladero Mediterráneo).',
+  'fish.rules.2':'Amatørfangst af blæksprutte (Octopus vulgaris) er forbudt i Andalusien.',
+  'fish.rules.3':'Daglig fangstregistrering via den officielle PescaREC-app.',
+  'fish.rules.4':'Våde klipper i Chilches er farlige ved bølge > 1,2 m — tjek varselet, hold dig fra revvene.',
+  'fish.pressTrend':'3 t tryktrend','fish.waterNow':'vand','fish.waveNow':'bølge'
 },
 zh: {
   'app.title':'Benajarafe Terminal','app.sub':'Vélez-Málaga · Axarquía · Málaga — Costa & Alto',
@@ -1429,7 +1568,23 @@ zh: {
   'anchor1':'锚点1：Logo：4 个箭窗 + data-landmark','anchor2':'锚点2：AVISO COSTERO 徽章（浪 > 1.5 米）',
   'anchor3':'锚点3：Alt+B 打开遥测检查器','anchor4':'锚点4：同步按钮的本地化名称',
   'anchor5':'锚点5：报告导出按钮','anchor6':'锚点6：localStorage：设置与历史',
-  'anchor7':'锚点7：响应式布局 + ARIA 标记','anchor8':'锚点8：文件末尾的架构注释'
+  'anchor7':'锚点7：响应式布局 + ARIA 标记','anchor8':'锚点8：文件末尾的架构注释',
+  'place.bena':'贝纳哈拉费','place.chilches':'奇尔切斯',
+  'fish.nav':'钓鱼','fish.title':'🎣 钓鱼（贝纳哈拉费 – 奇尔切斯）',
+  'fish.loc':'微钓点',
+  'fish.loc.chilches':'奇尔切斯 · 礁石与混合底','fish.loc.chilches.desc':'近岸礁石、乱石与沙质缺口：优先 sargo、lubina、mojarra、pargo。',
+  'fish.loc.bena':'贝纳哈拉费 · 海滩与沙嘴','fish.loc.bena.desc':'绵长沙砾 surfcasting 与溪口：herrera、dorada、baila、lenguado、jurel。',
+  'fish.bite':'实时咬口指数','fish.best':'最佳出钓时段',
+  'fish.solunar':'钓鱼窗口（今天）','fish.solMajor':'Major','fish.solMinor':'Minor','fish.solNone':'无明显窗口',
+  'fish.species':'当前最可能钓获','fish.prob':'概率','fish.tech':'技法','fish.bait':'饵料','fish.min':'最小尺寸','fish.cm':'厘米',
+  'fish.obis':'OBIS 科学记录（阿尔沃兰海，奇尔切斯–贝纳哈拉费）','fish.obis.hint':'联合国公开数据库，缓存 24 小时；离线时使用备用列表。',
+  'fish.obis.fallback':'备用物种列表','fish.obis.date':'记录',
+  'fish.rules':'安达卢西亚钓鱼人守则',
+  'fish.rules.1':'每日限额：每鱼 5 公斤 + 1 条留获标本（Caladero Mediterráneo）。',
+  'fish.rules.2':'安达卢西亚禁止业余捕捞章鱼（Octopus vulgaris）。',
+  'fish.rules.3':'渔获须每日通过官方 PescaREC 应用登记。',
+  'fish.rules.4':'浪高 > 1.2 米时奇尔切斯湿礁危险——查看预报，勿上礁石。',
+  'fish.pressTrend':'3 小时气压趋势','fish.waterNow':'水温','fish.waveNow':'浪'
 }};
 
 function t(key) {
@@ -1454,7 +1609,8 @@ const state = {
   errors: {},
   sandbox: { active: false, wind: null, dir: null, temp: null, dust: null, wave: null },
   fps: 0, meteoHover: null, lastWindClass: null,
-  cloudData: null, cloudHour: 0, cloudSinglePoint: false
+  cloudData: null, cloudHour: 0, cloudSinglePoint: false,
+  fishLoc: 'chilches', obis: null
 };
 
 const PREF_KEYS = { lang: 'bj_lang', units: 'bj_units', zone: 'bj_zone', theme: 'bj_theme', forcedSim: 'bj_forcedsim', baro: 'bj_baro_history' };
@@ -1664,7 +1820,9 @@ function buildSim() {
       gustmax: Math.round(dayGustMax * 10) / 10
     });
   }
-  return { hours, days, marineHours, airHours, simSeed: seedBase };
+  const daySun = {};
+  days.forEach(dd => { if (dd.sunrise && dd.sunset) daySun[dd.t.slice(0, 10)] = { sr: dd.sunrise.slice(11, 16), ss: dd.sunset.slice(11, 16) }; });
+  return { hours, days, marineHours, airHours, simSeed: seedBase, daySun };
 }
 
 /* ============================================================
@@ -1771,7 +1929,7 @@ function mapLive(wp, mp, ap) {
       isDay: cu.is_day != null ? cu.is_day : base.isDay
     });
   }
-  return { hours, days, marineHours, airHours: null, marineCurrent, airCurrent, currentObs, simSeed: null };
+  return { hours, days, marineHours, airHours: null, marineCurrent, airCurrent, currentObs, simSeed: null, daySun };
 }
 function findNowIndex(hours) {
   const nowUtc = Date.now();
@@ -1826,6 +1984,7 @@ async function loadData() {
      или мгновенно из кэша на 30 минут — без параллельности с погодой/морем/воздухом,
      в обход лимита Open-Meteo на IP и общего пула домена github.io */
   scheduleCloudLoad();
+  scheduleObis();
   const [w, m, a] = await Promise.allSettled([fetchJSON(URL_WEATHER), fetchJSON(URL_MARINE), fetchJSON(URL_AIR)]);
   state.telemetry.weather = w.status === 'fulfilled' ? { ok: true, ms: w.value.ms } : { ok: false, ms: null, err: String((w.reason && w.reason.message) || w.reason) };
   state.telemetry.marine = m.status === 'fulfilled' ? { ok: true, ms: m.value.ms } : { ok: false, ms: null, err: String((m.reason && m.reason.message) || m.reason) };
@@ -3303,7 +3462,7 @@ const CloudMap = {
     g.beginPath(); g.arc(cx, cy, 4.5, 0, 6.283);
     g.fillStyle = '#ffb454'; g.fill();
     g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 1.5; g.stroke();
-    label('Бенахарафе (Torre Moya)', -4.1858, 36.7156, -12, 11.5, 700);
+    label(t('place.bena') + ' (Torre Moya)', -4.1858, 36.7156, -12, 11.5, 700);
     label('Rincón de la Victoria', -4.285, 36.742, -8, 10);
     label('Torre del Mar', -4.075, 36.700, 14, 10);
     label(t('sea.alboran'), -4.185, 36.652, 0, 11, 500);
@@ -3360,6 +3519,313 @@ const CloudMap = {
   }
 };
 function renderCloudCard() { CloudMap.redrawAll(); }
+
+/* ============================================================
+   18c. РЫБАЛКА / FISHING (БЕНАХАРАФЕ – ЧИЛЧЕС): индекс клёва,
+   Solunar-окна, рейтинг 10 видов, OBIS, памятка Андалусии
+   ============================================================ */
+/* Встроенная база видов моря Альборана: температурные пороги, волна,
+   время суток, тип дна, сезонность; названия — 7 языков */
+const FISH_SPECIES = [
+  { id: 'aurata', lat: 'Sparus aurata', es: 'Dorada', min: 20, temp: [14, 24], wave: [0.2, 1.2], time: 'dawn', bottom: 'rock',
+    months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    names: { ru: 'Дорада', es: 'Dorada', en: 'Golden bream', de: 'Goldbrasse', fr: 'Dorade royale', da: 'Guldbrasen', zh: '金头鲷' },
+    tech: ['Surfcasting', 'Spinning'], bait: ['Tita', 'Lombriz Catalana', 'Americano'] },
+  { id: 'labrax', lat: 'Dicentrarchus labrax', es: 'Lubina / róbalo', min: 25, temp: [12, 22], wave: [0.3, 1.5], time: 'dusk', bottom: 'both',
+    months: [1, 2, 3, 4, 9, 10, 11, 12],
+    names: { ru: 'Лаврак / сибас', es: 'Lubina / róbalo', en: 'European seabass', de: 'Seebarsch', fr: 'Bar (loup de mer)', da: 'Havbars', zh: '欧洲海鲈' },
+    tech: ['Spinning', 'Fondo ligero'], bait: ['Señuelo paseante', 'Americano', 'Cangrejo'] },
+  { id: 'mormyrus', lat: 'Lithognathus mormyrus', es: 'Herrera / mabra', min: 20, temp: [15, 24], wave: [0.2, 0.9], time: 'dawn', bottom: 'sand',
+    months: [4, 5, 6, 7, 8, 9, 10],
+    names: { ru: 'Землерой / эррера', es: 'Herrera / mabra', en: 'Striped seabream', de: 'Marmorbrasse', fr: 'Marbre', da: 'Stribet blanketsten', zh: '纹羊鲷' },
+    tech: ['Surfcasting', 'Fondo ligero'], bait: ['Tita', 'Lombriz Catalana'] },
+  { id: 'sargus', lat: 'Diplodus sargus', es: 'Sargo', min: 23, temp: [15, 25], wave: [0.2, 1.0], time: 'day', bottom: 'rock',
+    months: [3, 4, 5, 6, 7, 8, 9, 10, 11],
+    names: { ru: 'Белый сарго', es: 'Sargo', en: 'White seabream', de: 'Geißbrasse', fr: 'Sar', da: 'Sorthale', zh: '白斑笛鲷' },
+    tech: ['Corcheo'], bait: ['Cangrejo', 'Americano', 'Tita'] },
+  { id: 'punctatus', lat: 'Dicentrarchus punctatus', es: 'Baila', min: null, temp: [13, 23], wave: [0.3, 1.3], time: 'dusk', bottom: 'sand',
+    months: [1, 2, 3, 9, 10, 11, 12],
+    names: { ru: 'Пятнистый лаврак / байла', es: 'Baila', en: 'Spotted seabass', de: 'Gefleckter Seebarsch', fr: 'Bar tacheté', da: 'Plettet bars', zh: '斑笛鲷' },
+    tech: ['Spinning', 'Surfcasting'], bait: ['Señuelo paseante', 'Langostino'] },
+  { id: 'vulgaris', lat: 'Diplodus vulgaris', es: 'Mojarra', min: 18, temp: [15, 25], wave: [0.2, 1.0], time: 'day', bottom: 'rock',
+    months: [3, 4, 5, 6, 7, 8, 9, 10, 11],
+    names: { ru: 'Обыкновенный карась / мохарра', es: 'Mojarra', en: 'Common two-banded seabream', de: 'Zweiband-Brasse', fr: 'Sar à tête noire', da: 'Havrude', zh: '二带笛鲷' },
+    tech: ['Corcheo'], bait: ['Tita', 'Cangrejo'] },
+  { id: 'trachurus', lat: 'Trachurus trachurus', es: 'Jurel', min: 15, temp: [14, 22], wave: [0.4, 1.6], time: 'day', bottom: 'both',
+    months: [5, 6, 7, 8, 9, 10, 11],
+    names: { ru: 'Ставрида', es: 'Jurel', en: 'Atlantic horse mackerel', de: 'Stöcker (Makrele)', fr: 'Chinchard commun', da: 'Hestemakrel', zh: '竹筴鱼' },
+    tech: ['Fondo ligero'], bait: ['Langostino', 'Americano'] },
+  { id: 'scombrus', lat: 'Scomber scombrus', es: 'Caballa', min: 18, temp: [12, 19], wave: [0.5, 1.8], time: 'day', bottom: 'both',
+    months: [1, 2, 3, 4, 10, 11, 12],
+    names: { ru: 'Скумбрия', es: 'Caballa', en: 'Atlantic mackerel', de: 'Makrele', fr: 'Maquereau commun', da: 'Makrel', zh: '大西洋鲭' },
+    tech: ['Fondo ligero', 'Spinning'], bait: ['Señuelo paseante', 'Langostino'] },
+  { id: 'solea', lat: 'Solea solea', es: 'Lenguado', min: 20, temp: [12, 22], wave: [0.2, 1.0], time: 'dusk', bottom: 'sand',
+    months: [9, 10, 11, 12, 1, 2, 3],
+    names: { ru: 'Морской язык / камбала', es: 'Lenguado', en: 'Dover sole', de: 'Seezunge', fr: 'Sole', da: 'Tunge', zh: '欧洲鳎' },
+    tech: ['Fondo ligero'], bait: ['Langostino', 'Cangrejo'] },
+  { id: 'pagrus', lat: 'Pagrus pagrus', es: 'Pargo', min: 18, temp: [15, 24], wave: [0.3, 1.3], time: 'dawn', bottom: 'rock',
+    months: [4, 5, 6, 7, 8, 9, 10, 11],
+    names: { ru: 'Красный пагр', es: 'Pargo', en: 'Red porgy', de: 'Gemeine Meerbrasse', fr: 'Pagre rouge', da: 'Almindelig blanketen', zh: '红笛鲷' },
+    tech: ['Spinning', 'Corcheo'], bait: ['Cangrejo', 'Americano', 'Langostino'] }
+];
+/* Открытая база ЮНЕСКО OBIS, сектор Чилчес–Бенахарафе; кэш 24 ч */
+const OBIS_URL = 'https://api.obis.org/v3/occurrence?geometry=POLYGON((-4.24%2036.70,-4.16%2036.70,-4.16%2036.73,-4.24%2036.73,-4.24%2036.70))&size=30';
+const OBIS_CACHE_KEY = 'bj_obis_v1';
+const OBIS_TTL_MS = 24 * 3600 * 1000;
+let fishChartVals = null;
+
+/* время суток часа: рассвет/закат по sunrise/sunset, иначе по isDay */
+function fishDayPart(hIdx) {
+  const d = state.data;
+  if (!d || !d.hours || !d.hours[hIdx]) return 'day';
+  const hh = d.hours[hIdx];
+  const hm = hh.t.slice(11, 16);
+  const ds = d.daySun && d.daySun[hh.t.slice(0, 10)];
+  const h10 = parseInt(hm.slice(0, 2), 10) + parseInt(hm.slice(3, 5), 10) / 60;
+  if (!ds || !ds.sr || !ds.ss) return hh.isDay ? (h10 < 11 ? 'dawn' : (h10 >= 18 ? 'dusk' : 'day')) : 'night';
+  const sr = parseInt(ds.sr.slice(0, 2), 10) + parseInt(ds.sr.slice(3, 5), 10) / 60;
+  const ss = parseInt(ds.ss.slice(0, 2), 10) + parseInt(ds.ss.slice(3, 5), 10) / 60;
+  if (h10 < sr - 0.5 || h10 >= ss + 0.5) return 'night';
+  if (h10 < sr + 2) return 'dawn';
+  if (h10 >= ss - 2) return 'dusk';
+  return 'day';
+}
+/* локальный сектор ветра для индекса (те же границы, что и детектор Аксаркии) */
+function fishWindClass(dir, sp) {
+  if (sp == null || sp < 12) return 'calma';
+  if (dir >= 290 && dir <= 350) return 'terral';
+  if (dir >= 45 && dir <= 115) return 'levante';
+  if (dir >= 210 && dir <= 275) return 'poniente';
+  return 'brisa';
+}
+/* Solunar: транзит Луны ≈ 12 ч + age·0.822 (линейная аппроксимация от фазы) */
+function solunarTransit(date) {
+  const mi = moonInfo(date);
+  return (12 + mi.age * 0.822) % 24;
+}
+function solunarKindAt(hourFloat, date) {
+  const tr = solunarTransit(date);
+  const wrap = x => { const d1 = Math.abs(x); return Math.min(d1, 24 - d1); };
+  const dMaj = Math.min(wrap(hourFloat - tr), wrap(hourFloat - (tr + 12) % 24));
+  if (dMaj <= 1.5) return 'major';
+  const dMin = Math.min(wrap(hourFloat - (tr + 6) % 24), wrap(hourFloat - (tr + 18) % 24));
+  if (dMin <= 0.8) return 'minor';
+  return null;
+}
+/* Комплексный индекс клёва 0–100: давление+тренд, вода, волна, ветер,
+   время суток и Solunar — по реальным данным Open-Meteo */
+function biteIndexAt(h) {
+  const d = state.data;
+  if (!d || !d.hours || !d.hours[h]) return null;
+  const hr = d.hours[h];
+  const mh = d.marineHours && d.marineHours[h];
+  let v = 40;
+  const prev = d.hours[Math.max(0, h - 3)].pres;
+  if (hr.pres != null && prev != null) v += clamp((hr.pres - prev) * 2.5, -10, 10);
+  const sst = mh ? mh.sst : null;
+  if (sst != null) {
+    if (sst >= 16 && sst <= 24) v += 15;
+    else v -= clamp(Math.min(Math.abs(sst - 16), Math.abs(sst - 24)) * 2, 0, 15);
+  }
+  const wv = mh ? mh.wave : null;
+  if (wv != null) v += wv < 0.4 ? 10 : wv <= 1.0 ? 4 : wv <= 1.6 ? -8 : -15;
+  const wc = fishWindClass(hr.wdir, hr.wind);
+  v += wc === 'poniente' ? 8 : wc === 'brisa' ? 6 : wc === 'calma' ? 4 : wc === 'terral' ? -8 : 0;
+  if (hr.wind != null && hr.wind > 35) v -= 6;
+  const part = fishDayPart(h);
+  v += part === 'dawn' || part === 'dusk' ? 12 : part === 'night' ? 4 : 0;
+  const k = solunarKindAt(h, new Date());
+  v += k === 'major' ? 22 : k === 'minor' ? 9 : 0;
+  return Math.round(clamp(v, 5, 98));
+}
+/* Вероятность поимки по виду: температура воды, волна, сезон, дно локации,
+   время суток и текущий индекс клёва */
+function fishSpeciesScores() {
+  const d = state.data;
+  const c = effCurrent();
+  if (!d || !d.hours || !c) return [];
+  const mh = d.marineHours && d.marineHours[state.nowIdx];
+  const sst = c.sst != null ? c.sst : (mh ? mh.sst : null);
+  const wave = c.wave != null ? c.wave : (mh ? mh.wave : null);
+  const bite = biteIndexAt(state.nowIdx);
+  const part = fishDayPart(state.nowIdx);
+  const mon = parseInt(d.hours[state.nowIdx].t.slice(5, 7), 10);
+  return FISH_SPECIES.map(sp => {
+    let s = 0.55;
+    if (sst != null) s *= (sst >= sp.temp[0] && sst <= sp.temp[1]) ? 1 :
+      clamp(1 - Math.min(Math.abs(sst - sp.temp[0]), Math.abs(sst - sp.temp[1])) / 8, 0.2, 1);
+    if (wave != null) s *= (wave >= sp.wave[0] && wave <= sp.wave[1]) ? 1 :
+      clamp(1 - Math.min(Math.abs(wave - sp.wave[0]), Math.abs(wave - sp.wave[1])) / 1.2, 0.3, 1);
+    s *= sp.months.indexOf(mon) >= 0 ? 1 : 0.45;
+    s *= sp.bottom === 'rock' ? (state.fishLoc === 'chilches' ? 1 : 0.45)
+      : sp.bottom === 'sand' ? (state.fishLoc === 'bena' ? 1 : 0.45) : 0.9;
+    s *= part === sp.time ? 1.15 : 0.8;
+    if (bite != null) s *= 0.6 + (bite / 100) * 0.8;
+    return { sp, prob: Math.round(clamp(s * 100, 3, 97)) };
+  }).sort((a, b) => b.prob - a.prob);
+}
+function fmtSolHour(x) {
+  const hh = Math.floor(((x % 24) + 24) % 24);
+  const mm = Math.round((x % 1) * 60) % 60;
+  return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+}
+function drawFishChart() {
+  const cv = $('#fishChart');
+  if (!cv || !state.data) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = cv.clientWidth || 320, H = 190;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const vals = [];
+  for (let h = 0; h < 48; h++) vals.push(biteIndexAt(h));
+  fishChartVals = vals;
+  if (vals.some(v => v == null)) {
+    g.fillStyle = '#93a4bd'; g.font = '12px sans-serif'; g.textAlign = 'center';
+    g.fillText(t('chart.noData'), W / 2, H / 2);
+    return;
+  }
+  const nowDate = new Date();
+  for (let h = 0; h < 48; h++) {
+    const k = solunarKindAt(h, nowDate);
+    if (k) {
+      g.fillStyle = k === 'major' ? 'rgba(255,180,84,.16)' : 'rgba(76,195,255,.10)';
+      g.fillRect(h / 48 * W, 0, W / 48, H - 18);
+    }
+  }
+  g.strokeStyle = '#43d17c'; g.lineWidth = 2; g.beginPath();
+  vals.forEach((v, h) => {
+    const x = (h + 0.5) / 48 * W, y = H - 18 - (v / 100) * (H - 34);
+    h === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
+  });
+  g.stroke();
+  const mx = Math.max.apply(null, vals);
+  g.fillStyle = '#ffd166';
+  vals.forEach((v, h) => {
+    if (v >= mx - 4) {
+      g.beginPath();
+      g.arc((h + 0.5) / 48 * W, H - 18 - (v / 100) * (H - 34), 3.5, 0, 6.283);
+      g.fill();
+    }
+  });
+  g.fillStyle = '#93a4bd'; g.font = '10px sans-serif'; g.textAlign = 'center';
+  for (let h = 0; h < 48; h += 6) g.fillText(h === 0 ? t('cloud.now') : '+' + h, (h + 0.5) / 48 * W, H - 4);
+  const nx = (clamp(state.nowIdx, 0, 47) + 0.5) / 48 * W;
+  g.strokeStyle = 'rgba(255,255,255,.5)'; g.setLineDash([4, 4]);
+  g.beginPath(); g.moveTo(nx, 6); g.lineTo(nx, H - 18); g.stroke(); g.setLineDash([]);
+}
+function renderFishing() {
+  const d = state.data;
+  const loc = state.fishLoc;
+  $('#fishLocChilches').setAttribute('aria-pressed', loc === 'chilches' ? 'true' : 'false');
+  $('#fishLocBena').setAttribute('aria-pressed', loc === 'bena' ? 'true' : 'false');
+  $('#fishLocDesc').textContent = loc === 'chilches' ? t('fish.loc.chilches.desc') : t('fish.loc.bena.desc');
+  $('#fishRules').innerHTML = [1, 2, 3, 4].map(i =>
+    '<li><span class="pass">•</span><span>' + t('fish.rules.' + i) + '</span></li>').join('');
+  const vals = d && d.hours ? d.hours.map((_, h) => biteIndexAt(h)) : [];
+  const now = vals.length ? vals[clamp(state.nowIdx, 0, vals.length - 1)] : null;
+  const c = effCurrent();
+  const bits = [];
+  if (now != null) bits.push(t('fish.bite') + ': ' + now + '%');
+  if (c && c.sst != null) bits.push(t('fish.waterNow') + ' ' + Math.round(c.sst) + '°');
+  if (c && c.wave != null) bits.push(t('fish.waveNow') + ' ' + c.wave.toFixed(1) + ' m');
+  if (d && d.hours) {
+    const i0 = clamp(state.nowIdx, 0, d.hours.length - 1);
+    const p0 = d.hours[Math.max(0, i0 - 3)].pres, p1 = d.hours[i0].pres;
+    if (p0 != null && p1 != null) {
+      const tr = p1 - p0;
+      bits.push(t('fish.pressTrend') + ': ' + (tr > 0.5 ? '↑' : tr < -0.5 ? '↓' : '→') + ' ' + Math.abs(tr).toFixed(1));
+    }
+  }
+  $('#fishLegend').textContent = bits.length ? bits.join(' · ') : '—';
+  let bestTxt = t('fish.best') + ': —';
+  if (vals.some(v => v != null)) {
+    const good = vals.filter(v => v != null);
+    const mx = Math.max.apply(null, good);
+    const best = vals.map((v, h) => v != null && v >= mx - 3 ? h : -1).filter(h => h >= 0).slice(0, 6);
+    if (best.length) {
+      bestTxt = t('fish.best') + ': ' + best.map(h =>
+        (h === 0 ? t('cloud.now') : '+' + h + ' ' + t('cloud.hourUnit')) + ' = ' + vals[h] + '%').join(', ');
+    }
+  }
+  $('#fishSolunar').textContent = bestTxt;
+  const tr = solunarTransit(new Date());
+  const sol = [
+    t('fish.solMajor') + ' ' + fmtSolHour(tr - 1.5) + '–' + fmtSolHour(tr + 1.5) + ' / ' + fmtSolHour(tr + 10.5) + '–' + fmtSolHour(tr + 13.5),
+    t('fish.solMinor') + ' ' + fmtSolHour(tr + 5.2) + '–' + fmtSolHour(tr + 6.8) + ' / ' + fmtSolHour(tr + 17.2) + '–' + fmtSolHour(tr + 18.8)
+  ];
+  $('#fishSolunar').textContent = t('fish.solunar') + ': ' + sol.join(' · ') + ' · ' + bestTxt;
+  const sc = fishSpeciesScores();
+  $('#fishRank').innerHTML = sc.length ? sc.map(({ sp, prob }) =>
+    '<div class="crop" style="margin-bottom:8px">' +
+      '<div class="row" style="justify-content:space-between"><b>' + (sp.names[state.lang] || sp.names.es) + '</b>' +
+      '<span class="pill ' + (prob >= 60 ? 'ok' : prob >= 35 ? 'warn' : '') + '">' + t('fish.prob') + ' ' + prob + '%</span></div>' +
+      '<div class="sub" style="font-style:italic">' + sp.es + ' · ' + sp.lat + '</div>' +
+      '<div class="stat"><span>' + t('fish.tech') + '</span><b>' + sp.tech.join(', ') + '</b></div>' +
+      '<div class="stat"><span>' + t('fish.bait') + '</span><b>' + sp.bait.join(', ') + '</b></div>' +
+      '<div class="stat"><span>' + t('fish.min') + '</span><b>' + (sp.min != null ? sp.min + ' ' + t('fish.cm') : '—') + '</b></div>' +
+    '</div>').join('') : '<p class="sub">' + t('chart.noData') + '</p>';
+  const ob = $('#fishObis');
+  if (state.obis && state.obis.length) {
+    ob.innerHTML = '<table class="hour-table"><thead><tr><th>OBIS</th><th>' + t('fish.obis.date') + '</th></tr></thead><tbody>' +
+      state.obis.map(r => '<tr><td>' + r.name + '</td><td>' + (r.date || '—') + '</td></tr>').join('') + '</tbody></table>';
+  } else {
+    ob.innerHTML = '<p class="sub" style="margin-bottom:6px">' + t('fish.obis.fallback') + '</p>' +
+      FISH_SPECIES.map(sp => '<div class="stat"><span>' + sp.es + '</span><b style="font-style:italic">' + sp.lat + '</b></div>').join('');
+  }
+  drawFishChart();
+}
+function initFishing() {
+  $('#fishLocChilches').addEventListener('click', () => { state.fishLoc = 'chilches'; renderFishing(); });
+  $('#fishLocBena').addEventListener('click', () => { state.fishLoc = 'bena'; renderFishing(); });
+  const cv = $('#fishChart'), tip = $('#fishTip');
+  const onMove = ev => {
+    if (!fishChartVals) return;
+    const rect = cv.getBoundingClientRect();
+    if (!rect.width) return;
+    const cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left;
+    const h = clamp(Math.floor(cx / rect.width * 48), 0, 47);
+    const v = fishChartVals[h];
+    if (v == null) { tip.style.opacity = 0; return; }
+    const k = solunarKindAt(h, new Date());
+    tip.textContent = (h === 0 ? t('cloud.now') : '+' + h + ' ' + t('cloud.hourUnit')) + ' · ' + v + '% ' +
+      (k ? '(' + t(k === 'major' ? 'fish.solMajor' : 'fish.solMinor') + ')' : '');
+    tip.style.opacity = 1;
+    tip.style.left = clamp(cx + 10, 4, rect.width - 150) + 'px';
+    tip.style.top = '8px';
+  };
+  cv.addEventListener('mousemove', onMove);
+  cv.addEventListener('touchmove', onMove, { passive: true });
+  cv.addEventListener('mouseleave', () => { tip.style.opacity = 0; });
+}
+/* OBIS: последовательно после основных запросов, кэш 24 ч, без блокировки UI */
+function scheduleObis() {
+  try {
+    const raw = localStorage.getItem(OBIS_CACHE_KEY);
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && typeof o.t === 'number' && Date.now() - o.t < OBIS_TTL_MS && Array.isArray(o.rows)) {
+        state.obis = o.rows;
+        if (state.tab === 'fish') renderFishing();
+        return;
+      }
+    }
+  } catch (e) { /* повреждённый кэш — игнорируем */ }
+  setTimeout(() => {
+    fetchJSON(OBIS_URL).then(res => {
+      const rows = (res.data && Array.isArray(res.data.results) ? res.data.results : [])
+        .slice(0, 12)
+        .map(r => ({ name: r.scientificName || '—', date: String(r.eventDate || '').slice(0, 10) }));
+      state.obis = rows;
+      try { localStorage.setItem(OBIS_CACHE_KEY, JSON.stringify({ t: Date.now(), rows })); } catch (e) {}
+      if (state.tab === 'fish') renderFishing();
+    }).catch(() => {
+      state.obis = null;
+      if (state.tab === 'fish') renderFishing();
+    });
+  }, 1200);
+}
 
 /* ============================================================
    19. ТЕЛЕМЕТРИЯ И ЧЕК-ЛИСТ 8 КОНТРОЛЬНЫХ ЯКОРЕЙ (Alt+B)
@@ -3536,6 +4002,7 @@ function applyI18n() {
   updateUpdChip();
   CloudMap.refreshTexts();
   if (state.data) renderAll();
+  renderFishing();
 }
 function selectTab(name) {
   state.tab = name;
@@ -3544,10 +4011,11 @@ function selectTab(name) {
     b.setAttribute('aria-selected', sel ? 'true' : 'false');
     b.tabIndex = sel ? 0 : -1;
   });
-  ['current', 'sea', 'charts', 'agro', 'climate'].forEach(p => { $('#panel-' + p).hidden = p !== name; });
+  ['current', 'sea', 'charts', 'agro', 'climate', 'fish'].forEach(p => { $('#panel-' + p).hidden = p !== name; });
   if (name === 'charts') drawMeteogram();
   if (name === 'climate') { drawClimateChart(); renderNormalsTable(); }
   if (name === 'current') CloudMap.redrawAll();
+  if (name === 'fish') renderFishing();
 }
 function renderAll() {
   if (!state.data) return;
@@ -3559,6 +4027,7 @@ function renderAll() {
   drawBaro();
   renderNormalsTable();
   renderCloudCard();
+  if (state.tab === 'fish') renderFishing();
   if (!state.sandbox.active) setSandboxSliderDefaults();
   if (state.tab === 'charts') drawMeteogram();
   if (state.tab === 'climate') drawClimateChart();
@@ -3644,6 +4113,7 @@ function init() {
   bindSandbox();
   Sky.init();
   CloudMap.init();
+  initFishing();
   requestAnimationFrame(waveLoop);
   loadData();
 }
