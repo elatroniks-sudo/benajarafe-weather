@@ -2,7 +2,7 @@
 
 ## 📱 Скачать для Android (.apk) / Download for Android (.apk)
 
-**[⬇️ benajarafe-weather-v1.0.0.apk — прямая ссылка / direct download link](https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.0.apk)**
+**[⬇️ benajarafe-weather-v1.0.1.apk — прямая ссылка / direct download link](https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.1.apk)**
 
 - **RU:** Подписанный релизный APK (Capacitor-обёртка терминала, подпись APK Signature Scheme v2/v3).
   Устанавливается на Android 7.0+; при установке может потребоваться разрешение «из неизвестных источников».
