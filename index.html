@@ -61,7 +61,7 @@ html[data-theme="hc"] .logo{color:#fff;}
 .seg{display:inline-flex; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:var(--glass2);}
 .seg button{
   background:transparent; color:var(--muted); border:0; padding:6px 10px; font-size:.78rem;
-  transition:background .15s,color .15s;
+  transition:background .15s,color .15s; white-space:nowrap;
 }
 .seg button[aria-pressed="true"]{background:var(--accent); color:#1a1206; font-weight:700;}
 html[data-theme="hc"] .seg button[aria-pressed="true"]{color:#000;}
@@ -384,7 +384,7 @@ body.sandbox-active .sandbox-flag{display:inline-block;}
         <button type="button" data-lang="de" aria-pressed="false">DE</button>
         <button type="button" data-lang="fr" aria-pressed="false">FR</button>
         <button type="button" data-lang="da" aria-pressed="false">DA</button>
-        <button type="button" data-lang="zh" aria-pressed="false">ZH</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
       </div>
       <div class="seg seg-theme" role="group" aria-label="Тема / Theme">
         <button type="button" data-theme-btn="auto" aria-pressed="true" data-i18n="ctl.themeAuto">Небо</button>
@@ -2807,7 +2807,7 @@ function drawMeteogram() {
   g.beginPath(); g.moveTo(X(0), m.top); g.lineTo(X(0), m.top + plotH); g.stroke();
   g.setLineDash([]);
   g.fillStyle = '#ffb454'; g.textAlign = 'left';
-  g.fillText('▸ ' + (state.lang === 'ru' ? 'сейчас' : state.lang === 'es' ? 'ahora' : 'now'), X(0) + 4, m.top + 10);
+  g.fillText('▸ ' + t('cloud.now'), X(0) + 4, m.top + 10);
   /* crosshair */
   const tip = $('#meteoTip');
   if (state.meteoHover !== null && state.meteoHover >= 0 && state.meteoHover < hrs.length) {
@@ -3452,6 +3452,10 @@ const CloudMap = {
       const x = gm.X(lon), y = gm.Y(lat) + (dy || 0);
       g.font = (weight || 600) + ' ' + (size || 11) + 'px ' + font;
       g.textAlign = 'center';
+      /* скругление стыков обводки: без острых чёрных «галочек» над буквами */
+      g.lineJoin = 'round';
+      g.lineCap = 'round';
+      g.miterLimit = 2;
       g.lineWidth = 3;
       g.strokeStyle = 'rgba(0,0,0,.7)';
       g.strokeText(txt, x, y);
