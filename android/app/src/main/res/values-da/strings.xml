@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="widget_small_label">Benajarafe · Kompakt (2×1)</string>
+    <string name="widget_medium_label">Benajarafe · Info-panel (4×1)</string>
+    <string name="widget_large_label">Benajarafe · Prognose (4×2)</string>
+    <string name="widget_feels">Føles %s°</string>
+    <string name="widget_sea">Hav %s°</string>
+    <string name="widget_wave">bølge %s m</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="widget_small_label">贝纳哈拉费 · 紧凑 (2×1)</string>
+    <string name="widget_medium_label">贝纳哈拉费 · 信息条 (4×1)</string>
+    <string name="widget_large_label">贝纳哈拉费 · 预报 (4×2)</string>
+    <string name="widget_feels">体感 %s°</string>
+    <string name="widget_sea">水温 %s°</string>
+    <string name="widget_wave">浪 %s 米</string>
+</resources>

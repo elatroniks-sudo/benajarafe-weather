@@ -28,7 +28,7 @@
         <receiver
             android:name=".BenajarafeWidgetSmall"
             android:exported="true"
-            android:label="Бенахарафе · Компактный (2×1)"
+            android:label="@string/widget_small_label"
             android:permission="android.permission.BIND_APPWIDGET">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -42,7 +42,7 @@
         <receiver
             android:name=".BenajarafeWidgetMedium"
             android:exported="true"
-            android:label="Бенахарафе · Полоса (4×1)"
+            android:label="@string/widget_medium_label"
             android:permission="android.permission.BIND_APPWIDGET">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -56,7 +56,7 @@
         <receiver
             android:name=".BenajarafeWidgetLarge"
             android:exported="true"
-            android:label="Бенахарафе · Прогноз (4×2)"
+            android:label="@string/widget_large_label"
             android:permission="android.permission.BIND_APPWIDGET">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

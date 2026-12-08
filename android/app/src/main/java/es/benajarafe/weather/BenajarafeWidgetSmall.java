@@ -18,7 +18,7 @@ public class BenajarafeWidgetSmall extends WeatherWidgetBase {
   protected void render(Context ctx, RemoteViews rv, BenajarafeWeatherStore.Data d) {
     rv.setTextViewText(R.id.widget_title, "Бенахарафе");
     rv.setTextViewText(R.id.widget_temp, d.temp != null ? Math.round(d.temp) + "°" : "—");
-    rv.setTextViewText(R.id.widget_feels, d.feels != null ? "Ощущ. " + Math.round(d.feels) + "°" : "");
+    rv.setTextViewText(R.id.widget_feels, d.feels != null ? ctx.getString(R.string.widget_feels, String.valueOf(Math.round(d.feels))) : "");
     rv.setImageViewResource(R.id.widget_icon, iconFor(d.code));
   }
 }

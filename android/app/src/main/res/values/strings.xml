@@ -4,4 +4,11 @@
     <string name="title_activity_main">Benajarafe Weather</string>
     <string name="package_name">es.benajarafe.weather</string>
     <string name="custom_url_scheme">es.benajarafe.weather</string>
+    <!-- Домашние виджеты Бенахарафе: названия и базовые подписи -->
+    <string name="widget_small_label">Бенахарафе · Компактный (2×1)</string>
+    <string name="widget_medium_label">Бенахарафе · Полоса (4×1)</string>
+    <string name="widget_large_label">Бенахарафе · Прогноз (4×2)</string>
+    <string name="widget_feels">Ощущ. %s°</string>
+    <string name="widget_sea">Вода %s°</string>
+    <string name="widget_wave">волна %s м</string>
 </resources>

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="widget_small_label">Бенахарафе · Компактный (2×1)</string>
+    <string name="widget_medium_label">Бенахарафе · Полоса (4×1)</string>
+    <string name="widget_large_label">Бенахарафе · Прогноз (4×2)</string>
+    <string name="widget_feels">Ощущ. %s°</string>
+    <string name="widget_sea">Вода %s°</string>
+    <string name="widget_wave">волна %s м</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="widget_small_label">Benajarafe · Kompakt (2×1)</string>
+    <string name="widget_medium_label">Benajarafe · Info-Leiste (4×1)</string>
+    <string name="widget_large_label">Benajarafe · Vorhersage (4×2)</string>
+    <string name="widget_feels">Gef. %s°</string>
+    <string name="widget_sea">Wasser %s°</string>
+    <string name="widget_wave">Welle %s m</string>
+</resources>

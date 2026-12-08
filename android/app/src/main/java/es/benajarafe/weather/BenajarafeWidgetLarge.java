@@ -20,11 +20,11 @@ public class BenajarafeWidgetLarge extends WeatherWidgetBase {
   protected void render(Context ctx, RemoteViews rv, BenajarafeWeatherStore.Data d) {
     rv.setTextViewText(R.id.widget_title, "Бенахарафе · Costa");
     rv.setTextViewText(R.id.widget_temp, d.temp != null ? Math.round(d.temp) + "°" : "—");
-    rv.setTextViewText(R.id.widget_feels, d.feels != null ? "Ощущ. " + Math.round(d.feels) + "°" : "");
+    rv.setTextViewText(R.id.widget_feels, d.feels != null ? ctx.getString(R.string.widget_feels, String.valueOf(Math.round(d.feels))) : "");
     String wind = d.windSpeed != null ? d.wind + " " + Math.round(d.windSpeed) + " км/ч" : d.wind;
     rv.setTextViewText(R.id.widget_wind, wind);
-    String sea = d.sea != null ? "Вода " + Math.round(d.sea) + "°" : "—";
-    if (d.wave != null) sea += " · волна " + String.format(java.util.Locale.ROOT, "%.1f", d.wave) + " м";
+    String sea = d.sea != null ? ctx.getString(R.string.widget_sea, String.valueOf(Math.round(d.sea))) : "—";
+    if (d.wave != null) sea += " · " + ctx.getString(R.string.widget_wave, String.format(java.util.Locale.ROOT, "%.1f", d.wave));
     rv.setTextViewText(R.id.widget_sea, sea);
     rv.setTextViewText(R.id.widget_updated, d.updated);
     rv.setImageViewResource(R.id.widget_icon, iconFor(d.code));

@@ -2,7 +2,7 @@
 
 ## 📱 Download for Android (.apk) · Скачать для Android · Descargar para Android
 
-**[⬇️ benajarafe-weather-v1.0.2.apk — direct download link · прямая ссылка · enlace directo](https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.2.apk)**
+**[⬇️ benajarafe-weather-v1.0.3.apk — direct download link · прямая ссылка · enlace directo](https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.3.apk)**
 
 - **EN:** Signed release APK (Capacitor wrapper of the terminal, APK Signature Scheme v2/v3).
   Installs on Android 7.0+; allow "unknown sources" if prompted.
@@ -51,7 +51,7 @@ Málaga, Spain). No frameworks, bundlers or CDNs: pure HTML + CSS + Vanilla JS
 - **Native Android home widgets**: three sizes (2×1 compact, 4×1 info bar, 4×2 card
   with +3…+12 h forecast), Axarquía wind and Alborán sea temperature; offline shows
   the last saved values.
-- Interface in **RU / ES / EN**, units °C·km/h·hPa ↔ °F·knots·mmHg,
+- Interface in **7 languages (RU/ES/EN/DE/FR/DA/ZH)**, units °C·km/h·hPa ↔ °F·knots·mmHg,
   microzones Costa (2 m) / Alto (145 m), themes Auto Sky / Dark Glass / High-Contrast.
 
 ### Run
@@ -98,7 +98,7 @@ the climate simulator exists only as an explicit test mode.
 - **Нативные виджеты Android**: три размера (2×1 «Компактный», 4×1 «Полоса»,
   4×2 «Прогноз») с ветром Аксаркии и температурой воды Альборана; оффлайн —
   последние сохранённые значения.
-- Интерфейс на **RU / ES / EN**, единицы °C·км/ч·гПа ↔ °F·узлы·мм рт. ст.,
+- Интерфейс на **7 языках (RU/ES/EN/DE/FR/DA/ZH)**, единицы °C·км/ч·гПа ↔ °F·узлы·мм рт. ст.,
   микрозоны Costa (2 м) / Alto (145 м), темы Auto Sky / Dark Glass / High-Contrast.
 
 ### Запуск
@@ -151,7 +151,7 @@ Málaga, España). Sin frameworks, bundlers ni CDNs: HTML + CSS + Vanilla JS pur
 - **Widgets nativos de Android**: tres tamaños (2×1 compacto, 4×1 barra de información,
   4×2 tarjeta con pronóstico +3…+12 h), viento de la Axarquía y temperatura del mar de
   Alborán; sin conexión muestra los últimos valores guardados.
-- Interfaz en **RU / ES / EN**, unidades °C·km/h·hPa ↔ °F·nudos·mmHg,
+- Interfaz en **7 idiomas (RU/ES/EN/DE/FR/DA/ZH)**, unidades °C·km/h·hPa ↔ °F·nudos·mmHg,
   microzonas Costa (2 m) / Alto (145 m), temas Auto Sky / Dark Glass / High-Contrast.
 
 ### Uso

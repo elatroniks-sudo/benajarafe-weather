@@ -22,8 +22,8 @@ public class BenajarafeWidgetMedium extends WeatherWidgetBase {
     rv.setImageViewResource(R.id.widget_icon, iconFor(d.code));
     String wind = d.windSpeed != null ? d.wind + " " + Math.round(d.windSpeed) + " км/ч" : d.wind;
     rv.setTextViewText(R.id.widget_wind, wind);
-    String sea = d.sea != null ? "Вода " + Math.round(d.sea) + "°" : "—";
-    if (d.wave != null) sea += " · волна " + String.format(java.util.Locale.ROOT, "%.1f", d.wave) + " м";
+    String sea = d.sea != null ? ctx.getString(R.string.widget_sea, String.valueOf(Math.round(d.sea))) : "—";
+    if (d.wave != null) sea += " · " + ctx.getString(R.string.widget_wave, String.format(java.util.Locale.ROOT, "%.1f", d.wave));
     rv.setTextViewText(R.id.widget_sea, sea);
     rv.setTextViewText(R.id.widget_updated, d.updated);
   }
