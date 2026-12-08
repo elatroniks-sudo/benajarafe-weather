@@ -370,12 +370,12 @@ body.sandbox-active .sandbox-flag{display:inline-block;}
       <span class="chip" id="updChip" hidden></span>
       <span class="badge sim" id="modeBadge" role="status" aria-live="polite">…</span>
       <div class="seg seg-zone" role="group" aria-label="Микрозона / Microzone">
-        <button type="button" id="zoneCosta" aria-pressed="true" data-tip="data-tip-zone-costa">🏖 Costa · 2 м</button>
-        <button type="button" id="zoneAlto" aria-pressed="false" data-tip="data-tip-zone-alto">⛰ Alto · 145 м</button>
+        <button type="button" id="zoneCosta" aria-pressed="true" data-tip="data-tip-zone-costa">🏖 Costa · 2 <span data-i18n="unit.m">м</span></button>
+        <button type="button" id="zoneAlto" aria-pressed="false" data-tip="data-tip-zone-alto">⛰ Alto · 145 <span data-i18n="unit.m">м</span></button>
       </div>
       <div class="seg seg-units" role="group" aria-label="Единицы / Units">
-        <button type="button" id="unitMetric" aria-pressed="true">°C·км/ч</button>
-        <button type="button" id="unitImperial" aria-pressed="false">°F·уз</button>
+        <button type="button" id="unitMetric" aria-pressed="true"><span data-i18n="units.metric">°C·км/ч</span></button>
+        <button type="button" id="unitImperial" aria-pressed="false"><span data-i18n="units.imperial">°F·уз</span></button>
       </div>
       <div class="seg seg-lang" role="group" aria-label="Язык / Language">
         <button type="button" data-lang="ru" aria-pressed="true">RU</button>
@@ -596,11 +596,11 @@ body.sandbox-active .sandbox-flag{display:inline-block;}
           <span class="pill" id="aqiCategory">—</span>
         </div>
         <div class="meter"><div class="fill" id="aqiBar" style="width:0%;background:linear-gradient(90deg,#43d17c,#ffd166,#ff5d5d,#8f3fbe)"></div></div>
-        <div class="stat" style="margin-top:10px"><span>PM10 (мкг/м³)</span><b id="pm10Val">—</b></div>
+        <div class="stat" style="margin-top:10px"><span>PM10 (<span data-i18n="unit.ugm3">мкг/м³</span>)</span><b id="pm10Val">—</b></div>
         <div class="meter"><div class="fill" id="pm10Bar" style="width:0%;background:#ffd166"></div></div>
-        <div class="stat" style="margin-top:6px"><span>PM2.5 (мкг/м³)</span><b id="pm25Val">—</b></div>
+        <div class="stat" style="margin-top:6px"><span>PM2.5 (<span data-i18n="unit.ugm3">мкг/м³</span>)</span><b id="pm25Val">—</b></div>
         <div class="meter"><div class="fill" id="pm25Bar" style="width:0%;background:#ff8c42"></div></div>
-        <div class="stat" style="margin-top:6px"><span>O₃ (мкг/м³)</span><b id="ozoneVal">—</b></div>
+        <div class="stat" style="margin-top:6px"><span>O₃ (<span data-i18n="unit.ugm3">мкг/м³</span>)</span><b id="ozoneVal">—</b></div>
         <div class="meter"><div class="fill" id="ozoneBar" style="width:0%;background:#4cc3ff"></div></div>
       </div>
       <div class="card">
@@ -923,6 +923,10 @@ ru: {
   'anchor7':'Адаптивность + ARIA-разметка','anchor8':'Архитектурный комментарий в конце файла',
   'place.bena':'Бенахарафе','place.chilches':'Чилчес',
   'fish.nav':'Рыбалка','fish.title':'🎣 Рыбалка (Бенахарафе – Чилчес)',
+  /* единицы измерения */
+  'unit.m':'м','unit.kmh':'км/ч','unit.kn':'уз','unit.km':'км','unit.hpa':'гПа','unit.mmhg':'мм рт. ст.',
+  'unit.mm':'мм','unit.h':'ч','unit.mps':'м/с','unit.ugm3':'мкг/м³','unit.grain':'зерн/м³',
+  'units.metric':'°C·км/ч','units.imperial':'°F·уз',
   'fish.loc':'Микро-локация ловли',
   'fish.loc.chilches':'Чилчес · скалы и смешанное дно','fish.loc.chilches.desc':'Прибрежные рифы, камни и песчаные прогалины: приоритет sargo, lubina, mojarra, pargo.',
   'fish.loc.bena':'Бенахарафе · пляж и косы','fish.loc.bena.desc':'Протяжённый песчано-галечный серфкастинг и устье ручья: herrera, dorada, baila, lenguado, jurel.',
@@ -1031,6 +1035,10 @@ es: {
   'anchor7':'Adaptabilidad + marcado ARIA','anchor8':'Comentario arquitectónico al final del archivo',
   'place.bena':'Benajarafe','place.chilches':'Chilches',
   'fish.nav':'Pesca','fish.title':'🎣 Pesca (Benajarafe – Chilches)',
+  /* unidades */
+  'unit.m':'m','unit.kmh':'km/h','unit.kn':'kn','unit.km':'km','unit.hpa':'hPa','unit.mmhg':'mmHg',
+  'unit.mm':'mm','unit.h':'h','unit.mps':'m/s','unit.ugm3':'µg/m³','unit.grain':'granos/m³',
+  'units.metric':'°C·km/h','units.imperial':'°F·kn',
   'fish.loc':'Micro-ubicación de pesca',
   'fish.loc.chilches':'Chilches · roquedos y fondo mixto','fish.loc.chilches.desc':'Arrecifes, rocas y calas arenosas: prioridad sargo, lubina, mojarra, pargo.',
   'fish.loc.bena':'Benajarafe · playa y barras','fish.loc.bena.desc':'Surfcasting largo y desembocadura del arroyo: herrera, dorada, baila, lenguado, jurel.',
@@ -1139,6 +1147,10 @@ en: {
   'anchor7':'Responsive layout + ARIA markup','anchor8':'Architecture comment at end of file',
   'place.bena':'Benajarafe','place.chilches':'Chilches',
   'fish.nav':'Fishing','fish.title':'🎣 Fishing (Benajarafe – Chilches)',
+  /* units */
+  'unit.m':'m','unit.kmh':'km/h','unit.kn':'kn','unit.km':'km','unit.hpa':'hPa','unit.mmhg':'mmHg',
+  'unit.mm':'mm','unit.h':'h','unit.mps':'m/s','unit.ugm3':'µg/m³','unit.grain':'grains/m³',
+  'units.metric':'°C·km/h','units.imperial':'°F·kn',
   'fish.loc':'Fishing micro-location',
   'fish.loc.chilches':'Chilches · rocks & mixed bottom','fish.loc.chilches.desc':'Coastal reefs, rocks and sandy gaps: sargo, lubina, mojarra, pargo prioritised.',
   'fish.loc.bena':'Benajarafe · beach & sandbars','fish.loc.bena.desc':'Long sandy-pebble surfcasting and the creek mouth: herrera, dorada, baila, lenguado, jurel.',
@@ -1247,6 +1259,10 @@ de: {
   'anchor7':'Responsives Layout + ARIA-Markup','anchor8':'Architekturkommentar am Dateiende',
   'place.bena':'Benajarafe','place.chilches':'Chilches',
   'fish.nav':'Angeln','fish.title':'🎣 Angeln (Benajarafe – Chilches)',
+  /* Einheiten */
+  'unit.m':'m','unit.kmh':'km/h','unit.kn':'kn','unit.km':'km','unit.hpa':'hPa','unit.mmhg':'mmHg',
+  'unit.mm':'mm','unit.h':'h','unit.mps':'m/s','unit.ugm3':'µg/m³','unit.grain':'Körner/m³',
+  'units.metric':'°C·km/h','units.imperial':'°F·kn',
   'fish.loc':'Angel-Mikrostandort',
   'fish.loc.chilches':'Chilches · Felsen & gemischter Grund','fish.loc.chilches.desc':'Riffe, Felsen und Sandbuchten: sargo, lubina, mojarra, pargo stehen im Vordergrund.',
   'fish.loc.bena':'Benajarafe · Strand & Sandbänke','fish.loc.bena.desc':'Langer Surfcasting-Strand und Bachmündung: herrera, dorada, baila, lenguado, jurel.',
@@ -1355,6 +1371,10 @@ fr: {
   'anchor7':'Mise en page responsive + balisage ARIA','anchor8':'Commentaire d’architecture en fin de fichier',
   'place.bena':'Benajarafe','place.chilches':'Chilches',
   'fish.nav':'Pêche','fish.title':'🎣 Pêche (Benajarafe – Chilches)',
+  /* unités */
+  'unit.m':'m','unit.kmh':'km/h','unit.kn':'nd','unit.km':'km','unit.hpa':'hPa','unit.mmhg':'mmHg',
+  'unit.mm':'mm','unit.h':'h','unit.mps':'m/s','unit.ugm3':'µg/m³','unit.grain':'grains/m³',
+  'units.metric':'°C·km/h','units.imperial':'°F·nd',
   'fish.loc':'Micro-site de pêche',
   'fish.loc.chilches':'Chilches · rochers & fond mixte','fish.loc.chilches.desc':'Récifs, rochers et trouées de sable : sargo, lubina, mojarra, pargo en priorité.',
   'fish.loc.bena':'Benajarafe · plage & barres','fish.loc.bena.desc':'Surfcasting long et embouchure du ruisseau : herrera, dorada, baila, lenguado, jurel.',
@@ -1463,6 +1483,10 @@ da: {
   'anchor7':'Responsiv layout + ARIA-markup','anchor8':'Arkitekturkommentar i filens ende',
   'place.bena':'Benajarafe','place.chilches':'Chilches',
   'fish.nav':'Fiskeri','fish.title':'🎣 Fiskeri (Benajarafe – Chilches)',
+  /* enheder */
+  'unit.m':'m','unit.kmh':'km/t','unit.kn':'kn','unit.km':'km','unit.hpa':'hPa','unit.mmhg':'mmHg',
+  'unit.mm':'mm','unit.h':'t','unit.mps':'m/s','unit.ugm3':'µg/m³','unit.grain':'korn/m³',
+  'units.metric':'°C·km/t','units.imperial':'°F·kn',
   'fish.loc':'Mikro-lokalitet for fiskeri',
   'fish.loc.chilches':'Chilches · klipper & blandede bunde','fish.loc.chilches.desc':'Rev, sten og sandpassager: sargo, lubina, mojarra, pargo i fokus.',
   'fish.loc.bena':'Benajarafe · strand & banker','fish.loc.bena.desc':'Lang surfcasting-strand og åmunding: herrera, dorada, baila, lenguado, jurel.',
@@ -1571,6 +1595,10 @@ zh: {
   'anchor7':'锚点7：响应式布局 + ARIA 标记','anchor8':'锚点8：文件末尾的架构注释',
   'place.bena':'贝纳哈拉费','place.chilches':'奇尔切斯',
   'fish.nav':'钓鱼','fish.title':'🎣 钓鱼（贝纳哈拉费 – 奇尔切斯）',
+  /* 单位 */
+  'unit.m':'米','unit.kmh':'km/h','unit.kn':'节','unit.km':'公里','unit.hpa':'hPa','unit.mmhg':'mmHg',
+  'unit.mm':'mm','unit.h':'小时','unit.mps':'m/s','unit.ugm3':'µg/m³','unit.grain':'粒/m³',
+  'units.metric':'°C·km/h','units.imperial':'°F·节',
   'fish.loc':'微钓点',
   'fish.loc.chilches':'奇尔切斯 · 礁石与混合底','fish.loc.chilches.desc':'近岸礁石、乱石与沙质缺口：优先 sargo、lubina、mojarra、pargo。',
   'fish.loc.bena':'贝纳哈拉费 · 海滩与沙嘴','fish.loc.bena.desc':'绵长沙砾 surfcasting 与溪口：herrera、dorada、baila、lenguado、jurel。',
@@ -1650,13 +1678,13 @@ function pushBaroReading(p) {
 const isImp = () => state.units === 'imperial';
 const fmtTemp = c => isImp() ? (c * 9 / 5 + 32).toFixed(1) + '°F' : c.toFixed(1) + '°C';
 const fmtTempShort = c => isImp() ? Math.round(c * 9 / 5 + 32) + '°' : Math.round(c) + '°';
-const fmtWind = k => isImp() ? (k / 1.852).toFixed(1) + ' уз' : Math.round(k) + ' км/ч';
+const fmtWind = k => isImp() ? (k / 1.852).toFixed(1) + ' ' + t('unit.kn') : Math.round(k) + ' ' + t('unit.kmh');
 const fmtWindShort = k => isImp() ? Math.round(k / 1.852) + '' : Math.round(k) + '';
-const fmtPres = h => isImp() ? (h / 3.38639).toFixed(0) + ' мм рт.г.' : h.toFixed(0) + ' гПа';
-const fmtVis = m => isImp() ? (m / 1609.34).toFixed(1) + ' mi' : (m / 1000).toFixed(1) + ' км';
-const fmtWave = m => (isImp() ? (m * 3.28084).toFixed(1) + ' ft' : m.toFixed(1) + ' м');
+const fmtPres = h => isImp() ? (h / 3.38639).toFixed(0) + ' ' + t('unit.mmhg') : h.toFixed(0) + ' ' + t('unit.hpa');
+const fmtVis = m => isImp() ? (m / 1609.34).toFixed(1) + ' mi' : (m / 1000).toFixed(1) + ' ' + t('unit.km');
+const fmtWave = m => (isImp() ? (m * 3.28084).toFixed(1) + ' ft' : m.toFixed(1) + ' ' + t('unit.m'));
 const fmtSst = c => fmtTemp(c);
-const fmtMm = v => v.toFixed(1) + ' мм';
+const fmtMm = v => v.toFixed(1) + ' ' + t('unit.mm');
 function dirName(deg) {
   const pts = t('compass.' + Math.round(((deg % 360) + 360) % 360 / 45) % 8);
   return pts;
@@ -2495,7 +2523,7 @@ function renderHero() {
   const c = effCurrent();
   if (!c) return;
   $('#heroTemp').textContent = fmtTemp(c.temp);
-  $('#heroWeather').textContent = (ICONS[c.code] || '') + ' ' + wmoText(c.code) + ' · ' + (state.zone === 'alto' ? 'Alto 145 м' : 'Costa 2 м');
+  $('#heroWeather').textContent = (ICONS[c.code] || '') + ' ' + wmoText(c.code) + ' · ' + (state.zone === 'alto' ? 'Alto 145 ' + t('unit.m') : 'Costa 2 ' + t('unit.m'));
   const fl = feelsLike(c.temp, c.rh, c.wind);
   const feelsEl = $('#heroFeels');
   feelsEl.textContent = t('feelsLikeFormula') + ': ' + fmtTemp(fl.value);
@@ -2541,7 +2569,7 @@ function renderHero() {
   $('#fireLoad').textContent = wc.fireLoad + ' / 100';
   $('#fireLoadBar').style.width = wc.fireLoad + '%';
   /* Компас */
-  $('#compassSpeed').textContent = fmtWindShort(c.wind) + (isImp() ? ' уз' : '');
+  $('#compassSpeed').textContent = fmtWindShort(c.wind) + (isImp() ? ' ' + t('unit.kn') : '');
   $('#compassDirName').textContent = dirName(c.wdir) + ' · ' + Math.round(c.wdir) + '°';
   $('#compassGust').textContent = '↑ ' + fmtWind(c.gust);
   const arrowAng = (c.wdir + 180) % 360;
@@ -2589,8 +2617,8 @@ function drawBaro() {
   let tr;
   if (span >= 0.5 && Math.abs(diff) >= 0.8) tr = diff > 0 ? t('baro.rising') : t('baro.falling');
   else tr = t('baro.steady');
-  trendEl.textContent = tr + ' (' + (diff >= 0 ? '+' : '') + diff.toFixed(1) + ' гПа / ' + span.toFixed(1) + ' ч)';
-  histEl.textContent = hist.map(h => h.p.toFixed(0)).join(' · ') + ' гПа';
+  trendEl.textContent = tr + ' (' + (diff >= 0 ? '+' : '') + diff.toFixed(1) + ' ' + t('unit.hpa') + ' / ' + span.toFixed(1) + ' ' + t('unit.h') + ')';
+  histEl.textContent = hist.map(h => h.p.toFixed(0)).join(' · ') + ' ' + t('unit.hpa');
 }
 /* ============================================================
    13. МОРСКОЙ БЛОК: волновой canvas + флаг пляжа
@@ -2659,15 +2687,15 @@ function beachFlag(c) {
   const wave = c.wave || 0, gust = c.gust || 0, cur = c.cur || 0, dust = c.dust || 0, wind = c.wind || 0;
   if (wave > 1.8 || gust > 45 || cur > 0.8 || (dust > 150 && wind > 30)) {
     level = 'red';
-    if (wave > 1.8) reasons.push(t('sea.wave') + ' ' + fmtWave(wave) + ' > 1.8 м');
+    if (wave > 1.8) reasons.push(t('sea.wave') + ' ' + fmtWave(wave) + ' > 1.8 ' + t('unit.m'));
     if (gust > 45) reasons.push(t('hero.gusts') + ': ' + fmtWind(gust));
-    if (cur > 0.8) reasons.push(t('sea.current') + ' ' + cur.toFixed(2) + ' м/с');
+    if (cur > 0.8) reasons.push(t('sea.current') + ' ' + cur.toFixed(2) + ' ' + t('unit.mps'));
     if (dust > 150 && wind > 30) reasons.push('calima + viento');
   } else if (wave > 1.0 || wind > 25 || cur > 0.4 || dust > 60) {
     level = 'yellow';
     if (wave > 1.0) reasons.push(t('sea.wave') + ' ' + fmtWave(wave));
     if (wind > 25) reasons.push(t('nav.current') + ': ' + fmtWind(wind));
-    if (cur > 0.4) reasons.push(t('sea.current') + ' ' + cur.toFixed(2) + ' м/с');
+    if (cur > 0.4) reasons.push(t('sea.current') + ' ' + cur.toFixed(2) + ' ' + t('unit.mps'));
     if (dust > 60) reasons.push('PM10/пыль elevated');
   }
   if (!reasons.length) reasons.push(level === 'green' ? t('sea.whyGreen') : t('sea.whyYellow'));
@@ -2682,7 +2710,7 @@ function renderSea() {
   $('#seaSwell').textContent = c.swell != null ? fmtWave(c.swell) : '—';
   $('#seaWaveDir').textContent = c.waveDir != null ? dirName(c.waveDir) + ' ' + Math.round(c.waveDir) + '°' : '—';
   $('#seaSst').textContent = c.sst != null ? fmtSst(c.sst) : '—';
-  $('#seaCurrent').textContent = c.cur != null ? c.cur.toFixed(2) + ' м/с' : '—';
+  $('#seaCurrent').textContent = c.cur != null ? c.cur.toFixed(2) + ' ' + t('unit.mps') : '—';
   $('#seaCurrentDir').textContent = c.curDir != null ? dirName(c.curDir) + ' ' + Math.round(c.curDir) + '°' : '—';
   $('#avisoBadge').classList.toggle('show', hasMarine && c.wave > 1.5);
   if (!hasMarine) {
@@ -2937,7 +2965,7 @@ function renderAgro() {
   const dEl = $('#dustLevel');
   if (dust != null) {
     const dLevel = dust < 20 ? { key: 'agro.dustLow', cls: 'ok' } : dust < 60 ? { key: 'agro.dustMod', cls: 'warn' } : dust < 150 ? { key: 'agro.dustHigh', cls: 'bad' } : { key: 'agro.dustSevere', cls: 'bad' };
-    dEl.textContent = 'мкг/м³ · ' + t(dLevel.key);
+    dEl.textContent = t('unit.ugm3') + ' · ' + t(dLevel.key);
     dEl.className = 'pill ' + dLevel.cls;
     $('#dustBar').style.width = clamp(dust / 300 * 100, 2, 100) + '%';
     $('#dustAdvice').textContent = t(dust < 20 ? 'agro.dustAdvLow' : dust < 60 ? 'agro.dustAdvMod' : dust < 150 ? 'agro.dustAdvHigh' : 'agro.dustAdvSevere');
@@ -2948,9 +2976,9 @@ function renderAgro() {
   }
   $('#calimaBadge').classList.toggle('show', dust != null && dust > 40);
   const olive = c.olive, grass = c.grass;
-  $('#oliveVal').textContent = olive != null ? olive.toFixed(1) + ' зерн/м³' : '—';
+  $('#oliveVal').textContent = olive != null ? olive.toFixed(1) + ' ' + t('unit.grain') : '—';
   $('#oliveBar').style.width = olive != null ? clamp(olive, 0, 100) + '%' : '0%';
-  $('#grassVal').textContent = grass != null ? grass.toFixed(1) + ' зерн/м³' : '—';
+  $('#grassVal').textContent = grass != null ? grass.toFixed(1) + ' ' + t('unit.grain') : '—';
   $('#grassBar').style.width = grass != null ? clamp(grass, 0, 100) + '%' : '0%';
   $('#pollenAdvice').textContent = t('agro.pollenAdv');
   /* ET₀ по Харгривсу и комфорт */
@@ -3060,7 +3088,7 @@ function renderNormalsTable() {
   NORMS.forEach((n, i) => {
     const tr = document.createElement('tr');
     if (i === curMonth) tr.className = 'cur';
-    tr.innerHTML = '<td>' + months[i] + '</td><td>' + fmtTempShort(n.tmax) + '</td><td>' + fmtTempShort(n.tmin) + '</td><td>' + fmtTempShort(n.sea) + '</td><td>' + n.precip + ' мм</td><td>' + n.sun + ' ч</td>';
+    tr.innerHTML = '<td>' + months[i] + '</td><td>' + fmtTempShort(n.tmax) + '</td><td>' + fmtTempShort(n.tmin) + '</td><td>' + fmtTempShort(n.sea) + '</td><td>' + n.precip + ' ' + t('unit.mm') + '</td><td>' + n.sun + ' ' + t('unit.h') + '</td>';
     tbody.appendChild(tr);
   });
 }
@@ -3075,7 +3103,7 @@ function syncSandboxOutputs() {
   $('#sbWindOut').textContent = c ? fmtWind(val('wind', c.wind)) : '—';
   $('#sbDirOut').textContent = c ? Math.round(val('dir', c.wdir)) + '° ' + dirName(val('dir', c.wdir)) : '—';
   $('#sbTempOut').textContent = c ? fmtTemp(val('temp', c.temp)) : '—';
-  $('#sbDustOut').textContent = c ? Math.round(val('dust', c.dust || 0)) + ' мкг/м³' : '—';
+  $('#sbDustOut').textContent = c ? Math.round(val('dust', c.dust || 0)) + ' ' + t('unit.ugm3') : '—';
   $('#sbWaveOut').textContent = c ? fmtWave(val('wave', c.wave)) : '—';
 }
 function setSandboxSliderDefaults() {
