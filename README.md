@@ -2,7 +2,7 @@
 
 ## 📱 Download for Android (.apk) · Descargar para Android
 
-**[⬇️ benajarafe-weather-v1.0.6.apk — direct download link · enlace directo](https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.6.apk)**
+**[⬇️ benajarafe-weather-v1.0.7.apk — direct download link · enlace directo](https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.7.apk)**
 
 - **EN:** Signed release APK (Capacitor wrapper of the terminal, APK Signature Scheme v2/v3).
   Installs on Android 7.0+; allow "unknown sources" if prompted.
@@ -25,9 +25,9 @@
       <a href="https://elatroniks-sudo.github.io/benajarafe-weather/">elatroniks-sudo.github.io/benajarafe-weather</a>
     </td>
     <td align="center" width="50%">
-      <a href="https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.6.apk"><img src="assets/qr/qr-apk.png" width="180" alt="QR: Android APK v1.0.6"></a><br>
-      <b>Android app (Signed APK v1.0.6) · Aplicación Android (APK firmado v1.0.6)</b><br>
-      <a href="https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.6.apk">⬇️ benajarafe-weather-v1.0.6.apk</a>
+      <a href="https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.7.apk"><img src="assets/qr/qr-apk.png" width="180" alt="QR: Android APK v1.0.7"></a><br>
+      <b>Android app (Signed APK v1.0.7) · Aplicación Android (APK firmado v1.0.7)</b><br>
+      <a href="https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.7.apk">⬇️ benajarafe-weather-v1.0.7.apk</a>
     </td>
   </tr>
 </table>

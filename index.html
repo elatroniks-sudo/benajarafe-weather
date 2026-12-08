@@ -65,6 +65,9 @@ html[data-theme="hc"] .logo{color:#fff;}
 }
 .seg button[aria-pressed="true"]{background:var(--accent); color:#1a1206; font-weight:700;}
 html[data-theme="hc"] .seg button[aria-pressed="true"]{color:#000;}
+/* микрозоны Costa 2 м / Loma 50 м / Alto 145 м — строго один ряд, три кнопки поровну */
+.seg-zone{display:flex; width:100%;}
+.seg-zone button{flex:1 1 0; min-width:0; text-align:center; justify-content:center;}
 .chip{
   display:inline-flex; align-items:center; gap:6px; padding:6px 10px; font-size:.75rem;
   border:1px solid var(--border); border-radius:10px; background:var(--glass2); color:var(--text);
@@ -241,6 +244,14 @@ html[data-theme="hc"] .card{backdrop-filter:none;}
 .crop h3{font-size:.95rem; margin-bottom:6px;}
 .crop .st{font-size:.76rem;}
 
+/* ---------- OBIS: строка вида (перевод / латынь / сводка наблюдений) ---------- */
+.obis-row{padding:7px 0; border-bottom:1px dashed var(--border);}
+.obis-row:last-child{border-bottom:0;}
+.obis-name{font-size:.92rem; font-weight:700; line-height:1.25;}
+.obis-lat{font-size:.74rem; font-style:italic; color:var(--muted); line-height:1.3;}
+.obis-sum{font-size:.74rem; color:var(--muted); font-variant-numeric:tabular-nums; margin-top:2px;}
+.obis-more{font-size:.76rem; color:var(--muted); padding-top:8px;}
+
 /* ---------- climate table ---------- */
 .table-wrap{overflow-x:auto;}
 table.normals{width:100%; border-collapse:collapse; font-size:.76rem; min-width:640px;}
@@ -318,6 +329,11 @@ body.sandbox-active .sandbox-flag{display:inline-block;}
     flex:1; display:flex; align-items:center; justify-content:center; text-align:center;
     min-height:40px; padding:8px 4px;
   }
+  /* три микрозоны в один ряд: плотнее отступы и шрифт, чтобы 2/50/145 м не ломались на 390 px */
+  .controls .seg-zone button{
+    flex:1 1 0; min-width:0; padding:8px 2px; font-size:.72rem; letter-spacing:0;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+  }
   .controls .btn{
     min-height:40px; width:100%; display:inline-flex; align-items:center;
     justify-content:center; text-align:center;
@@ -371,6 +387,7 @@ body.sandbox-active .sandbox-flag{display:inline-block;}
       <span class="badge sim" id="modeBadge" role="status" aria-live="polite">…</span>
       <div class="seg seg-zone" role="group" aria-label="Микрозона / Microzone">
         <button type="button" id="zoneCosta" aria-pressed="true" data-tip="data-tip-zone-costa">🏖 Costa · 2 <span data-i18n="unit.m">м</span></button>
+        <button type="button" id="zoneLoma" aria-pressed="false" data-tip="data-tip-zone-loma">🏡 <span data-i18n="zone.loma">Loma</span> · 50 <span data-i18n="unit.m">м</span></button>
         <button type="button" id="zoneAlto" aria-pressed="false" data-tip="data-tip-zone-alto">⛰ Alto · 145 <span data-i18n="unit.m">м</span></button>
       </div>
       <div class="seg seg-units" role="group" aria-label="Единицы / Units">
@@ -777,6 +794,11 @@ body.sandbox-active .sandbox-flag{display:inline-block;}
    ============================================================ */
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+/* Экранирование для данных, пришедших из внешних API (OBIS/WoRMS/GBIF):
+   названия видов попадают в innerHTML, поэтому теги и кавычки экранируем. */
+const escHtml = s => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const pad2 = n => String(n).padStart(2, '0');
@@ -837,6 +859,8 @@ ru: {
   'ctl.forceSim':'Симулятор: выкл','ctl.forceSimOn':'Симулятор: ВКЛ','ctl.refresh':'Обновить станцию',
   'data-tip-zone-costa':'Побережье: Playa de Benajarafe и Torre Moya, 2 м над морем',
   'data-tip-zone-alto':'Верхняя зона: кортихи и плантации, 145 м. Градиент ≈ −0,9 °C, ветер сильнее',
+  'data-tip-zone-loma':'Промежуточная зона: склон над побережьем, 50 м. Градиент ≈ −0,32 °C, ветер и давление между Costa и Alto',
+  'zone.loma':'Склон',
   'feelsLikeFormula':'Ощущается как',
   'hero.now':'Сейчас в Benajarafe','hero.sandbox':'SANDBOX','hero.humidity':'Влажность','hero.dew':'Точка росы',
   'hero.vpd':'VPD (дефицит давления пара)','hero.pressure':'Давление','hero.visibility':'Видимость',
@@ -947,8 +971,8 @@ ru: {
   /* ориентир размера байлы */
   'fish.minNote.baila':'(как Lubina) — в Средиземном море отдельного лимита нет; 25 см — ориентир, чтобы не путать с молодью лаврака',
   'fish.species':'Кого больше шансов поймать сейчас','fish.prob':'шанс','fish.tech':'Техника','fish.bait':'Наживки','fish.min':'Мин. размер','fish.cm':'см',
-  'fish.obis':'Научные фиксации OBIS (море Альборан, сектор Чилчес–Бенахарафе)','fish.obis.hint':'Открытая база ЮНЕСКО, кэш 24 ч; при отсутствии сети — резервный список.',
-  'fish.obis.fallback':'резервный список видов','fish.obis.date':'запись',
+  'fish.obis':'Научные фиксации OBIS (море Альборан, сектор Чилчес–Бенахарафе)','fish.obis.hint':'Открытая база ЮНЕСКО, кэш 24 ч. Виды сгруппированы по научному названию без дублей, сортировка по числу записей; народное название переводится автоматически (WoRMS → GBIF), кэш перевода 7 дней; при отсутствии сети — резервный список.',
+  'fish.obis.fallback':'резервный список видов','fish.obis.rec':'зап.','fish.obis.moreN':'…и ещё {n} видов',
   'fish.rules':'Памятка рыболова Андалусии',
   'fish.rules.1':'Суточная норма: 5 кг на рыбу + 1 трофейный экземпляр (Caladero Mediterráneo).',
   'fish.rules.2':'Любительский вылов осьминога (Octopus vulgaris) в Андалусии запрещён.',
@@ -963,6 +987,8 @@ es: {
   'ctl.forceSim':'Simulador: off','ctl.forceSimOn':'Simulador: ON','ctl.refresh':'Sincronizar estación',
   'data-tip-zone-costa':'Costa: Playa de Benajarafe y Torre Moya, 2 m sobre el mar',
   'data-tip-zone-alto':'Zona alta: cortijos y plantaciones, 145 m. Gradiente ≈ −0,9 °C, viento más fuerte',
+  'data-tip-zone-loma':'Zona intermedia: loma sobre el costa, 50 m. Gradiente ≈ −0,32 °C, viento y presión entre Costa y Alto',
+  'zone.loma':'Loma',
   'feelsLikeFormula':'Sensación térmica',
   'hero.now':'Ahora en Benajarafe','hero.sandbox':'SANDBOX','hero.humidity':'Humedad','hero.dew':'Punto de rocío',
   'hero.vpd':'VPD (deficit de presión de vapor)','hero.pressure':'Presión','hero.visibility':'Visibilidad',
@@ -1073,8 +1099,8 @@ es: {
   /* orientador de talla para baila */
   'fish.minNote.baila':'(como Lubina) — en el Mediterráneo no hay límite propio; 25 cm evita confundirla con juveniles',
   'fish.species':'Más probables de pillar ahora','fish.prob':'prob.','fish.tech':'Técnica','fish.bait':'Cebos','fish.min':'Talla mínima','fish.cm':'cm',
-  'fish.obis':'Registros científicos OBIS (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Base abierta UNESCO, caché 24 h; sin red, lista de reserva.',
-  'fish.obis.fallback':'lista de reserva de especies','fish.obis.date':'registro',
+  'fish.obis':'Registros científicos OBIS (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Base abierta UNESCO, caché 24 h. Especies agrupadas por nombre científico sin duplicados, orden por nº de registros; el nombre vulgar se traduce automáticamente (WoRMS → GBIF), caché de traducción 7 días; sin red, lista de reserva.',
+  'fish.obis.fallback':'lista de reserva de especies','fish.obis.rec':'reg.','fish.obis.moreN':'…y {n} especies más',
   'fish.rules':'Normas del pescador andaluz',
   'fish.rules.1':'Cuota diaria: 5 kg por pez + 1 ejemplar trofeo (Caladero Mediterráneo).',
   'fish.rules.2':'Prohibido el aprovechamiento amateur del pulpo (Octopus vulgaris) en Andalucía.',
@@ -1089,6 +1115,8 @@ en: {
   'ctl.forceSim':'Simulator: off','ctl.forceSimOn':'Simulator: ON','ctl.refresh':'Sync Station',
   'data-tip-zone-costa':'Coast: Playa de Benajarafe and Torre Moya, 2 m above sea level',
   'data-tip-zone-alto':'Upper zone: cortijos and plantations, 145 m. Lapse ≈ −0.9 °C, stronger wind',
+  'data-tip-zone-loma':'Intermediate zone: hillside above the coast, 50 m. Lapse ≈ −0.32 °C, wind and pressure between Costa and Alto',
+  'zone.loma':'Slope',
   'feelsLikeFormula':'Feels like',
   'hero.now':'Now in Benajarafe','hero.sandbox':'SANDBOX','hero.humidity':'Humidity','hero.dew':'Dew point',
   'hero.vpd':'VPD (vapour pressure deficit)','hero.pressure':'Pressure','hero.visibility':'Visibility',
@@ -1199,8 +1227,8 @@ en: {
   /* size guide for baila */
   'fish.minNote.baila':'(same as Lubina) — the Mediterranean has no separate limit; 25 cm avoids confusion with juveniles',
   'fish.species':'Most likely to catch now','fish.prob':'chance','fish.tech':'Technique','fish.bait':'Baits','fish.min':'Min. size','fish.cm':'cm',
-  'fish.obis':'Scientific OBIS records (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Open UNESCO database, 24 h cache; offline fallback list.',
-  'fish.obis.fallback':'fallback species list','fish.obis.date':'record',
+  'fish.obis':'Scientific OBIS records (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Open UNESCO database, 24 h cache. Species grouped by scientific name without duplicates, sorted by record count; the common name is auto-translated (WoRMS → GBIF), 7-day translation cache; offline fallback list.',
+  'fish.obis.fallback':'fallback species list','fish.obis.rec':'rec.','fish.obis.moreN':'…and {n} more species',
   'fish.rules':'Andalusian angler’s memo',
   'fish.rules.1':'Daily limit: 5 kg per fish + 1 trophy specimen (Caladero Mediterráneo).',
   'fish.rules.2':'Amateur harvest of octopus (Octopus vulgaris) is prohibited in Andalusia.',
@@ -1215,6 +1243,8 @@ de: {
   'ctl.forceSim':'Simulator: aus','ctl.forceSimOn':'Simulator: EIN','ctl.refresh':'Station synchronisieren',
   'data-tip-zone-costa':'Küste: Playa de Benajarafe und Torre Moya, 2 m über dem Meer',
   'data-tip-zone-alto':'Obere Zone: Cortijos und Plantagen, 145 m. Gradient ≈ −0,9 °C, Wind stärker',
+  'data-tip-zone-loma':'Mittlere Zone: Hanglage über der Küste, 50 m. Gradient ≈ −0,32 °C, Wind und Luftdruck zwischen Costa und Alto',
+  'zone.loma':'Hanglage',
   'feelsLikeFormula':'Gefühlt',
   'hero.now':'Jetzt in Benajarafe','hero.sandbox':'SANDBOX','hero.humidity':'Luftfeuchte','hero.dew':'Taupunkt',
   'hero.vpd':'VPD (Dampfdruckdefizit)','hero.pressure':'Luftdruck','hero.visibility':'Sichtweite',
@@ -1325,8 +1355,8 @@ de: {
   /* Größen-Orientierung für Baila */
   'fish.minNote.baila':'(wie Lubina) — im Mittelmeer gibt es kein eigenes Limit; 25 cm vermeiden die Verwechslung mit Jungfischen',
   'fish.species':'Wahrscheinlichster Fang jetzt','fish.prob':'Chance','fish.tech':'Methode','fish.bait':'Köder','fish.min':'Min.-maß','fish.cm':'cm',
-  'fish.obis':'Wissenschaftliche OBIS-Funde (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Offene UNESCO-Datenbank, 24 h Cache; Offline-Ersatzliste.',
-  'fish.obis.fallback':'Ersatzliste der Arten','fish.obis.date':'Fund',
+  'fish.obis':'Wissenschaftliche OBIS-Funde (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Offene UNESCO-Datenbank, 24 h Cache. Arten nach wissenschaftlichem Namen ohne Duplikate gruppiert, Sortierung nach Fundanzahl; der Trivialname wird automatisch übersetzt (WoRMS → GBIF), 7-Tage-Übersetzungs-Cache; Offline-Ersatzliste.',
+  'fish.obis.fallback':'Ersatzliste der Arten','fish.obis.rec':'Funde','fish.obis.moreN':'…und {n} weitere Arten',
   'fish.rules':'Merkblatt des andalusischen Anglers',
   'fish.rules.1':'Tageslimit: 5 kg pro Fisch + 1 Trophäe (Caladero Mediterráneo).',
   'fish.rules.2':'Der amateurische Fang von Krake (Octopus vulgaris) ist in Andalusien verboten.',
@@ -1341,6 +1371,8 @@ fr: {
   'ctl.forceSim':'Simulateur : off','ctl.forceSimOn':'Simulateur : ON','ctl.refresh':'Synchroniser la station',
   'data-tip-zone-costa':'Littoral : Playa de Benajarafe et Torre Moya, 2 m au-dessus de la mer',
   'data-tip-zone-alto':'Zone haute : cortijos et plantations, 145 m. Gradient ≈ −0,9 °C, vent plus fort',
+  'data-tip-zone-loma':'Zone intermédiaire : coteau au-dessus du littoral, 50 m. Gradient ≈ −0,32 °C, vent et pression entre Costa et Alto',
+  'zone.loma':'Coteau',
   'feelsLikeFormula':'Ressenti',
   'hero.now':'Maintenant à Benajarafe','hero.sandbox':'SANDBOX','hero.humidity':'Humidité','hero.dew':'Point de rosée',
   'hero.vpd':'VPD (déficit de pression de vapeur)','hero.pressure':'Pression','hero.visibility':'Visibilité',
@@ -1451,8 +1483,8 @@ fr: {
   /* repère de taille pour baila */
   'fish.minNote.baila':'(comme Lubina) — pas de limite propre en Méditerranée ; 25 cm évite la confusion avec les juvéniles',
   'fish.species':'Les plus probables à prendre maintenant','fish.prob':'chance','fish.tech':'Technique','fish.bait':'Appâts','fish.min':'Taille min.','fish.cm':'cm',
-  'fish.obis':'Observations scientifiques OBIS (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Base ouverte UNESCO, cache 24 h ; liste de secours hors ligne.',
-  'fish.obis.fallback':'Liste de secours des espèces','fish.obis.date':'observation',
+  'fish.obis':'Observations scientifiques OBIS (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Base ouverte UNESCO, cache 24 h. Espèces groupées par nom scientifique sans doublons, tri par nombre d’observations ; le nom vernaculaire est traduit automatiquement (WoRMS → GBIF), cache de traduction 7 jours ; liste de secours hors ligne.',
+  'fish.obis.fallback':'Liste de secours des espèces','fish.obis.rec':'obs.','fish.obis.moreN':'…et {n} espèces de plus',
   'fish.rules':'Mémo du pêcheur andalou',
   'fish.rules.1':'Quote quotidienne : 5 kg par poisson + 1 trophée (Caladero Mediterráneo).',
   'fish.rules.2':'La pêche amateur du poulpe (Octopus vulgaris) est interdite en Andalusie.',
@@ -1467,6 +1499,8 @@ da: {
   'ctl.forceSim':'Simulator: fra','ctl.forceSimOn':'Simulator: TIL','ctl.refresh':'Synkroniser station',
   'data-tip-zone-costa':'Kyst: Playa de Benajarafe og Torre Moya, 2 m over havet',
   'data-tip-zone-alto':'Øvre zone: cortijos og plantager, 145 m. Gradient ≈ −0,9 °C, stærkere vind',
+  'data-tip-zone-loma':'Mellemzone: skråning over kysten, 50 m. Gradient ≈ −0,32 °C, vind og tryk mellem Costa og Alto',
+  'zone.loma':'Skråning',
   'feelsLikeFormula':'Føles som',
   'hero.now':'Nu i Benajarafe','hero.sandbox':'SANDBOX','hero.humidity':'Luftfugtighed','hero.dew':'Dugpunkt',
   'hero.vpd':'VPD (damptryksunderskud)','hero.pressure':'Tryk','hero.visibility':'Sigtbarhed',
@@ -1577,8 +1611,8 @@ da: {
   /* størrelses-orientering for baila */
   'fish.minNote.baila':'(som Lubina) — Middelhavet har ikke et eget loft; 25 cm undgår forveksling med unge fisk',
   'fish.species':'Mest sandsynligt at fange nu','fish.prob':'chance','fish.tech':'Teknik','fish.bait':'Agn','fish.min':'Min. størrelse','fish.cm':'cm',
-  'fish.obis':'Videnskabelige OBIS-fund (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Åben UNESCO-database, 24 t cache; reserve liste offline.',
-  'fish.obis.fallback':'Reserve liste over arter','fish.obis.date':'fund',
+  'fish.obis':'Videnskabelige OBIS-fund (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Åben UNESCO-database, 24 t cache. Arter grupperet efter videnskabeligt navn uden dubletter, sorteret efter antal fund; det almindelige navn oversættes automatisk (WoRMS → GBIF), 7 d oversættelsescache; reserve liste offline.',
+  'fish.obis.fallback':'Reserve liste over arter','fish.obis.rec':'obs.','fish.obis.moreN':'…og {n} arter mere',
   'fish.rules':'Huskeliste til andalusisk fisker',
   'fish.rules.1':'Daglig grænse: 5 kg pr. fisk + 1 trofæ (Caladero Mediterráneo).',
   'fish.rules.2':'Amatørfangst af blæksprutte (Octopus vulgaris) er forbudt i Andalusien.',
@@ -1593,6 +1627,8 @@ zh: {
   'ctl.forceSim':'模拟器：关','ctl.forceSimOn':'模拟器：开','ctl.refresh':'同步气象站',
   'data-tip-zone-costa':'海岸：Playa de Benajarafe 与 Torre Moya，海拔 2 米',
   'data-tip-zone-alto':'高地：庄园与种植园，145 米。梯度 ≈ −0.9 °C，风更大',
+  'data-tip-zone-loma':'中间高度带：海岸上方的坡地，50 米。梯度 ≈ −0.32 °C，风与气压介于 Costa 与 Alto 之间',
+  'zone.loma':'坡地',
   'feelsLikeFormula':'体感',
   'hero.now':'贝纳哈拉费当前','hero.sandbox':'SANDBOX','hero.humidity':'湿度','hero.dew':'露点',
   'hero.vpd':'VPD（饱和差）','hero.pressure':'气压','hero.visibility':'能见度',
@@ -1703,8 +1739,8 @@ zh: {
   /* 巴伊拉尺寸参考 */
   'fish.minNote.baila':'(同 Lubina) — 地中海没有单独限制；25 厘米可避免与幼鱼混淆',
   'fish.species':'当前最可能钓获','fish.prob':'概率','fish.tech':'技法','fish.bait':'饵料','fish.min':'最小尺寸','fish.cm':'厘米',
-  'fish.obis':'OBIS 科学记录（阿尔沃兰海，奇尔切斯–贝纳哈拉费）','fish.obis.hint':'联合国公开数据库，缓存 24 小时；离线时使用备用列表。',
-  'fish.obis.fallback':'备用物种列表','fish.obis.date':'记录',
+  'fish.obis':'OBIS 科学记录（阿尔沃兰海，奇尔切斯–贝纳哈拉费）','fish.obis.hint':'联合国公开数据库，缓存 24 小时。物种按学名去重分组，按记录数排序；俗名自动翻译（WoRMS → GBIF），翻译缓存 7 天；离线时使用备用列表。',
+  'fish.obis.fallback':'备用物种列表','fish.obis.rec':'条记录','fish.obis.moreN':'…还有 {n} 个物种',
   'fish.rules':'安达卢西亚钓鱼人守则',
   'fish.rules.1':'每日限额：每鱼 5 公斤 + 1 条留获标本（Caladero Mediterráneo）。',
   'fish.rules.2':'安达卢西亚禁止业余捕捞章鱼（Octopus vulgaris）。',
@@ -1736,7 +1772,7 @@ const state = {
   sandbox: { active: false, wind: null, dir: null, temp: null, dust: null, wave: null },
   fps: 0, meteoHover: null, lastWindClass: null,
   cloudData: null, cloudHour: 0, cloudSinglePoint: false,
-  fishLoc: 'chilches', obis: null
+  fishLoc: 'chilches', obis: null, obisVn: {}, obisVnLoading: false
 };
 
 const PREF_KEYS = { lang: 'bj_lang', units: 'bj_units', zone: 'bj_zone', theme: 'bj_theme', forcedSim: 'bj_forcedsim', baro: 'bj_baro_history' };
@@ -1755,7 +1791,7 @@ function loadPrefs() {
     const g = k => localStorage.getItem(k);
     const l = g(PREF_KEYS.lang); if (l && I18N[l]) state.lang = l;
     const u = g(PREF_KEYS.units); if (u === 'metric' || u === 'imperial') state.units = u;
-    const z = g(PREF_KEYS.zone); if (z === 'costa' || z === 'alto') state.zone = z;
+    const z = g(PREF_KEYS.zone); if (z === 'costa' || z === 'loma' || z === 'alto') state.zone = z;
     const th = g(PREF_KEYS.theme); if (['auto', 'dark', 'hc'].includes(th)) state.theme = th;
     state.forcedSim = g(PREF_KEYS.forcedSim) === '1';
   } catch (e) { /* ignore */ }
@@ -2215,6 +2251,21 @@ function buildSinglePointField() {
 /* ============================================================
    7. ЭФФЕКТИВНЫЕ ВЕЛИЧИНЫ: МИКРОЗОНА + SANDBOX
    ============================================================ */
+/* Профиль микрозон. Базовая точка — Costa (2 м над морем, поправка нулевая).
+   Loma (50 м) — промежуточная: ≈34% разницы между Costa и Alto.
+   Alto (145 м) — прежние значения (вертикальный градиент ≈ −0,93 °C на 143 м ≈ −0,65 °C/100 м).
+   pres — орографическая поправка к давлению (гПа): модельная, малая по величине,
+   чтобы переключатель зон оставался согласованным; база — pressure_msl Open-Meteo. */
+const ZONE_PROFILE = {
+  costa: { m: 2,   temp: 0,     wind: 1.000, gust: 1.000, wdir: 0, rh: 0,    pres: 0 },
+  loma:  { m: 50,  temp: -0.32, wind: 1.041, gust: 1.051, wdir: 3, rh: -1.4, pres: -0.31 },
+  alto:  { m: 145, temp: -0.93, wind: 1.120, gust: 1.150, wdir: 8, rh: -4,   pres: -0.90 }
+};
+function zoneProfile() { return ZONE_PROFILE[state.zone] || ZONE_PROFILE.costa; }
+function zoneLabel() {
+  if (state.zone === 'loma') return t('zone.loma');
+  return state.zone === 'alto' ? 'Alto' : 'Costa';
+}
 function effCurrent() {
   const d = state.data;
   if (!d || !d.hours || !d.hours.length) return null;
@@ -2227,11 +2278,13 @@ function effCurrent() {
   if (mi) Object.assign(c, { wave: mi.wave, waveDir: mi.wdir, wavePeriod: mi.wavePeriod, swell: mi.swell, sst: mi.sst, cur: mi.cur, curDir: mi.curDir });
   if (d.marineCurrent) Object.assign(c, { wave: d.marineCurrent.wave, waveDir: d.marineCurrent.waveDir, wavePeriod: d.marineCurrent.wavePeriod, swell: d.marineCurrent.swell, sst: d.marineCurrent.sst, cur: d.marineCurrent.cur, curDir: d.marineCurrent.curDir });
   if (c.dust === undefined || c.dust === null) c.dust = (c.dustA !== undefined && c.dustA !== null) ? c.dustA : null;
-  if (state.zone === 'alto') {
-    c.temp -= 0.93; c.dew -= 0.93; c.app -= 0.93;
-    c.wind *= 1.12; c.gust *= 1.15;
-    c.wdir = (c.wdir + 8) % 360;
-    c.rh = clamp(c.rh - 4, 10, 100);
+  const zp = zoneProfile();
+  if (state.zone !== 'costa') {
+    c.temp += zp.temp; c.dew += zp.temp; c.app += zp.temp;   /* вертикальный градиент */
+    c.wind *= zp.wind; c.gust *= zp.gust;                     /* прирост ветра по высоте */
+    c.wdir = (c.wdir + zp.wdir) % 360;
+    c.rh = clamp(c.rh + zp.rh, 10, 100);
+    if (c.pres != null) c.pres += zp.pres;                    /* орографическая поправка */
   }
   const sb = state.sandbox;
   if (sb.active) {
@@ -2621,7 +2674,7 @@ function renderHero() {
   const c = effCurrent();
   if (!c) return;
   $('#heroTemp').textContent = fmtTemp(c.temp);
-  $('#heroWeather').textContent = (ICONS[c.code] || '') + ' ' + wmoText(c.code) + ' · ' + (state.zone === 'alto' ? 'Alto 145 ' + t('unit.m') : 'Costa 2 ' + t('unit.m'));
+  $('#heroWeather').textContent = (ICONS[c.code] || '') + ' ' + wmoText(c.code) + ' · ' + zoneLabel() + ' ' + zoneProfile().m + ' ' + t('unit.m');
   const fl = feelsLike(c.temp, c.rh, c.wind);
   const feelsEl = $('#heroFeels');
   feelsEl.textContent = t('feelsLikeFormula') + ': ' + fmtTemp(fl.value);
@@ -3701,10 +3754,65 @@ const FISH_SPECIES = [
 /* техники ловли — ключи i18n; plumas/sabiki берётся из словаря наживок */
 const FISH_TECH = { surf: 'fish.tech.surf', spin: 'fish.tech.spin', spinlig: 'fish.tech.spinlig',
   fondo: 'fish.tech.fondo', corcheo: 'fish.tech.corcheo', plumas: 'fish.bait.plumas' };
-/* Открытая база ЮНЕСКО OBIS, сектор Чилчес–Бенахарафе; кэш 24 ч */
-const OBIS_URL = 'https://api.obis.org/v3/occurrence?geometry=POLYGON((-4.24%2036.70,-4.16%2036.70,-4.16%2036.73,-4.24%2036.73,-4.24%2036.70))&size=30';
-const OBIS_CACHE_KEY = 'bj_obis_v1';
+/* ============================================================
+   OBIS: сектор Чилчес–Бенахарафе (полигон открытой базы ЮНЕСКО).
+   Показываются ВСЕ реальные наблюдения — рыбы, морские птицы, моллюски,
+   ракообразные, — поэтому блок не остаётся пустым. Записи группируются по
+   уникальному scientificName: число фиксаций + самая свежая дата, сортировка
+   по убыванию числа записей. Народное название переводится автоматически:
+   локальный словарь → WoRMS → GBIF → английский, кэш перевода 7 дней.
+   ============================================================ */
+const OBIS_POLYGON = 'POLYGON((-4.24%2036.70,-4.16%2036.70,-4.16%2036.73,-4.24%2036.73,-4.24%2036.70))';
+const OBIS_URL = 'https://api.obis.org/v3/occurrence?geometry=' + OBIS_POLYGON + '&size=1000';
+const OBIS_CACHE_KEY = 'bj_obis_v2';
 const OBIS_TTL_MS = 24 * 3600 * 1000;
+const OBIS_SHOW_MAX = 24;   /* строк в карточке; остальные — сводкой «…и ещё N видов» */
+const VN_CACHE_KEY = 'bj_vn_v2';   /* ключ — вид, внутри — все языки сразу */
+const VN_TTL_MS = 7 * 24 * 3600 * 1000;
+const WORMS_VN_URL = 'https://www.marinespecies.org/rest/AphiaVernacularsByAphiaID/';
+const GBIF_MATCH_URL = 'https://api.gbif.org/v1/species/match?name=';
+const GBIF_VN_URL = 'https://api.gbif.org/v1/species/';
+/* Псевдонимы языков: WoRMS отдаёт полные имена (Spanish, Russian, Danish),
+   GBIF — коды (spa, rus, dan). Сопоставление по префиксу закрывает оба формата. */
+const VN_LANG_ALIAS = {
+  es: ['spanish', 'español', 'castilian', 'spa'],
+  en: ['english', 'eng'],
+  ru: ['russian', 'русский', 'rus'],
+  de: ['german', 'deutsch', 'deu'],
+  fr: ['french', 'français', 'fra'],
+  da: ['danish', 'dansk', 'dan'],
+  zh: ['chinese', '中文', 'zho', 'chi', 'zh']
+};
+/* Локальный словарь-резерв: самые частые виды сектора, чтобы название появлялось
+   мгновенно и работало офлайн. Составлен по ответам WoRMS и GBIF со строгим
+   сопоставлением языка (только реальный язык, без подстановки английского);
+   три вида — по списку Игоря. Языки, которых здесь нет, добивает API-цепочка. */
+const OBIS_LOCAL = {
+  'Larus fuscus': { es: 'Gaviota sombría', en: 'Lesser black-backed gull', ru: 'Морская чайка-клуша', de: 'Heringsmöwe', fr: 'Goéland brun', da: 'Sildemåge', zh: '小黑背银鸥' },
+  'Anomia ephippium': { en: 'European jingle shell', de: 'Europäische Sattelauster', fr: "anomie pelure d'oignon", ru: 'Аномия седловидная' },
+  'Larus michahellis': { en: 'yellow-legged gull', de: 'Mittelmeermöwe', fr: 'goéland leucophée', da: 'middelhavssølvmåge', es: 'Gaviota patiamarilla' },
+  'Acanthocardia tuberculata': { en: 'Moroccan cockle', de: 'Knotige Herzmuschel' },
+  'Chamelea gallina': { es: 'Chirla', en: 'Striped venus clam', ru: 'Двустворчатый моллюск венерка', de: 'Gestreifte Venusmuschel', fr: 'Petite praire', da: 'Stribet venusmusling', zh: '条纹帘蛤' },
+  'Morus bassanus': { es: 'alcatraz atlántico', en: 'gannet', ru: 'олуш', de: 'Basstölpel', fr: 'fou de bassan', da: 'sule' },
+  'Acanthocardia echinata': { en: 'European prickly cockle', de: 'dornige Herzmuschel', fr: 'bucarde', da: 'pigget hjertemusling', ru: 'Акантокардия ежовая' },
+  'Bolinus brandaris': { es: 'canadilla', en: 'dye murex', de: 'Brandhorn', fr: 'murex-droite épine' },
+  'Callista chione': { es: 'almejón', en: 'brown callista', de: 'braune Venusmuschel', fr: 'grande palourde' },
+  'Larus': { es: 'Gaviota' },
+  'Larus audouinii': { es: 'gaviota de Audouin', en: "Audouin's gull", ru: 'чайка одуэна', de: 'Korallenmöwe', fr: "goéland d'Audouin", da: 'Audouinsmåge' },
+  'Polititapes rhomboides': { en: 'banded carpet shell', de: 'Einfache Teppichmuschel', fr: 'palourde rose', es: 'almeja rubia' },
+  'Dosinia exoleta': { en: 'rayed artemis', de: 'Artemismuschel', da: 'dosiniamusling' },
+  'Calyptraea chinensis': { en: "Chinaman's hat", de: 'Chinesenhut', fr: 'chapeau chinois' },
+  'Venus casina': { fr: 'praire' },
+  'Calidris alba': { es: 'correlimos tridáctilo', en: 'sanderling', de: 'Sanderling', fr: 'bécasseau sanderling', da: 'sandløber' },
+  'Calonectris diomedea': { es: 'pardela cenicienta', en: "Cory's shearwater", ru: 'средиземноморский буревестник', de: 'Gelbschnabel-Sturmtaucher', fr: 'puffin cendré', da: 'Kuhls skråpe' },
+  'Aporrhais pespelecani': { en: 'common pelican’s foot', de: 'Gewöhnlicher Pelikanfuß', fr: 'pied de pélican', da: 'pelikanfod', es: 'Pie de pelícano' },
+  'Ichthyaetus melanocephalus': { es: 'Gaviota cabecinegra', fr: 'Goéland mélanocéphale' },
+  'Hexaplex trunculus': { es: 'búsano', en: 'banded dye-murex', de: 'Abgestumpfte Stachelschnecke', fr: 'rocher fascié' },
+  'Caretta caretta': { es: 'tortuga boba', en: 'loggerhead', de: 'unechte Karettschildkröte', fr: 'caouanne', da: 'uægte karette' },
+  'Aequipecten opercularis': { es: 'Zamburiña', en: 'Queen scallop', ru: 'Морской гребешок', de: 'Kleine Pilgermuschel', fr: 'Van-neau / Pétoncle', da: 'Dronningekammusling', zh: '女王扇贝' },
+  'Brassicaceae': { es: 'Crucíferas', en: 'Cabbage Family', fr: 'Brassicacées' },
+  'Pagellus erythrinus': { es: 'Breca', en: 'Becker', fr: 'Pageau' }
+};
 let fishChartVals = null;
 
 /* время суток часа: рассвет/закат по sunrise/sunset, иначе по isDay */
@@ -3899,15 +4007,34 @@ function renderFishing() {
       '<div class="stat"><span>' + t('fish.bait') + '</span><b>' + sp.bait.map(k => t('fish.bait.' + k)).join(', ') + '</b></div>' +
       '<div class="stat"><span>' + t('fish.min') + '</span><b>' + (sp.min != null ? sp.min + ' ' + t('fish.cm') + (sp.minNote ? ' ' + t(sp.minNote) : '') : '—') + '</b></div>' +
     '</div>').join('') : '<p class="sub">' + t('chart.noData') + '</p>';
-  const ob = $('#fishObis');
-  if (state.obis && state.obis.length) {
-    ob.innerHTML = '<table class="hour-table"><thead><tr><th>OBIS</th><th>' + t('fish.obis.date') + '</th></tr></thead><tbody>' +
-      state.obis.map(r => '<tr><td>' + r.name + '</td><td>' + (r.date || '—') + '</td></tr>').join('') + '</tbody></table>';
-  } else {
-    ob.innerHTML = '<p class="sub" style="margin-bottom:6px">' + t('fish.obis.fallback') + '</p>' +
-      FISH_SPECIES.map(sp => '<div class="stat"><span>' + sp.es + '</span><b style="font-style:italic">' + sp.lat + '</b></div>').join('');
-  }
+  renderObisCard();
   drawFishChart();
+}
+/* Карточка OBIS: все реальные наблюдения, сгруппированные по виду.
+   Крупно — переведённое название, мелким курсивом — латынь, ниже — сводка. */
+function renderObisCard() {
+  const ob = $('#fishObis');
+  if (!ob) return;
+  if (!state.obis || !state.obis.length) {
+    ob.innerHTML = '<p class="sub" style="margin-bottom:6px">' + escHtml(t('fish.obis.fallback')) + '</p>' +
+      FISH_SPECIES.map(sp => '<div class="stat"><span>' + escHtml(sp.names[state.lang] || sp.names.es) +
+        '</span><b style="font-style:italic">' + escHtml(sp.lat) + '</b></div>').join('');
+    return;
+  }
+  const rows = state.obis.slice(0, OBIS_SHOW_MAX);
+  const lang = state.lang;
+  ob.innerHTML = rows.map(r => {
+    const loc = obisLocalName(r.n, lang);
+    const name = obisName(r.n, lang) || r.n;
+    const sum = r.r + ' ' + t('fish.obis.rec') + (r.d ? ' · ' + r.d : '');
+    return '<div class="obis-row">' +
+      '<div class="obis-name">' + escHtml(name) + '</div>' +
+      (name !== r.n || loc ? '<div class="obis-lat">' + escHtml(r.n) + '</div>' : '') +
+      '<div class="obis-sum">' + escHtml(sum) + '</div>' +
+      '</div>';
+  }).join('') + (state.obis.length > rows.length
+    ? '<div class="obis-more">' + escHtml(t('fish.obis.moreN').replace('{n}', String(state.obis.length - rows.length))) + '</div>'
+    : '');
 }
 function initFishing() {
   $('#fishLocChilches').addEventListener('click', () => { state.fishLoc = 'chilches'; renderFishing(); });
@@ -3932,27 +4059,152 @@ function initFishing() {
   cv.addEventListener('touchmove', onMove, { passive: true });
   cv.addEventListener('mouseleave', () => { tip.style.opacity = 0; });
 }
-/* OBIS: последовательно после основных запросов, кэш 24 ч, без блокировки UI */
+/* ---------- OBIS: группировка, кэш перевода, автоперевод латыни ---------- */
+/* Нормализация строки языка: регистр и пробелы не важны */
+function vnNorm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim(); }
+/* Строгое сопоставление: только реальный язык интерфейса, без подстановок */
+function vnPick(list, lang) {
+  const al = VN_LANG_ALIAS[lang];
+  if (!al) return null;
+  for (const it of list) {
+    const l = vnNorm(it.l), v = String(it.v == null ? '' : it.v).trim();
+    if (!l || !v) continue;
+    if (al.some(a => l === a || l.startsWith(a))) return v;
+  }
+  return null;
+}
+/* Английское имя — резерв последнего шага, если своего языка нет ни там, ни там */
+function vnPickEn(list) {
+  for (const it of list) {
+    const l = vnNorm(it.l), v = String(it.v == null ? '' : it.v).trim();
+    if (v && (l === 'english' || l === 'eng')) return v;
+  }
+  return null;
+}
+/* Локальный словарь: сначала OBIS_LOCAL, затем названия из справочника видов */
+function obisLocalName(sci, lang) {
+  const e = OBIS_LOCAL[sci];
+  if (e && e[lang]) return e[lang];
+  const sp = FISH_SPECIES.find(s => s.lat === sci);
+  return sp && sp.names ? sp.names[lang] : null;
+}
+/* Кэш народных названий: { "<науч name>": { w:[{v,l}], g:[{v,l}], t } }, срок 7 дней.
+   Ключ — вид, а не «вид+язык»: один запрос WoRMS и один GBIF наполняют сразу все
+   7 языков интерфейса, поэтому смена языка в шапке мгновенная и без сети.
+   В кэш пишутся только языки, которые нам нужны (см. vnRelevant), чтобы не раздувать
+   localStorage. */
+function vnRelevant(l) {
+  const n = vnNorm(l);
+  if (!n) return false;
+  if (n === 'english' || n === 'eng') return true;
+  return Object.keys(VN_LANG_ALIAS).some(k => VN_LANG_ALIAS[k].some(a => n === a || n.startsWith(a)));
+}
+function loadVnCache() {
+  try {
+    const o = JSON.parse(localStorage.getItem(VN_CACHE_KEY) || '{}');
+    if (o && o.m && typeof o.m === 'object') {
+      const now = Date.now();
+      for (const k of Object.keys(o.m)) {
+        const v = o.m[k];
+        if (v && typeof v.t === 'number' && now - v.t < VN_TTL_MS) state.obisVn[k] = v;
+      }
+    }
+  } catch (e) { /* повреждённый кэш — стартуем с чистого */ }
+}
+function saveVnCache() {
+  try { localStorage.setItem(VN_CACHE_KEY, JSON.stringify({ v: 2, m: state.obisVn })); } catch (e) {}
+}
+/* Название из кэша; если нет — локальный словарь (мгновенно, офлайн) */
+function obisName(sci, lang) {
+  const c = state.obisVn[sci];
+  if (c) {
+    const hit = vnPick(c.w || [], lang) || vnPick(c.g || [], lang);
+    if (hit) return hit;
+    const en = vnPickEn(c.w || []) || vnPickEn(c.g || []);
+    if (en) return en;
+  }
+  return obisLocalName(sci, lang);
+}
+/* Наполнение кэша одного вида: WoRMS → GBIF (match → usageKey → vernacularNames).
+   Запросы идут через fetchJSON, который проверяет протокол и адрес (guardUrl). */
+async function ensureVernaculars(sci, aphia) {
+  const have = state.obisVn[sci];
+  if (have && (have.w || have.g)) return have;
+  const rec = { w: [], g: [], t: Date.now() };
+  if (aphia) {
+    try {
+      const r = await fetchJSON(WORMS_VN_URL + encodeURIComponent(aphia));
+      rec.w = (Array.isArray(r.data) ? r.data : [])
+        .map(x => ({ v: x.vernacular, l: x.language }))
+        .filter(x => x.v && vnRelevant(x.l));
+    } catch (e) { /* WoRMS недоступен — идём в GBIF */ }
+  }
+  try {
+    const m = await fetchJSON(GBIF_MATCH_URL + encodeURIComponent(sci));
+    const key = m.data && m.data.usageKey;
+    if (key) {
+      const v = await fetchJSON(GBIF_VN_URL + encodeURIComponent(key) + '/vernacularNames');
+      rec.g = ((v.data && Array.isArray(v.data.results) ? v.data.results : []))
+        .map(x => ({ v: x.vernacularName, l: x.language }))
+        .filter(x => x.v && vnRelevant(x.l));
+    }
+  } catch (e) { /* GBIF недоступен — остаётся WoRMS, латынь или английский */ }
+  state.obisVn[sci] = rec;
+  saveVnCache();
+  return rec;
+}
+/* Фоновый добив названий для отображаемых видов: последовательно, не блокируя UI.
+   После каждого вида карточка перерисовывается — список заполняется на глазах. */
+async function fillVernaculars() {
+  if (state.obisVnLoading || !state.obis || !state.obis.length) return;
+  state.obisVnLoading = true;
+  try {
+    for (const row of state.obis.slice(0, OBIS_SHOW_MAX)) {
+      const loc = obisLocalName(row.n, state.lang);
+      const cached = state.obisVn[row.n];
+      const covered = cached && (vnPick(cached.w || [], state.lang) || vnPick(cached.g || [], state.lang));
+      if (loc || covered) continue;              /* уже есть название — запрос не нужен */
+      await ensureVernaculars(row.n, row.a);
+      if (state.tab === 'fish') renderObisCard();
+    }
+  } finally { state.obisVnLoading = false; }
+}
+/* Группировка выборок OBIS по уникальному scientificName */
+function groupObis(results) {
+  const map = new Map();
+  for (const r of results) {
+    const n = String(r.scientificName == null ? '' : r.scientificName).trim();
+    if (!n) continue;
+    const d = String(r.eventDate == null ? '' : r.eventDate).slice(0, 10);
+    const g = map.get(n);
+    if (!g) { map.set(n, { n, a: r.aphiaID || null, r: 1, d: d || '' }); continue; }
+    g.r += 1;
+    if (d && d > g.d) g.d = d;
+    if (!g.a && r.aphiaID) g.a = r.aphiaID;
+  }
+  return Array.from(map.values()).sort((x, y) => (y.r - x.r) || (x.d < y.d ? 1 : x.d > y.d ? -1 : 0));
+}
+/* OBIS: после основных запросов, кэш 24 ч, без блокировки UI */
 function scheduleObis() {
+  loadVnCache();
   try {
     const raw = localStorage.getItem(OBIS_CACHE_KEY);
     if (raw) {
       const o = JSON.parse(raw);
       if (o && typeof o.t === 'number' && Date.now() - o.t < OBIS_TTL_MS && Array.isArray(o.rows)) {
         state.obis = o.rows;
-        if (state.tab === 'fish') renderFishing();
+        if (state.tab === 'fish') { renderFishing(); fillVernaculars(); }
         return;
       }
     }
   } catch (e) { /* повреждённый кэш — игнорируем */ }
   setTimeout(() => {
     fetchJSON(OBIS_URL).then(res => {
-      const rows = (res.data && Array.isArray(res.data.results) ? res.data.results : [])
-        .slice(0, 12)
-        .map(r => ({ name: r.scientificName || '—', date: String(r.eventDate || '').slice(0, 10) }));
+      const list = (res.data && Array.isArray(res.data.results) ? res.data.results : []);
+      const rows = groupObis(list);
       state.obis = rows;
       try { localStorage.setItem(OBIS_CACHE_KEY, JSON.stringify({ t: Date.now(), rows })); } catch (e) {}
-      if (state.tab === 'fish') renderFishing();
+      if (state.tab === 'fish') { renderFishing(); fillVernaculars(); }
     }).catch(() => {
       state.obis = null;
       if (state.tab === 'fish') renderFishing();
@@ -4119,8 +4371,10 @@ function updateControlLabels() {
   $('#btnSound').textContent = state.soundOn ? t('ctl.soundOn') : t('ctl.sound');
   $('#btnForceSim').textContent = state.forcedSim ? t('ctl.forceSimOn') : t('ctl.forceSim');
   $('#btnForceSim').setAttribute('aria-pressed', state.forcedSim ? 'true' : 'false');
-  $('#zoneCosta').setAttribute('aria-pressed', state.zone === 'costa' ? 'true' : 'false');
-  $('#zoneAlto').setAttribute('aria-pressed', state.zone === 'alto' ? 'true' : 'false');
+  ['costa', 'loma', 'alto'].forEach(z => {
+    const el = $('#zone' + z.charAt(0).toUpperCase() + z.slice(1));
+    if (el) el.setAttribute('aria-pressed', state.zone === z ? 'true' : 'false');
+  });
   $('#unitMetric').setAttribute('aria-pressed', state.units === 'metric' ? 'true' : 'false');
   $('#unitImperial').setAttribute('aria-pressed', state.units === 'imperial' ? 'true' : 'false');
   $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === state.lang ? 'true' : 'false'));
@@ -4135,7 +4389,8 @@ function applyI18n() {
   updateUpdChip();
   CloudMap.refreshTexts();
   if (state.data) renderAll();
-  renderFishing();
+  renderFishing();   /* карточка OBIS мгновенно берёт названия из кэша перевода */
+  fillVernaculars(); /* и добирает недостающие языки в фоне */
 }
 function selectTab(name) {
   state.tab = name;
@@ -4148,7 +4403,7 @@ function selectTab(name) {
   if (name === 'charts') drawMeteogram();
   if (name === 'climate') { drawClimateChart(); renderNormalsTable(); }
   if (name === 'current') CloudMap.redrawAll();
-  if (name === 'fish') renderFishing();
+  if (name === 'fish') { renderFishing(); fillVernaculars(); }
 }
 function renderAll() {
   if (!state.data) return;
@@ -4186,6 +4441,7 @@ function bindEvents() {
   /* зона / единицы / язык / тема */
   $('#zoneCosta').addEventListener('click', () => { state.zone = 'costa'; savePrefs(); updateControlLabels(); setSandboxSliderDefaults(); renderAll(); });
   $('#zoneAlto').addEventListener('click', () => { state.zone = 'alto'; savePrefs(); updateControlLabels(); setSandboxSliderDefaults(); renderAll(); });
+  $('#zoneLoma').addEventListener('click', () => { state.zone = 'loma'; savePrefs(); updateControlLabels(); setSandboxSliderDefaults(); renderAll(); });
   $('#unitMetric').addEventListener('click', () => { state.units = 'metric'; savePrefs(); updateControlLabels(); renderAll(); });
   $('#unitImperial').addEventListener('click', () => { state.units = 'imperial'; savePrefs(); updateControlLabels(); renderAll(); });
   $$('[data-lang]').forEach(b => b.addEventListener('click', () => { state.lang = b.dataset.lang; savePrefs(); applyI18n(); }));
@@ -4239,6 +4495,7 @@ function bindEvents() {
 function init() {
   loadPrefs();
   savePrefs();
+  loadVnCache();   /* переводы видов из кэша — до первой отрисовки */
   applyTheme();
   applyI18n();
   bindEvents();
