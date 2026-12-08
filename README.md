@@ -2,7 +2,7 @@
 
 ## 📱 Download for Android (.apk) · Скачать для Android · Descargar para Android
 
-**[⬇️ benajarafe-weather-v1.0.4.apk — direct download link · прямая ссылка · enlace directo](https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.4.apk)**
+**[⬇️ benajarafe-weather-v1.0.5.apk — direct download link · прямая ссылка · enlace directo](https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.5.apk)**
 
 - **EN:** Signed release APK (Capacitor wrapper of the terminal, APK Signature Scheme v2/v3).
   Installs on Android 7.0+; allow "unknown sources" if prompted.
@@ -18,6 +18,36 @@
   las actualizaciones futuras se instalan encima con la misma clave.
 
 [🟢 Live demo · Живая демо-версия · Demo en vivo](https://elatroniks-sudo.github.io/benajarafe-weather/)
+
+## 🖼 Showcase · Витрина · Escaparate
+
+<table align="center">
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://elatroniks-sudo.github.io/benajarafe-weather/"><img src="assets/qr/qr-web.png" width="180" alt="QR: web app (HTML)"></a><br>
+      <b>Web-версия / Web App (HTML)</b><br>
+      <a href="https://elatroniks-sudo.github.io/benajarafe-weather/">elatroniks-sudo.github.io/benajarafe-weather</a>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.5.apk"><img src="assets/qr/qr-apk.png" width="180" alt="QR: Android APK v1.0.5"></a><br>
+      <b>Android приложение (Signed APK v1.0.5)</b><br>
+      <a href="https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.5.apk">⬇️ benajarafe-weather-v1.0.5.apk</a>
+    </td>
+  </tr>
+</table>
+
+<table align="center">
+  <tr>
+    <td align="center" width="33%"><img src="assets/screenshots/es-main.png" width="250" alt="Vista principal en español"></td>
+    <td align="center" width="33%"><img src="assets/screenshots/es-pesca.png" width="250" alt="Pronóstico de Pesca en español"></td>
+    <td align="center" width="33%"><img src="assets/screenshots/es-agro.png" width="250" alt="Monitorización Agro en español"></td>
+  </tr>
+  <tr>
+    <td align="center"><i>Vista principal (Tiempo, Mar de Alborán y Nubes)</i></td>
+    <td align="center"><i>Pronóstico de Pesca (Benajarafe – Chilches)</i></td>
+    <td align="center"><i>Monitorización Agro y Calidad del Aire (Axarquía)</i></td>
+  </tr>
+</table>
 
 ---
 
