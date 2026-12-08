@@ -247,12 +247,18 @@ html[data-theme="hc"] .card{backdrop-filter:none;}
 .crop h3{font-size:.95rem; margin-bottom:6px;}
 .crop .st{font-size:.76rem;}
 
-/* ---------- OBIS: строка вида (перевод / латынь / сводка наблюдений) ---------- */
+/* ---------- OBIS: строка вида (латинское название + сводка наблюдений) ---------- */
 .obis-row{padding:7px 0; border-bottom:1px dashed var(--border);}
 .obis-row:last-child{border-bottom:0;}
-.obis-name{font-size:.92rem; font-weight:700; line-height:1.25;}
-.obis-lat{font-size:.74rem; font-style:italic; color:var(--muted); line-height:1.3;}
-.obis-sum{font-size:.74rem; color:var(--muted); font-variant-numeric:tabular-nums; margin-top:2px;}
+/* Основное название — оригинальная латынь курсивом. direction:ltr +
+   unicode-bidi:isolate держат научное название неразрывным блоком: в арабском
+   RTL-режиме оно не переворачивается и не смешивается с арабской сводкой. */
+.obis-name{font-size:.95rem; font-weight:700; font-style:italic; line-height:1.3;
+  direction:ltr; unicode-bidi:isolate;}
+.obis-sum{font-size:.76rem; color:var(--muted); font-variant-numeric:tabular-nums; margin-top:2px;}
+/* дата наблюдения — отдельный LTR-остров: в арабском RTL без изоляции
+   «2025-12-25» собирается bidi-алгоритмом задом наперёд («25-12-2025») */
+.obis-num{direction:ltr; unicode-bidi:isolate;}
 .obis-more{font-size:.76rem; color:var(--muted); padding-top:8px;}
 
 /* ---------- climate table ---------- */
@@ -263,12 +269,8 @@ table.normals th{color:var(--muted); position:sticky; top:0; background:var(--gl
 table.normals td:first-child,table.normals th:first-child{text-align:left; font-weight:600;}
 table.normals tr.cur td{background:rgba(255,180,84,.14);}
 
-/* ---------- sandbox ---------- */
-.slider-row{display:grid; grid-template-columns:1fr; gap:4px; margin-bottom:12px;}
-.slider-row label{font-size:.78rem; color:var(--muted); display:flex; justify-content:space-between; gap:8px;}
-.slider-row output{color:var(--text); font-weight:700; font-variant-numeric:tabular-nums;}
+/* ---------- слайдер (ползунок часа на карте облаков) ---------- */
 input[type="range"]{width:100%; accent-color:var(--accent); height:26px;}
-.sandbox-on .card{border-color:var(--accent);}
 
 /* ---------- footer ---------- */
 footer{
@@ -300,8 +302,6 @@ footer .fbtns{display:flex; gap:8px; flex-wrap:wrap;}
 
 /* ---------- misc ---------- */
 [hidden]{display:none !important;}
-.sandbox-flag{display:none; margin-left:8px;}
-body.sandbox-active .sandbox-flag{display:inline-block;}
 @media(max-width:640px){
   .brand p{max-width:60vw;}
   .day-head{grid-template-columns:44px 32px 1fr 96px 44px; gap:6px; font-size:.76rem;}
@@ -315,15 +315,14 @@ body.sandbox-active .sandbox-flag{display:inline-block;}
   .brand{flex-direction:column; align-items:center; text-align:center; gap:6px;}
   .brand h1{white-space:normal;}
   .brand p{max-width:92vw; white-space:normal;}
-  /* сетка управления: 6 колонок дают ряды 1fr 1fr и 2fr 1fr без пустот справа */
+  /* сетка управления (v1.0.9): кнопка «Симулятор» удалена, ряды заданы явно —
+     каждая группа сегментов на всю ширину, только «Звук» и «Обновить станцию»
+     делят последний ряд пополам. Так в шапке нет ни «дыр» справа, ни переносов. */
   .controls{display:grid; grid-template-columns:repeat(6,1fr); gap:8px; width:100%; align-items:stretch;}
   .controls .chip,.controls .badge{grid-column:1/-1; justify-content:center;}
-  .seg-zone{grid-column:1/-1;}
-  .seg-units{grid-column:span 3;}
-  .seg-theme{grid-column:span 3;}
-  #btnSound{grid-column:span 3;}
-  #btnForceSim{grid-column:span 3;}
-  #btnRefresh{grid-column:1/-1;}
+  .seg-zone,.seg-units,.seg-theme{grid-column:1/-1;}
+  #btnSound{grid-column:1/4;}
+  #btnRefresh{grid-column:4/7;}
   .controls .seg{display:flex; width:100%;}
   .controls .seg button{
     flex:1; display:flex; align-items:center; justify-content:center; text-align:center;
@@ -398,7 +397,6 @@ html[dir="rtl"] table.normals td:first-child,
 html[dir="rtl"] table.normals th:first-child,
 html[dir="rtl"] input,
 html[dir="rtl"] select{ text-align:right; }
-html[dir="rtl"] .sandbox-flag{margin-left:0; margin-right:8px;}
 html[dir="rtl"] .brand h1{white-space:normal;}
 html[dir="rtl"] .brand p{white-space:normal;}
 html[dir="rtl"] #cloudTip{direction:rtl; text-align:right;}
@@ -432,7 +430,7 @@ html[dir="rtl"] #cloudTip{direction:rtl; text-align:right;}
     </div>
     <div class="controls">
       <span class="chip" id="updChip" hidden></span>
-      <span class="badge sim" id="modeBadge" role="status" aria-live="polite">…</span>
+      <span class="badge loading" id="modeBadge" role="status" aria-live="polite">…</span>
       <div class="seg seg-zone" role="group" data-i18n-aria="aria.zone">
         <button type="button" id="zoneCosta" aria-pressed="true" data-tip="data-tip-zone-costa">🏖 <span data-i18n="zone.costa">Costa</span> · 2 <span data-i18n="unit.m">м</span></button>
         <button type="button" id="zoneLoma" aria-pressed="false" data-tip="data-tip-zone-loma">🏡 <span data-i18n="zone.loma">Loma</span> · 50 <span data-i18n="unit.m">м</span></button>
@@ -459,7 +457,6 @@ html[dir="rtl"] #cloudTip{direction:rtl; text-align:right;}
         <button type="button" data-theme-btn="hc" aria-pressed="false" data-i18n="ctl.themeHc">Контраст</button>
       </div>
       <button type="button" class="btn" id="btnSound" aria-pressed="false" data-i18n="ctl.sound">🔇 Звук</button>
-      <button type="button" class="btn" id="btnForceSim" aria-pressed="false" data-i18n="ctl.forceSim">Симулятор: выкл</button>
       <button type="button" class="btn primary" id="btnRefresh" data-i18n="ctl.refresh">Обновить станцию</button>
     </div>
   </header>
@@ -482,8 +479,7 @@ html[dir="rtl"] #cloudTip{direction:rtl; text-align:right;}
     <div class="grid">
 
       <div class="card hero">
-        <h2><span class="ico">🌡</span><span data-i18n="hero.now">Сейчас в Benajarafe</span>
-          <span class="pill sandbox-flag" data-i18n="hero.sandbox">SANDBOX</span></h2>
+        <h2><span class="ico">🌡</span><span data-i18n="hero.now">Сейчас в Benajarafe</span></h2>
         <div class="hero-temp">
           <div class="hero-main">
             <div class="big" id="heroTemp">—</div>
@@ -728,37 +724,6 @@ html[dir="rtl"] #cloudTip{direction:rtl; text-align:right;}
           </table>
         </div>
       </div>
-      <div class="card wide" id="sandboxCard">
-        <h2><span class="ico">🧪</span><span data-i18n="climate.sandbox">What-If Lab — симулятор экстремальных явлений</span>
-          <span class="pill warn sandbox-flag" data-i18n="climate.sb.active">активен</span>
-        </h2>
-        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
-          <div class="slider-row">
-            <label for="sbWind"><span data-i18n="climate.sb.wind">Ветер</span><output id="sbWindOut">—</output></label>
-            <input type="range" id="sbWind" min="0" max="120" step="1" value="12">
-          </div>
-          <div class="slider-row">
-            <label for="sbDir"><span data-i18n="climate.sb.dir">Направление ветра</span><output id="sbDirOut">—</output></label>
-            <input type="range" id="sbDir" min="0" max="359" step="1" value="90">
-          </div>
-          <div class="slider-row">
-            <label for="sbTemp"><span data-i18n="climate.sb.temp">Температура</span><output id="sbTempOut">—</output></label>
-            <input type="range" id="sbTemp" min="5" max="45" step="0.5" value="22">
-          </div>
-          <div class="slider-row">
-            <label for="sbDust"><span data-i18n="climate.sb.dust">Пыль Сахары</span><output id="sbDustOut">—</output></label>
-            <input type="range" id="sbDust" min="0" max="300" step="1" value="0">
-          </div>
-          <div class="slider-row">
-            <label for="sbWave"><span data-i18n="climate.sb.wave">Высота волн</span><output id="sbWaveOut">—</output></label>
-            <input type="range" id="sbWave" min="0" max="4.5" step="0.05" value="0.5">
-          </div>
-        </div>
-        <div class="row" style="margin-top:6px">
-          <button type="button" class="btn" id="sbReset" data-i18n="climate.sb.reset">Сбросить сценарий</button>
-          <span class="sub" data-i18n="climate.sb.hint">Слайдеры мгновенно меняют фон, детектор ветров, флаг пляжа и звук.</span>
-        </div>
-      </div>
     </div>
   </section>
   <!-- ================= PANEL: FISHING ================= -->
@@ -844,8 +809,8 @@ html[dir="rtl"] #cloudTip{direction:rtl; text-align:right;}
    ============================================================ */
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
-/* Экранирование для данных, пришедших из внешних API (OBIS/WoRMS/GBIF):
-   названия видов попадают в innerHTML, поэтому теги и кавычки экранируем. */
+/* Экранирование для данных, пришедших из внешних API (OBIS, Open-Meteo):
+   названия видов и даты попадают в innerHTML, поэтому теги и кавычки экранируем. */
 const escHtml = s => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -889,15 +854,6 @@ const NORMS = [
 
 const ICONS = { 0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌧️',56:'🌧️',57:'🌧️',61:'🌧️',63:'🌧️',65:'🌧️',66:'🌧️',67:'🌧️',71:'🌨️',73:'🌨️',75:'❄️',77:'❄️',80:'🌦️',81:'🌧️',82:'⛈️',85:'🌨️',86:'🌨️',95:'⛈️',96:'⛈️',99:'⛈️' };
 
-function mulberry32(seed) {
-  return function () {
-    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
-    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-}
-
 /* ============================================================
    1. I18N — полные словари RU / ES / EN
    ============================================================ */
@@ -906,13 +862,13 @@ ru: {
   'app.title':'Benajarafe Terminal','app.sub':'Vélez-Málaga · Axarquía · Málaga — Costa & Alto',
   'nav.current':'Сейчас','nav.sea':'Море','nav.charts':'Графики','nav.agro':'Агро','nav.climate':'Климат',
   'ctl.themeAuto':'Небо','ctl.themeDark':'Стекло','ctl.themeHc':'Контраст','ctl.sound':'🔇 Звук','ctl.soundOn':'🔊 Звук',
-  'ctl.forceSim':'Симулятор: выкл','ctl.forceSimOn':'Симулятор: ВКЛ','ctl.refresh':'Обновить станцию',
+  'ctl.refresh':'Обновить станцию',
   'data-tip-zone-costa':'Побережье: Playa de Benajarafe и Torre Moya, 2 м над морем',
   'data-tip-zone-alto':'Верхняя зона: кортихи и плантации, 145 м. Градиент ≈ −0,9 °C, ветер сильнее',
   'data-tip-zone-loma':'Промежуточная зона: склон над побережьем, 50 м. Градиент ≈ −0,32 °C, ветер и давление между Costa и Alto',
   'zone.loma':'Склон',
   'feelsLikeFormula':'Ощущается как',
-  'hero.now':'Сейчас в Benajarafe','hero.sandbox':'SANDBOX','hero.humidity':'Влажность','hero.dew':'Точка росы',
+  'hero.now':'Сейчас в Benajarafe','hero.humidity':'Влажность','hero.dew':'Точка росы',
   'hero.vpd':'VPD (дефицит давления пара)','hero.pressure':'Давление','hero.visibility':'Видимость',
   'hero.precip':'Осадки (текущий час)','hero.clouds':'Облачность','hero.uv':'УФ-индекс','hero.compass':'Ветер · компас','hero.gusts':'Порывы',
   'tel.w':'Прогноз погоды (open-meteo)','tel.m':'Морской прогноз (marine)','tel.a':'Качество воздуха (air-quality)',
@@ -954,17 +910,14 @@ ru: {
   'crop.optimal':'оптимум','crop.watch':'наблюдение','crop.stress':'стресс','crop.frost':'риск заморозков',
   'climate.title':'Климатические нормы Бенахарафе (12 мес.)','climate.overlay':'Наложить текущий прогноз',
   'climate.month':'Месяц','climate.tmax':'T макс','climate.tmin':'T мин','climate.sea':'Т моря','climate.precip':'Осадки','climate.sun':'Солнце, ч',
-  'climate.sandbox':'What-If Lab — симулятор экстремальных явлений','climate.sb.active':'активен','climate.sb.wind':'Ветер',
-  'climate.sb.dir':'Направление ветра','climate.sb.temp':'Температура','climate.sb.dust':'Пыль Сахары','climate.sb.wave':'Высота волн',
-  'climate.sb.reset':'Сбросить сценарий','climate.sb.hint':'Слайдеры мгновенно меняют фон, детектор ветров, флаг пляжа и звук.',
   'foot.source':'Источник','foot.station':'Станция','foot.hint':'телеметрия','foot.export':'Экспорт отчёта (JSON + CSV)',
   'foot.telemetry':'Телеметрия',
   'tel.title':'Telemetry & Benchmark Inspector','tel.close':'Закрыть (Esc)','tel.api':'API','tel.status':'Статус','tel.ms':'Время ответа',
   'tel.cache':'Размер кэша LocalStorage','tel.fps':'FPS Canvas-анимации','tel.windStatus':'Статус детектора ветров',
   'tel.source':'Режим данных','tel.checklist':'Чек-лист контрольных якорей (8)',
   'tel.ok':'OK','tel.fail':'ОШИБКА','tel.pending':'…','tel.timeout':'таймаут 6 с',
-  'src.live':'LIVE API','src.sim':'OFFLINE SIMULATOR','src.partial':'LIVE API (частично)','src.err':'ОШИБКА ЗАГРУЗКИ',
-  'hdr.updated':'Обновлено','hdr.real':'реальные данные Open-Meteo','hdr.sim':'симулятор (тестовый режим)',
+  'src.live':'LIVE API','src.partial':'LIVE API (частично)','src.err':'ОШИБКА ЗАГРУЗКИ',
+  'hdr.updated':'Обновлено','hdr.real':'реальные данные Open-Meteo',
   'err.title':'Ошибка загрузки данных с серверов Open-Meteo',
   'err.hint':'Проверьте интернет-соединение и нажмите «Обновить станцию». Выдуманные цифры не подставляются.',
   'sea.noData':'Нет данных о море: API marine недоступен.',
@@ -1021,7 +974,7 @@ ru: {
   /* ориентир размера байлы */
   'fish.minNote.baila':'(как Lubina) — в Средиземном море отдельного лимита нет; 25 см — ориентир, чтобы не путать с молодью лаврака',
   'fish.species':'Кого больше шансов поймать сейчас','fish.prob':'шанс','fish.tech':'Техника','fish.bait':'Наживки','fish.min':'Мин. размер','fish.cm':'см',
-  'fish.obis':'Научные фиксации OBIS (море Альборан, сектор Чилчес–Бенахарафе)','fish.obis.hint':'Открытая база ЮНЕСКО, кэш 24 ч. Виды сгруппированы по научному названию без дублей, сортировка по числу записей; народное название переводится автоматически (WoRMS → GBIF), кэш перевода 7 дней; при отсутствии сети — резервный список.',
+  'fish.obis':'Научные фиксации OBIS (море Альборан, сектор Чилчес–Бенахарафе)','fish.obis.hint':'Открытая база ЮНЕСКО OBIS. Показаны оригинальные научные (латинские) названия конкретных видов сектора — только ранг Species, без родов и семейств. Кэш 24 ч, сортировка по числу записей.',
   'fish.obis.fallback':'резервный список видов','fish.obis.rec':'зап.','fish.obis.moreN':'…и ещё {n} видов',
   'fish.rules':'Памятка рыболова Андалусии',
   'fish.rules.1':'Суточная норма: 5 кг на рыбу + 1 трофейный экземпляр (Caladero Mediterráneo).',
@@ -1047,13 +1000,13 @@ es: {
   'app.title':'Benajarafe Terminal','app.sub':'Vélez-Málaga · Axarquía · Málaga — Costa & Alto',
   'nav.current':'Ahora','nav.sea':'Mar','nav.charts':'Gráficos','nav.agro':'Agro','nav.climate':'Clima',
   'ctl.themeAuto':'Cielo','ctl.themeDark':'Cristal','ctl.themeHc':'Contraste','ctl.sound':'🔇 Sonido','ctl.soundOn':'🔊 Sonido',
-  'ctl.forceSim':'Simulador: off','ctl.forceSimOn':'Simulador: ON','ctl.refresh':'Sincronizar estación',
+  'ctl.refresh':'Sincronizar estación',
   'data-tip-zone-costa':'Costa: Playa de Benajarafe y Torre Moya, 2 m sobre el mar',
   'data-tip-zone-alto':'Zona alta: cortijos y plantaciones, 145 m. Gradiente ≈ −0,9 °C, viento más fuerte',
   'data-tip-zone-loma':'Zona intermedia: loma sobre el costa, 50 m. Gradiente ≈ −0,32 °C, viento y presión entre Costa y Alto',
   'zone.loma':'Loma',
   'feelsLikeFormula':'Sensación térmica',
-  'hero.now':'Ahora en Benajarafe','hero.sandbox':'SANDBOX','hero.humidity':'Humedad','hero.dew':'Punto de rocío',
+  'hero.now':'Ahora en Benajarafe','hero.humidity':'Humedad','hero.dew':'Punto de rocío',
   'hero.vpd':'VPD (deficit de presión de vapor)','hero.pressure':'Presión','hero.visibility':'Visibilidad',
   'hero.precip':'Precipitación (hora actual)','hero.clouds':'Nubosidad','hero.uv':'Índice UV','hero.compass':'Viento · brújula','hero.gusts':'Rachas',
   'tel.w':'Pronóstico (open-meteo)','tel.m':'Marino (marine)','tel.a':'Calidad del aire (air-quality)',
@@ -1095,17 +1048,14 @@ es: {
   'crop.optimal':'óptimo','crop.watch':'observación','crop.stress':'estrés','crop.frost':'riesgo de helada',
   'climate.title':'Normas climáticas de Benajarafe (12 meses)','climate.overlay':'Superponer pronóstico actual',
   'climate.month':'Mes','climate.tmax':'T máx','climate.tmin':'T mín','climate.sea':'T mar','climate.precip':'Precip.','climate.sun':'Sol, h',
-  'climate.sandbox':'What-If Lab — simulador de fenómenos extremos','climate.sb.active':'activo','climate.sb.wind':'Viento',
-  'climate.sb.dir':'Dirección del viento','climate.sb.temp':'Temperatura','climate.sb.dust':'Polvo del Sahara','climate.sb.wave':'Altura de ola',
-  'climate.sb.reset':'Reiniciar escenario','climate.sb.hint':'Los sliders cambian al instante fondo, detector de vientos, semáforo y sonido.',
   'foot.source':'Fuente','foot.station':'Estación','foot.hint':'telemetría','foot.export':'Exportar informe (JSON + CSV)',
   'foot.telemetry':'Telemetría',
   'tel.title':'Telemetry & Benchmark Inspector','tel.close':'Cerrar (Esc)','tel.api':'API','tel.status':'Estado','tel.ms':'Tiempo de respuesta',
   'tel.cache':'Tamaño caché LocalStorage','tel.fps':'FPS animación Canvas','tel.windStatus':'Estado del detector de vientos',
   'tel.source':'Modo de datos','tel.checklist':'Checklist de anclas de control (8)',
   'tel.ok':'OK','tel.fail':'FALLO','tel.pending':'…','tel.timeout':'timeout 6 s',
-  'src.live':'LIVE API','src.sim':'OFFLINE SIMULATOR','src.partial':'LIVE API (parcial)','src.err':'ERROR DE CARGA',
-  'hdr.updated':'Actualizado','hdr.real':'datos reales de Open-Meteo','hdr.sim':'simulador (modo de prueba)',
+  'src.live':'LIVE API','src.partial':'LIVE API (parcial)','src.err':'ERROR DE CARGA',
+  'hdr.updated':'Actualizado','hdr.real':'datos reales de Open-Meteo',
   'err.title':'Error al cargar los datos de los servidores Open-Meteo',
   'err.hint':'Revise su conexión y pulse «Sincronizar estación». No se sustituyen cifras inventadas.',
   'sea.noData':'Sin datos del mar: la API marine no está disponible.',
@@ -1162,7 +1112,7 @@ es: {
   /* orientador de talla para baila */
   'fish.minNote.baila':'(como Lubina) — en el Mediterráneo no hay límite propio; 25 cm evita confundirla con juveniles',
   'fish.species':'Más probables de pillar ahora','fish.prob':'prob.','fish.tech':'Técnica','fish.bait':'Cebos','fish.min':'Talla mínima','fish.cm':'cm',
-  'fish.obis':'Registros científicos OBIS (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Base abierta UNESCO, caché 24 h. Especies agrupadas por nombre científico sin duplicados, orden por nº de registros; el nombre vulgar se traduce automáticamente (WoRMS → GBIF), caché de traducción 7 días; sin red, lista de reserva.',
+  'fish.obis':'Registros científicos OBIS (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Base de datos abierta de la UNESCO (OBIS). Se muestran los nombres científicos (latines) originales de las especies concretas del sector — solo rango Species, sin géneros ni familias. Caché 24 h, orden por nº de registros.',
   'fish.obis.fallback':'lista de reserva de especies','fish.obis.rec':'reg.','fish.obis.moreN':'…y {n} especies más',
   'fish.rules':'Normas del pescador andaluz',
   'fish.rules.1':'Cuota diaria: 5 kg por pez + 1 ejemplar trofeo (Caladero Mediterráneo).',
@@ -1188,13 +1138,13 @@ en: {
   'app.title':'Benajarafe Terminal','app.sub':'Vélez-Málaga · Axarquía · Málaga — Costa & Alto',
   'nav.current':'Now','nav.sea':'Sea','nav.charts':'Charts','nav.agro':'Agro','nav.climate':'Climate',
   'ctl.themeAuto':'Sky','ctl.themeDark':'Glass','ctl.themeHc':'Contrast','ctl.sound':'🔇 Sound','ctl.soundOn':'🔊 Sound',
-  'ctl.forceSim':'Simulator: off','ctl.forceSimOn':'Simulator: ON','ctl.refresh':'Sync Station',
+  'ctl.refresh':'Sync Station',
   'data-tip-zone-costa':'Coast: Playa de Benajarafe and Torre Moya, 2 m above sea level',
   'data-tip-zone-alto':'Upper zone: cortijos and plantations, 145 m. Lapse ≈ −0.9 °C, stronger wind',
   'data-tip-zone-loma':'Intermediate zone: hillside above the coast, 50 m. Lapse ≈ −0.32 °C, wind and pressure between Costa and Alto',
   'zone.loma':'Slope',
   'feelsLikeFormula':'Feels like',
-  'hero.now':'Now in Benajarafe','hero.sandbox':'SANDBOX','hero.humidity':'Humidity','hero.dew':'Dew point',
+  'hero.now':'Now in Benajarafe','hero.humidity':'Humidity','hero.dew':'Dew point',
   'hero.vpd':'VPD (vapour pressure deficit)','hero.pressure':'Pressure','hero.visibility':'Visibility',
   'hero.precip':'Precipitation (current hour)','hero.clouds':'Cloud cover','hero.uv':'UV index','hero.compass':'Wind · compass','hero.gusts':'Gusts',
   'tel.w':'Weather forecast (open-meteo)','tel.m':'Marine forecast (marine)','tel.a':'Air quality (air-quality)',
@@ -1236,17 +1186,14 @@ en: {
   'crop.optimal':'optimal','crop.watch':'watch','crop.stress':'stress','crop.frost':'frost risk',
   'climate.title':'Benajarafe climate normals (12 months)','climate.overlay':'Overlay current forecast',
   'climate.month':'Month','climate.tmax':'T max','climate.tmin':'T min','climate.sea':'Sea T','climate.precip':'Precip','climate.sun':'Sun, h',
-  'climate.sandbox':'What-If Lab — extreme phenomena simulator','climate.sb.active':'active','climate.sb.wind':'Wind',
-  'climate.sb.dir':'Wind direction','climate.sb.temp':'Temperature','climate.sb.dust':'Saharan dust','climate.sb.wave':'Wave height',
-  'climate.sb.reset':'Reset scenario','climate.sb.hint':'Sliders instantly change background, wind detector, beach flag and sound.',
   'foot.source':'Source','foot.station':'Station','foot.hint':'telemetry','foot.export':'Export report (JSON + CSV)',
   'foot.telemetry':'Telemetry',
   'tel.title':'Telemetry & Benchmark Inspector','tel.close':'Close (Esc)','tel.api':'API','tel.status':'Status','tel.ms':'Response time',
   'tel.cache':'LocalStorage cache size','tel.fps':'Canvas animation FPS','tel.windStatus':'Wind detector status',
   'tel.source':'Data mode','tel.checklist':'Control anchor checklist (8)',
   'tel.ok':'OK','tel.fail':'FAIL','tel.pending':'…','tel.timeout':'timeout 6 s',
-  'src.live':'LIVE API','src.sim':'OFFLINE SIMULATOR','src.partial':'LIVE API (partial)','src.err':'LOAD ERROR',
-  'hdr.updated':'Updated','hdr.real':'real Open-Meteo data','hdr.sim':'simulator (test mode)',
+  'src.live':'LIVE API','src.partial':'LIVE API (partial)','src.err':'LOAD ERROR',
+  'hdr.updated':'Updated','hdr.real':'real Open-Meteo data',
   'err.title':'Error loading data from Open-Meteo servers',
   'err.hint':'Check your connection and press «Sync Station». No invented figures are substituted.',
   'sea.noData':'No sea data: marine API unavailable.',
@@ -1303,7 +1250,7 @@ en: {
   /* size guide for baila */
   'fish.minNote.baila':'(same as Lubina) — the Mediterranean has no separate limit; 25 cm avoids confusion with juveniles',
   'fish.species':'Most likely to catch now','fish.prob':'chance','fish.tech':'Technique','fish.bait':'Baits','fish.min':'Min. size','fish.cm':'cm',
-  'fish.obis':'Scientific OBIS records (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Open UNESCO database, 24 h cache. Species grouped by scientific name without duplicates, sorted by record count; the common name is auto-translated (WoRMS → GBIF), 7-day translation cache; offline fallback list.',
+  'fish.obis':'Scientific OBIS records (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Open UNESCO database (OBIS). Shows the original scientific (Latin) names of the concrete species of the sector — Species rank only, no genera or families. 24 h cache, sorted by record count.',
   'fish.obis.fallback':'fallback species list','fish.obis.rec':'rec.','fish.obis.moreN':'…and {n} more species',
   'fish.rules':'Andalusian angler’s memo',
   'fish.rules.1':'Daily limit: 5 kg per fish + 1 trophy specimen (Caladero Mediterráneo).',
@@ -1329,13 +1276,13 @@ de: {
   'app.title':'Benajarafe Terminal','app.sub':'Vélez-Málaga · Axarquía · Málaga — Costa & Alto',
   'nav.current':'Jetzt','nav.sea':'Meer','nav.charts':'Diagramme','nav.agro':'Agro','nav.climate':'Klima',
   'ctl.themeAuto':'Himmel','ctl.themeDark':'Glas','ctl.themeHc':'Kontrast','ctl.sound':'🔇 Ton','ctl.soundOn':'🔊 Ton',
-  'ctl.forceSim':'Simulator: aus','ctl.forceSimOn':'Simulator: EIN','ctl.refresh':'Station synchronisieren',
+  'ctl.refresh':'Station synchronisieren',
   'data-tip-zone-costa':'Küste: Playa de Benajarafe und Torre Moya, 2 m über dem Meer',
   'data-tip-zone-alto':'Obere Zone: Cortijos und Plantagen, 145 m. Gradient ≈ −0,9 °C, Wind stärker',
   'data-tip-zone-loma':'Mittlere Zone: Hanglage über der Küste, 50 m. Gradient ≈ −0,32 °C, Wind und Luftdruck zwischen Costa und Alto',
   'zone.loma':'Hanglage',
   'feelsLikeFormula':'Gefühlt',
-  'hero.now':'Jetzt in Benajarafe','hero.sandbox':'SANDBOX','hero.humidity':'Luftfeuchte','hero.dew':'Taupunkt',
+  'hero.now':'Jetzt in Benajarafe','hero.humidity':'Luftfeuchte','hero.dew':'Taupunkt',
   'hero.vpd':'VPD (Dampfdruckdefizit)','hero.pressure':'Luftdruck','hero.visibility':'Sichtweite',
   'hero.precip':'Niederschlag (aktuelle Stunde)','hero.clouds':'Bedeckung','hero.uv':'UV-Index','hero.compass':'Wind · Kompass','hero.gusts':'Böen',
   'tel.w':'Wettervorhersage (open-meteo)','tel.m':'Marinevorhersage (marine)','tel.a':'Luftqualität (air-quality)',
@@ -1377,17 +1324,14 @@ de: {
   'crop.optimal':'optimal','crop.watch':'Beobachtung','crop.stress':'Stress','crop.frost':'Frostrisiko',
   'climate.title':'Klimanormalen Benajarafes (12 Monate)','climate.overlay':'Aktuelle Prognose überlagern',
   'climate.month':'Monat','climate.tmax':'T max','climate.tmin':'T min','climate.sea':'Meer T','climate.precip':'Niederschlag','climate.sun':'Sonne, h',
-  'climate.sandbox':'What-If Lab — Simulator extremer Phänomene','climate.sb.active':'aktiv','climate.sb.wind':'Wind',
-  'climate.sb.dir':'Windrichtung','climate.sb.temp':'Temperatur','climate.sb.dust':'Saharastaub','climate.sb.wave':'Wellenhöhe',
-  'climate.sb.reset':'Szenario zurücksetzen','climate.sb.hint':'Slider ändern sofort Hintergrund, Winddetektor, Strandflagge und Ton.',
   'foot.source':'Quelle','foot.station':'Station','foot.hint':'Telemetrie','foot.export':'Bericht exportieren (JSON + CSV)',
   'foot.telemetry':'Telemetrie',
   'tel.title':'Telemetry & Benchmark Inspector','tel.close':'Schließen (Esc)','tel.api':'API','tel.status':'Status','tel.ms':'Antwortzeit',
   'tel.cache':'LocalStorage-Cache-Größe','tel.fps':'Canvas-Animations-FPS','tel.windStatus':'Status des Winddetektors',
   'tel.source':'Datenmodus','tel.checklist':'Checkliste der Kontrollanker (8)',
   'tel.ok':'OK','tel.fail':'FEHLER','tel.pending':'…','tel.timeout':'Timeout 6 s',
-  'src.live':'LIVE API','src.sim':'OFFLINE SIMULATOR','src.partial':'LIVE API (teilweise)','src.err':'LADEFEHLER',
-  'hdr.updated':'Aktualisiert','hdr.real':'echte Open-Meteo-Daten','hdr.sim':'Simulator (Testmodus)',
+  'src.live':'LIVE API','src.partial':'LIVE API (teilweise)','src.err':'LADEFEHLER',
+  'hdr.updated':'Aktualisiert','hdr.real':'echte Open-Meteo-Daten',
   'err.title':'Fehler beim Laden der Daten von den Open-Meteo-Servern',
   'err.hint':'Verbindung prüfen und «Station synchronisieren» drücken. Erfundene Zahlen werden nie untergeschoben.',
   'sea.noData':'Keine Meeresdaten: marine-API nicht verfügbar.',
@@ -1444,7 +1388,7 @@ de: {
   /* Größen-Orientierung für Baila */
   'fish.minNote.baila':'(wie Lubina) — im Mittelmeer gibt es kein eigenes Limit; 25 cm vermeiden die Verwechslung mit Jungfischen',
   'fish.species':'Wahrscheinlichster Fang jetzt','fish.prob':'Chance','fish.tech':'Methode','fish.bait':'Köder','fish.min':'Min.-maß','fish.cm':'cm',
-  'fish.obis':'Wissenschaftliche OBIS-Funde (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Offene UNESCO-Datenbank, 24 h Cache. Arten nach wissenschaftlichem Namen ohne Duplikate gruppiert, Sortierung nach Fundanzahl; der Trivialname wird automatisch übersetzt (WoRMS → GBIF), 7-Tage-Übersetzungs-Cache; Offline-Ersatzliste.',
+  'fish.obis':'Wissenschaftliche OBIS-Funde (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Offene UNESCO-Datenbank (OBIS). Zeigt die originalen wissenschaftlichen (lateinischen) Namen der konkreten Arten des Sektors — nur Rang Species, ohne Gattungen und Familien. 24-h-Cache, Sortierung nach Fundanzahl.',
   'fish.obis.fallback':'Ersatzliste der Arten','fish.obis.rec':'Funde','fish.obis.moreN':'…und {n} weitere Arten',
   'fish.rules':'Merkblatt des andalusischen Anglers',
   'fish.rules.1':'Tageslimit: 5 kg pro Fisch + 1 Trophäe (Caladero Mediterráneo).',
@@ -1470,13 +1414,13 @@ fr: {
   'app.title':'Benajarafe Terminal','app.sub':'Vélez-Málaga · Axarquía · Málaga — Costa & Alto',
   'nav.current':'Maintenant','nav.sea':'Mer','nav.charts':'Graphiques','nav.agro':'Agro','nav.climate':'Climat',
   'ctl.themeAuto':'Ciel','ctl.themeDark':'Verre','ctl.themeHc':'Contraste','ctl.sound':'🔇 Son','ctl.soundOn':'🔊 Son',
-  'ctl.forceSim':'Simulateur : off','ctl.forceSimOn':'Simulateur : ON','ctl.refresh':'Synchroniser la station',
+  'ctl.refresh':'Synchroniser la station',
   'data-tip-zone-costa':'Littoral : Playa de Benajarafe et Torre Moya, 2 m au-dessus de la mer',
   'data-tip-zone-alto':'Zone haute : cortijos et plantations, 145 m. Gradient ≈ −0,9 °C, vent plus fort',
   'data-tip-zone-loma':'Zone intermédiaire : coteau au-dessus du littoral, 50 m. Gradient ≈ −0,32 °C, vent et pression entre Costa et Alto',
   'zone.loma':'Coteau',
   'feelsLikeFormula':'Ressenti',
-  'hero.now':'Maintenant à Benajarafe','hero.sandbox':'SANDBOX','hero.humidity':'Humidité','hero.dew':'Point de rosée',
+  'hero.now':'Maintenant à Benajarafe','hero.humidity':'Humidité','hero.dew':'Point de rosée',
   'hero.vpd':'VPD (déficit de pression de vapeur)','hero.pressure':'Pression','hero.visibility':'Visibilité',
   'hero.precip':'Précipitations (heure actuelle)','hero.clouds':'Nébulosité','hero.uv':'Indice UV','hero.compass':'Vent · boussole','hero.gusts':'Rafales',
   'tel.w':'Prévisions météo (open-meteo)','tel.m':'Prévisions marines (marine)','tel.a':'Qualité de l’air (air-quality)',
@@ -1518,17 +1462,14 @@ fr: {
   'crop.optimal':'optimal','crop.watch':'observation','crop.stress':'stress','crop.frost':'risque de gel',
   'climate.title':'Normales climatiques de Benajarafe (12 mois)','climate.overlay':'Superposer la prévision actuelle',
   'climate.month':'Mois','climate.tmax':'T max','climate.tmin':'T min','climate.sea':'M temp','climate.precip':'Précip.','climate.sun':'Soleil, h',
-  'climate.sandbox':'What-If Lab — simulateur de phénomènes extrêmes','climate.sb.active':'actif','climate.sb.wind':'Vent',
-  'climate.sb.dir':'Direction du vent','climate.sb.temp':'Température','climate.sb.dust':'Poussière saharienne','climate.sb.wave':'Hauteur de houle',
-  'climate.sb.reset':'Réinitialiser le scénario','climate.sb.hint':'Les curseurs changent instantanément fond, détecteur de vent, drapeau et son.',
   'foot.source':'Source','foot.station':'Station','foot.hint':'télémétrie','foot.export':'Exporter le rapport (JSON + CSV)',
   'foot.telemetry':'Télémétrie',
   'tel.title':'Telemetry & Benchmark Inspector','tel.close':'Fermer (Esc)','tel.api':'API','tel.status':'État','tel.ms':'Temps de réponse',
   'tel.cache':'Taille du cache LocalStorage','tel.fps':'FPS animation Canvas','tel.windStatus':'État du détecteur de vent',
   'tel.source':'Mode de données','tel.checklist':'Liste des ancres de contrôle (8)',
   'tel.ok':'OK','tel.fail':'ÉCHEC','tel.pending':'…','tel.timeout':'timeout 6 s',
-  'src.live':'LIVE API','src.sim':'OFFLINE SIMULATOR','src.partial':'LIVE API (partiel)','src.err':'ERREUR DE CHARGEMENT',
-  'hdr.updated':'Mis à jour','hdr.real':'données réelles Open-Meteo','hdr.sim':'simulateur (mode test)',
+  'src.live':'LIVE API','src.partial':'LIVE API (partiel)','src.err':'ERREUR DE CHARGEMENT',
+  'hdr.updated':'Mis à jour','hdr.real':'données réelles Open-Meteo',
   'err.title':'Erreur de chargement des données depuis les serveurs Open-Meteo',
   'err.hint':'Vérifiez la connexion et appuyez sur « Synchroniser la station ». Aucun chiffre inventé n’est substitué.',
   'sea.noData':'Pas de données marines : l’API marine est indisponible.',
@@ -1585,7 +1526,7 @@ fr: {
   /* repère de taille pour baila */
   'fish.minNote.baila':'(comme Lubina) — pas de limite propre en Méditerranée ; 25 cm évite la confusion avec les juvéniles',
   'fish.species':'Les plus probables à prendre maintenant','fish.prob':'chance','fish.tech':'Technique','fish.bait':'Appâts','fish.min':'Taille min.','fish.cm':'cm',
-  'fish.obis':'Observations scientifiques OBIS (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Base ouverte UNESCO, cache 24 h. Espèces groupées par nom scientifique sans doublons, tri par nombre d’observations ; le nom vernaculaire est traduit automatiquement (WoRMS → GBIF), cache de traduction 7 jours ; liste de secours hors ligne.',
+  'fish.obis':'Observations scientifiques OBIS (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Base ouverte de l’UNESCO (OBIS). Affiche les noms scientifiques (latins) originaux des espèces concrètes du secteur — rang Species uniquement, sans genres ni familles. Cache 24 h, tri par nombre d’observations.',
   'fish.obis.fallback':'Liste de secours des espèces','fish.obis.rec':'obs.','fish.obis.moreN':'…et {n} espèces de plus',
   'fish.rules':'Mémo du pêcheur andalou',
   'fish.rules.1':'Quote quotidienne : 5 kg par poisson + 1 trophée (Caladero Mediterráneo).',
@@ -1611,13 +1552,13 @@ da: {
   'app.title':'Benajarafe Terminal','app.sub':'Vélez-Málaga · Axarquía · Málaga — Costa & Alto',
   'nav.current':'Nu','nav.sea':'Hav','nav.charts':'Grafer','nav.agro':'Agro','nav.climate':'Klima',
   'ctl.themeAuto':'Himmel','ctl.themeDark':'Glas','ctl.themeHc':'Kontrast','ctl.sound':'🔇 Lyd','ctl.soundOn':'🔊 Lyd',
-  'ctl.forceSim':'Simulator: fra','ctl.forceSimOn':'Simulator: TIL','ctl.refresh':'Synkroniser station',
+  'ctl.refresh':'Synkroniser station',
   'data-tip-zone-costa':'Kyst: Playa de Benajarafe og Torre Moya, 2 m over havet',
   'data-tip-zone-alto':'Øvre zone: cortijos og plantager, 145 m. Gradient ≈ −0,9 °C, stærkere vind',
   'data-tip-zone-loma':'Mellemzone: skråning over kysten, 50 m. Gradient ≈ −0,32 °C, vind og tryk mellem Costa og Alto',
   'zone.loma':'Skråning',
   'feelsLikeFormula':'Føles som',
-  'hero.now':'Nu i Benajarafe','hero.sandbox':'SANDBOX','hero.humidity':'Luftfugtighed','hero.dew':'Dugpunkt',
+  'hero.now':'Nu i Benajarafe','hero.humidity':'Luftfugtighed','hero.dew':'Dugpunkt',
   'hero.vpd':'VPD (damptryksunderskud)','hero.pressure':'Tryk','hero.visibility':'Sigtbarhed',
   'hero.precip':'Nedbør (aktuelle time)','hero.clouds':'Skydække','hero.uv':'UV-indeks','hero.compass':'Vind · kompas','hero.gusts':'Vindstød',
   'tel.w':'Vejrudsigt (open-meteo)','tel.m':'Marine-udsigt (marine)','tel.a':'Luftkvalitet (air-quality)',
@@ -1659,17 +1600,14 @@ da: {
   'crop.optimal':'optimal','crop.watch':'overvågning','crop.stress':'stress','crop.frost':'frostrisiko',
   'climate.title':'Klimanormaler for Benajarafe (12 måneder)','climate.overlay':'Overlejr aktuelt varsel',
   'climate.month':'Måned','climate.tmax':'T max','climate.tmin':'T min','climate.sea':'Hav T','climate.precip':'Nedbør','climate.sun':'Sol, t',
-  'climate.sandbox':'What-If Lab — simulator for ekstreme fænomener','climate.sb.active':'aktiv','climate.sb.wind':'Vind',
-  'climate.sb.dir':'Vindretning','climate.sb.temp':'Temperatur','climate.sb.dust':'Saharastøv','climate.sb.wave':'Bølgehøjde',
-  'climate.sb.reset':'Nulstil scenarium','climate.sb.hint':'Reguleringer ændrer straks baggrund, vinddetektor, strandflag og lyd.',
   'foot.source':'Kilde','foot.station':'Station','foot.hint':'telemetri','foot.export':'Eksportér rapport (JSON + CSV)',
   'foot.telemetry':'Telemetri',
   'tel.title':'Telemetry & Benchmark Inspector','tel.close':'Luk (Esc)','tel.api':'API','tel.status':'Status','tel.ms':'Svartid',
   'tel.cache':'LocalStorage-cache-størrelse','tel.fps':'Canvas-animation FPS','tel.windStatus':'Vinddetektors status',
   'tel.source':'Datatilstand','tel.checklist':'Tjekliste over kontrolankre (8)',
   'tel.ok':'OK','tel.fail':'FEJL','tel.pending':'…','tel.timeout':'timeout 6 s',
-  'src.live':'LIVE API','src.sim':'OFFLINE SIMULATOR','src.partial':'LIVE API (delvis)','src.err':'INDLÆSNINGSFEJL',
-  'hdr.updated':'Opdateret','hdr.real':'reelle Open-Meteo-data','hdr.sim':'simulator (testtilstand)',
+  'src.live':'LIVE API','src.partial':'LIVE API (delvis)','src.err':'INDLÆSNINGSFEJL',
+  'hdr.updated':'Opdateret','hdr.real':'reelle Open-Meteo-data',
   'err.title':'Fejl ved indlæsning af data fra Open-Meteo-servere',
   'err.hint':'Tjek forbindelsen og tryk «Synkroniser station». Opfundne tal indsættes aldrig.',
   'sea.noData':'Ingen havdata: marine-API utilgængelig.',
@@ -1726,7 +1664,7 @@ da: {
   /* størrelses-orientering for baila */
   'fish.minNote.baila':'(som Lubina) — Middelhavet har ikke et eget loft; 25 cm undgår forveksling med unge fisk',
   'fish.species':'Mest sandsynligt at fange nu','fish.prob':'chance','fish.tech':'Teknik','fish.bait':'Agn','fish.min':'Min. størrelse','fish.cm':'cm',
-  'fish.obis':'Videnskabelige OBIS-fund (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Åben UNESCO-database, 24 t cache. Arter grupperet efter videnskabeligt navn uden dubletter, sorteret efter antal fund; det almindelige navn oversættes automatisk (WoRMS → GBIF), 7 d oversættelsescache; reserve liste offline.',
+  'fish.obis':'Videnskabelige OBIS-fund (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Åben UNESCO-database (OBIS). Viser de originale videnskabelige (latinske) navne på de konkrete arter i sektoren — kun rang Species, uden slægter og familier. 24 t cache, sorteret efter antal fund.',
   'fish.obis.fallback':'Reserve liste over arter','fish.obis.rec':'obs.','fish.obis.moreN':'…og {n} arter mere',
   'fish.rules':'Huskeliste til andalusisk fisker',
   'fish.rules.1':'Daglig grænse: 5 kg pr. fisk + 1 trofæ (Caladero Mediterráneo).',
@@ -1752,13 +1690,13 @@ zh: {
   'app.title':'Benajarafe Terminal','app.sub':'Vélez-Málaga · Axarquía · Málaga — Costa & Alto',
   'nav.current':'现在','nav.sea':'海洋','nav.charts':'图表','nav.agro':'农业','nav.climate':'气候',
   'ctl.themeAuto':'天空','ctl.themeDark':'玻璃','ctl.themeHc':'高对比','ctl.sound':'🔇 声音','ctl.soundOn':'🔊 声音',
-  'ctl.forceSim':'模拟器：关','ctl.forceSimOn':'模拟器：开','ctl.refresh':'同步气象站',
+  'ctl.refresh':'同步气象站',
   'data-tip-zone-costa':'海岸：Playa de Benajarafe 与 Torre Moya，海拔 2 米',
   'data-tip-zone-alto':'高地：庄园与种植园，145 米。梯度 ≈ −0.9 °C，风更大',
   'data-tip-zone-loma':'中间高度带：海岸上方的坡地，50 米。梯度 ≈ −0.32 °C，风与气压介于 Costa 与 Alto 之间',
   'zone.loma':'坡地',
   'feelsLikeFormula':'体感',
-  'hero.now':'贝纳哈拉费当前','hero.sandbox':'SANDBOX','hero.humidity':'湿度','hero.dew':'露点',
+  'hero.now':'贝纳哈拉费当前','hero.humidity':'湿度','hero.dew':'露点',
   'hero.vpd':'VPD（饱和差）','hero.pressure':'气压','hero.visibility':'能见度',
   'hero.precip':'降水（当前小时）','hero.clouds':'云量','hero.uv':'紫外线指数','hero.compass':'风 · 罗盘','hero.gusts':'阵风',
   'tel.w':'天气预报 (open-meteo)','tel.m':'海洋预报 (marine)','tel.a':'空气质量 (air-quality)',
@@ -1800,17 +1738,14 @@ zh: {
   'crop.optimal':'最佳','crop.watch':'观察','crop.stress':'胁迫','crop.frost':'霜冻风险',
   'climate.title':'贝纳哈拉费气候正常值（12 个月）','climate.overlay':'叠加当前预报',
   'climate.month':'月份','climate.tmax':'最高温','climate.tmin':'最低温','climate.sea':'海温','climate.precip':'降水','climate.sun':'日照，时',
-  'climate.sandbox':'What-If Lab——极端现象模拟器','climate.sb.active':'激活','climate.sb.wind':'风',
-  'climate.sb.dir':'风向','climate.sb.temp':'气温','climate.sb.dust':'撒哈拉尘埃','climate.sb.wave':'波高',
-  'climate.sb.reset':'重置情景','climate.sb.hint':'滑块立即改变背景、风检测器、海滩旗和声音。',
   'foot.source':'来源','foot.station':'站点','foot.hint':'遥测','foot.export':'导出报告（JSON + CSV）',
   'foot.telemetry':'遥测',
   'tel.title':'Telemetry & Benchmark Inspector','tel.close':'关闭（Esc）','tel.api':'API','tel.status':'状态','tel.ms':'响应时间',
   'tel.cache':'LocalStorage 缓存大小','tel.fps':'Canvas 动画 FPS','tel.windStatus':'风检测器状态',
   'tel.source':'数据模式','tel.checklist':'控制锚点清单（8）',
   'tel.ok':'OK','tel.fail':'错误','tel.pending':'…','tel.timeout':'超时 6 秒',
-  'src.live':'LIVE API','src.sim':'OFFLINE SIMULATOR','src.partial':'LIVE API（部分）','src.err':'加载错误',
-  'hdr.updated':'更新于','hdr.real':'Open-Meteo 真实数据','hdr.sim':'模拟器（测试模式）',
+  'src.live':'LIVE API','src.partial':'LIVE API（部分）','src.err':'加载错误',
+  'hdr.updated':'更新于','hdr.real':'Open-Meteo 真实数据',
   'err.title':'从 Open-Meteo 服务器加载数据时出错',
   'err.hint':'检查网络连接并按「同步气象站」。不会代入虚构数字。',
   'sea.noData':'无海洋数据：marine API 不可用。',
@@ -1867,7 +1802,7 @@ zh: {
   /* 巴伊拉尺寸参考 */
   'fish.minNote.baila':'(同 Lubina) — 地中海没有单独限制；25 厘米可避免与幼鱼混淆',
   'fish.species':'当前最可能钓获','fish.prob':'概率','fish.tech':'技法','fish.bait':'饵料','fish.min':'最小尺寸','fish.cm':'厘米',
-  'fish.obis':'OBIS 科学记录（阿尔沃兰海，奇尔切斯–贝纳哈拉费）','fish.obis.hint':'联合国公开数据库，缓存 24 小时。物种按学名去重分组，按记录数排序；俗名自动翻译（WoRMS → GBIF），翻译缓存 7 天；离线时使用备用列表。',
+  'fish.obis':'OBIS 科学记录（阿尔沃兰海，奇尔切斯–贝纳哈拉费）','fish.obis.hint':'联合国开放数据库 OBIS。显示该海域具体类群的原始科学（拉丁）名称——仅限 Species 级，不含属和科。缓存 24 小时，按记录数排序。',
   'fish.obis.fallback':'备用物种列表','fish.obis.rec':'条记录','fish.obis.moreN':'…还有 {n} 个物种',
   'fish.rules':'安达卢西亚钓鱼人守则',
   'fish.rules.1':'每日限额：每鱼 5 公斤 + 1 条留获标本（Caladero Mediterráneo）。',
@@ -1894,13 +1829,13 @@ ar: {
   'app.title':'محطة بيناهارافي للأرصاد الجوية','app.sub':'فييليس-مالاغا · أكساركية · مالقة — كوستا وألتو',
   'nav.current':'الآن','nav.sea':'البحر','nav.charts':'الرسوم البيانية','nav.agro':'الزراعة','nav.climate':'المناخ',
   'ctl.themeAuto':'السماء','ctl.themeDark':'زجاج','ctl.themeHc':'تباين عالٍ','ctl.sound':'🔇 الصوت','ctl.soundOn':'🔊 الصوت',
-  'ctl.forceSim':'المحاكي: مغلق','ctl.forceSimOn':'المحاكي: مشغّل','ctl.refresh':'مزامنة المحطة',
+  'ctl.refresh':'مزامنة المحطة',
   'data-tip-zone-costa':'الساحل: شاطئ بيناهارافي وبرج مويا، على ارتفاع 2 م فوق البحر',
   'data-tip-zone-alto':'المنطقة العلوية: المزارع والحقل، 145 م. الانخفاض ≈ −0.9 °م، والرياح أقوى',
   'data-tip-zone-loma':'منطقة وسيطة: منحدر فوق الساحل، 50 م. الانخفاض ≈ −0.32 °م، والرياح والضغط بين كوستا وألتو',
   'zone.loma':'لوما',
   'feelsLikeFormula':'الإحساس كأنه',
-  'hero.now':'الآن في بيناهارافي','hero.sandbox':'وضع الاختبار','hero.humidity':'الرطوبة','hero.dew':'نقطة الندى',
+  'hero.now':'الآن في بيناهارافي','hero.humidity':'الرطوبة','hero.dew':'نقطة الندى',
   'hero.vpd':'VPD (نقص ضغط البخار)','hero.pressure':'الضغط','hero.visibility':'الرؤية الأفقية',
   'hero.precip':'الأمطار (الساعة الحالية)','hero.clouds':'الغيوم','hero.uv':'مؤشر الأشعة فوق البنفسجية','hero.compass':'الرياح · البوصلة','hero.gusts':'الهبّات',
   'tel.w':'توقعات الطقس (open-meteo)','tel.m':'التوقعات البحرية (marine)','tel.a':'جودة الهواء (air-quality)',
@@ -1942,17 +1877,14 @@ ar: {
   'crop.optimal':'مثالي','crop.watch':'مراقبة','crop.stress':'إجهاد','crop.frost':'خطر الصقيع',
   'climate.title':'متوسطات مناخ بيناهارافي (12 شهرًا)','climate.overlay':'تراكب التوقع الحالي',
   'climate.month':'الشهر','climate.tmax':'عظمى الحرارة','climate.tmin':'صغرى الحرارة','climate.sea':'حرارة البحر','climate.precip':'الأمطار','climate.sun':'الشمس، ساعات',
-  'climate.sandbox':'مختبر «ماذا لو» — محاكي الظواهر المتطرفة','climate.sb.active':'مشغّل','climate.sb.wind':'الرياح',
-  'climate.sb.dir':'اتجاه الرياح','climate.sb.temp':'الحرارة','climate.sb.dust':'غبار الصحراء','climate.sb.wave':'ارتفاع الموج',
-  'climate.sb.reset':'إعادة ضبط السيناريو','climate.sb.hint':'المنازل المنزلقة تغيّر فورًا الخلفية وكاشف الرياح وعلم الشاطئ والصوت.',
   'foot.source':'المصدر','foot.station':'المحطة','foot.hint':'القياسات عن بُعد','foot.export':'تصدير التقرير (JSON + CSV)',
   'foot.telemetry':'القياسات عن بُعد',
   'tel.title':'القياسات عن بُعد وفاحص الأداء','tel.close':'إغلاق (Esc)','tel.api':'API','tel.status':'الحالة','tel.ms':'زمن الاستجابة',
   'tel.cache':'حجم تخزين LocalStorage','tel.fps':'إطار/ثانية لحركة Canvas','tel.windStatus':'حالة كاشف الرياح',
   'tel.source':'نمط البيانات','tel.checklist':'قائمة المراجع الثابتة (8)',
   'tel.ok':'سليم','tel.fail':'فشل','tel.pending':'…','tel.timeout':'انقطاع مهلة 6 ث',
-  'src.live':'API مباشر','src.sim':'محاكي دون اتصال','src.partial':'API مباشر (جزئي)','src.err':'خطأ في التحميل',
-  'hdr.updated':'حُدّث','hdr.real':'بيانات Open-Meteo حقيقية','hdr.sim':'محاكي (وضع الاختبار)',
+  'src.live':'API مباشر','src.partial':'API مباشر (جزئي)','src.err':'خطأ في التحميل',
+  'hdr.updated':'حُدّث','hdr.real':'بيانات Open-Meteo حقيقية',
   'err.title':'خطأ في تحميل البيانات من خوادم Open-Meteo',
   'err.hint':'تحقق من الاتصال واضغط «مزامنة المحطة». لا تُستبدل أرقام ببيانات مختلقة.',
   'sea.noData':'لا بيانات بحرية: marine API غير متاح.',
@@ -2022,7 +1954,7 @@ ar: {
   'fish.minNote.baila':'(نفس Lubina) — لا يوجد حد منفصل في البحر الأبيض المتوسط؛ 25 سم تتجنب الخلط مع الصغار',
   'fish.species':'الأكثر احتمالًا للصيد الآن','fish.prob':'الاحتمال','fish.tech':'التقنية','fish.bait':'الطعوم','fish.min':'أدنى حجم','fish.cm':'سم',
   'fish.obis':'سجلات OBIS العلمية (البوران، تشيلتشيس–بيناهارافي)',
-  'fish.obis.hint':'قاعدة بيانات UNESCO المفتوحة، تخزين مؤقت 24 ساعة. الأنواع مجمّعة حسب الاسم العلمي بدون تكرار ومرتبة بعدد السجلات؛ الاسم الشائع يُترجم تلقائيًا (WoRMS → GBIF) مع تخزين ترجمة 7 أيام وقائمة احتياطية تعمل دون اتصال.',
+  'fish.obis.hint':'قاعدة بيانات UNESCO المفتوحة (OBIS). تُعرض الأسماء العلمية (اللاتينية) الأصلية للأنواع المحددة في القطاع — رتبة Species فقط، دون الأجناس أو العائلات. تخزين مؤقت 24 ساعة، ترتيب بعدد السجلات.',
   'fish.obis.fallback':'قائمة الأنواع الاحتياطية','fish.obis.rec':'سجل','fish.obis.moreN':'…و {n} نوعًا آخر',
   'fish.rules':'مذكرة صياد أندلوسيا',
   'fish.rules.1':'الحصيص اليومي: 5 كجم لكل سمكة + قطعة نموذجية واحدة (Caladero Mediterráneo).',
@@ -2060,17 +1992,23 @@ function wmoText(code) {
    ============================================================ */
 const state = {
   lang: 'es', units: 'metric', zone: 'costa', theme: 'auto', tab: 'current',
-  source: 'sim', forcedSim: false, soundOn: false,
+  /* v1.0.9: терминал всегда работает на реальных данных Open-Meteo.
+     Симулятора и сценариев What-If в интерфейсе больше нет — source принимает
+     только 'idle' (до первого ответа), 'live', 'partial' или 'err'. */
+  source: 'idle', soundOn: false,
   data: null, nowIdx: 0,
   telemetry: { weather: null, marine: null, air: null },
   errors: {},
-  sandbox: { active: false, wind: null, dir: null, temp: null, dust: null, wave: null },
   fps: 0, meteoHover: null, lastWindClass: null,
   cloudData: null, cloudHour: 0, cloudSinglePoint: false,
-  fishLoc: 'chilches', obis: null, obisVn: {}, obisVnLoading: false
+  fishLoc: 'chilches', obis: null
 };
 
-const PREF_KEYS = { lang: 'bj_lang', units: 'bj_units', zone: 'bj_zone', theme: 'bj_theme', forcedSim: 'bj_forcedsim', baro: 'bj_baro_history' };
+const PREF_KEYS = { lang: 'bj_lang', units: 'bj_units', zone: 'bj_zone', theme: 'bj_theme', baro: 'bj_baro_history' };
+/* Устаревшие ключи до v1.0.9: переключатель симулятора и кэши OBIS с народными
+   названиями ( WoRMS/GBIF ). Удаляем один раз при старте, чтобы у пользователей
+   не оставались «кривые» переводы и включённый когда-то симулятор. */
+const LEGACY_KEYS = ['bj_forcedsim', 'bj_obis_v2', 'bj_vn_v2'];
 
 function savePrefs() {
   try {
@@ -2078,17 +2016,16 @@ function savePrefs() {
     localStorage.setItem(PREF_KEYS.units, state.units);
     localStorage.setItem(PREF_KEYS.zone, state.zone);
     localStorage.setItem(PREF_KEYS.theme, state.theme);
-    localStorage.setItem(PREF_KEYS.forcedSim, state.forcedSim ? '1' : '0');
   } catch (e) { /* приватный режим — работаем без сохранения */ }
 }
 function loadPrefs() {
   try {
+    LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
     const g = k => localStorage.getItem(k);
     const l = g(PREF_KEYS.lang); if (l && I18N[l]) state.lang = l;
     const u = g(PREF_KEYS.units); if (u === 'metric' || u === 'imperial') state.units = u;
     const z = g(PREF_KEYS.zone); if (z === 'costa' || z === 'loma' || z === 'alto') state.zone = z;
     const th = g(PREF_KEYS.theme); if (['auto', 'dark', 'hc'].includes(th)) state.theme = th;
-    state.forcedSim = g(PREF_KEYS.forcedSim) === '1';
   } catch (e) { /* ignore */ }
 }
 function getBaroHistory() {
@@ -2121,12 +2058,8 @@ function dirName(deg) {
 function compassIdx(deg) { return Math.round(((deg % 360) + 360) % 360 / 45) % 8; }
 
 /* ============================================================
-   4. СОЛНЦЕ И ЛУНА (астрономия для симулятора и фаз)
+   4. СОЛНЦЕ И ЛУНА (часовой пояс и фазы Луны)
    ============================================================ */
-function dayOfYear(d) {
-  const start = Date.UTC(d.getUTCFullYear(), 0, 1);
-  return Math.floor((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - start) / 86400000) + 1;
-}
 function madridIsDST(d) {
   const y = d.getUTCFullYear();
   const lastSun = m => { const x = new Date(Date.UTC(y, m + 1, 0)); while (x.getUTCDay() !== 0) x.setUTCDate(x.getUTCDate() - 1); return x; };
@@ -2136,23 +2069,6 @@ function madridIsDST(d) {
 function isoLocalFromUTC(ms) {
   const d = new Date(ms);
   return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()) + 'T' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
-}
-/* Приблизительные восход/закат по формулам NOAA для широты Бенахарафе */
-function simSunTimes(dayDate) {
-  const n = dayOfYear(dayDate);
-  const latRad = LAT * Math.PI / 180;
-  const decl = 23.44 * Math.PI / 180 * Math.sin(2 * Math.PI * (284 + n) / 365);
-  let cosH = -Math.tan(latRad) * Math.tan(decl);
-  cosH = clamp(cosH, -1, 1);
-  const H = Math.acos(cosH) * 180 / Math.PI / 15;
-  const B = 2 * Math.PI * (n - 81) / 364;
-  const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
-  const noonUTCms = Date.UTC(dayDate.getUTCFullYear(), dayDate.getUTCMonth(), dayDate.getUTCDate(), 12, 17) - eot * 60000;
-  const off = madridIsDST(new Date(noonUTCms)) ? 2 : 1;
-  return {
-    sunrise: isoLocalFromUTC(noonUTCms - H * 3600000 + off * 3600000),
-    sunset: isoLocalFromUTC(noonUTCms + H * 3600000 + off * 3600000)
-  };
 }
 const MOON_EMOJI = ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'];
 function moonInfo(date) {
@@ -2166,124 +2082,7 @@ function moonInfo(date) {
 }
 
 /* ============================================================
-   5. ОФФЛАЙН-СИМУЛЯТОР КЛИМАТА БЕНАХАРАФЕ (детерминированный)
-   ============================================================ */
-function buildSim() {
-  const now = new Date();
-  const seedBase = now.getUTCFullYear() * 10000 + (now.getUTCMonth() + 1) * 100 + now.getUTCDate();
-  const rnd = mulberry32(seedBase);
-  const hours = [], marineHours = [], airHours = [], days = [];
-  let syn = (rnd() - 0.5) * 2;
-  for (let d = 0; d < 16; d++) {
-    syn = clamp(syn + (rnd() - 0.5) * 0.9, -1.6, 1.6);
-    const dayDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + d, 12));
-    const month = dayDate.getUTCMonth();
-    const N = NORMS[month];
-    const sun = simSunTimes(dayDate);
-    const wetSeason = [9, 10, 0, 1, 2, 3].includes(month);
-    const wetP = wetSeason ? 0.42 : 0.08;
-    const wetDay = rnd() < wetP;
-    const wetIntensity = wetDay ? 0.4 + rnd() * 0.6 : 0;
-    const summer = month >= 4 && month <= 9;
-    const baseDir = summer ? 85 + (rnd() - 0.5) * 60 : 240 + (rnd() - 0.5) * 90;
-    const dayUvMax = clamp((summer ? 8.2 : 3.4) * (1 - 0.55 * wetIntensity) * (0.85 + rnd() * 0.3), 0.4, 11.5);
-    const calimaDay = rnd() < 0.13;
-    const calimaPeak = calimaDay ? 60 + rnd() * 120 : 0;
-    let dayTmax = -99, dayTmin = 99, dayPrecip = 0, dayWindMax = 0, dayGustMax = 0, dayCode = 0;
-
-    for (let h = 0; h < 24; h++) {
-      const hh = d * 24 + h;
-      const shape = -Math.cos(2 * Math.PI * (h - 3) / 24);
-      const mean = (N.tmax + N.tmin) / 2 + syn * 2.2;
-      const amp = (N.tmax - N.tmin) / 2;
-      let temp = mean + amp * shape + (rnd() - 0.5) * 1.2;
-      const rh = clamp(92 - (temp - N.tmin) * 2.4 + (rnd() - 0.5) * 10, 22, 100);
-      const dew = temp - (100 - rh) / 5;
-      const isDay = h >= 7 && h <= 21;
-      const solar = Math.max(0, Math.sin(Math.PI * (h - 6.5) / 13.5));
-      let cloud = clamp((wetDay ? 55 + wetIntensity * 35 : 8 + rnd() * 30) + (rnd() - 0.5) * 18, 0, 100);
-      if (calimaDay && h >= 9 && h <= 17) cloud = clamp(cloud * 0.4, 0, 40);
-      let pprob = wetDay ? clamp(wetIntensity * 85 * (0.55 + 0.45 * Math.sin(Math.PI * h / 23)) + (rnd() - 0.5) * 12, 0, 96) : clamp(rnd() * 14, 0, 20);
-      let precip = 0;
-      if (pprob > 45 && rnd() < pprob / 130) precip = Math.round((pprob / 22) * (0.5 + rnd()) * 10) / 10;
-      let code;
-      if (precip > 4) code = pprob > 80 ? 65 : 63;
-      else if (precip > 0.4) code = 61;
-      else if (pprob > 55) code = 80;
-      else if (cloud > 85) code = 3;
-      else if (cloud > 55) code = 2;
-      else if (cloud > 28) code = 1;
-      else code = 0;
-      if (wetIntensity > 0.75 && precip > 1 && rnd() < 0.2) code = 95;
-      const windBase = 7 + 9 * Math.max(0, Math.sin(Math.PI * (h - 7) / 12)) + (summer ? 3 : 6);
-      const wind = clamp(windBase + syn * 4 + (rnd() - 0.5) * 5, 0.5, 60);
-      const wdir = ((baseDir + (rnd() - 0.5) * 40 + 6 * Math.sin(h / 3)) % 360 + 360) % 360;
-      const gust = wind * 1.55 + 4 + rnd() * 6;
-      const pres = 1014 + syn * 3.2 + (rnd() - 0.5) * 1.6;
-      const uv = clamp(dayUvMax * solar * (1 - 0.65 * cloud / 100), 0, 12);
-      const rad = Math.round(940 * solar * (1 - 0.72 * cloud / 100));
-      let vis = 24000 - cloud * 40 - precip * 900 - (calimaDay ? 6000 : 0);
-      vis = clamp(vis + (rnd() - 0.5) * 2000, 1200, 35000);
-      const dustBase = calimaDay ? calimaPeak * clamp(solar + 0.3, 0, 1) * (0.6 + 0.4 * Math.sin(Math.PI * h / 23)) : 4 + rnd() * 8;
-      const app = temp;
-
-      hours.push({
-        t: isoLocalFromUTC(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + d, h) - (madridIsDST(dayDate) ? -2 : -1) * 3600000),
-        temp, rh, dew, app, pprob: Math.round(pprob), precip, code, pres, cloud: Math.round(cloud),
-        vis: Math.round(vis), wind, wdir, gust, uv: Math.round(uv * 10) / 10, rad, isDay: isDay ? 1 : 0,
-        dust: Math.round(clamp(dustBase, 0, 300) * 10) / 10
-      });
-      dayTmax = Math.max(dayTmax, temp); dayTmin = Math.min(dayTmin, temp);
-      dayPrecip += precip; dayWindMax = Math.max(dayWindMax, wind); dayGustMax = Math.max(dayGustMax, gust);
-      if (precip > 0.4 || pprob > 50) dayCode = Math.max(dayCode, code);
-      if (!dayCode) dayCode = code;
-
-      if (d < 7) {
-        const wave = clamp(0.25 + 0.55 * Math.abs(Math.sin((d + h / 24) / 2.6)) + (rnd() - 0.5) * 0.2 + wind * 0.008, 0.05, 2.6);
-        const period = clamp(3.6 + wave * 3.4 + (rnd() - 0.5), 3, 12);
-        marineHours.push({
-          t: hours[hh].t, wave: Math.round(wave * 100) / 100,
-          wdir: ((wdir + (rnd() - 0.5) * 30) % 360 + 360) % 360,
-          period: Math.round(period * 10) / 10,
-          windWave: Math.round(wave * 0.72 * 100) / 100,
-          swell: Math.round(wave * 0.55 * 100) / 100,
-          sst: Math.round((N.sea + 0.35 * shape) * 10) / 10,
-          cur: Math.round((0.08 + 0.22 * Math.abs(Math.sin(d / 2)) + rnd() * 0.08) * 100) / 100,
-          curDir: ((wdir + 150) % 360 + 360) % 360
-        });
-      }
-      if (d < 5) {
-        const oliveSeason = month >= 4 && month <= 7;
-        const grassSeason = month >= 3 && month <= 9;
-        airHours.push({
-          t: hours[hh].t,
-          aqi: Math.round(clamp(22 + (calimaDay ? 30 : 0) + rnd() * 22 - syn * 4, 5, 100)),
-          pm10: Math.round(clamp(9 + (calimaDay ? calimaPeak * 0.5 : 0) + rnd() * 8, 2, 150)),
-          pm25: Math.round(clamp(5 + (calimaDay ? calimaPeak * 0.25 : 0) + rnd() * 5, 1, 80)),
-          dust: Math.round(clamp(dustBase, 0, 300) * 10) / 10,
-          ozone: Math.round(clamp(28 + solar * 34 + rnd() * 10, 8, 90)),
-          olive: oliveSeason ? Math.round((12 + solar * 55 + rnd() * 25) * 10) / 10 : Math.round(rnd() * 4 * 10) / 10,
-          grass: grassSeason ? Math.round((6 + solar * 30 + rnd() * 18) * 10) / 10 : Math.round(rnd() * 3 * 10) / 10
-        });
-      }
-    }
-    days.push({
-      t: sun.sunrise.slice(0, 10), code: dayCode,
-      tmax: Math.round(dayTmax * 10) / 10, tmin: Math.round(dayTmin * 10) / 10,
-      sunrise: sun.sunrise, sunset: sun.sunset,
-      uvmax: Math.round(dayUvMax * 10) / 10,
-      precipSum: Math.round(dayPrecip * 10) / 10,
-      windmax: Math.round(dayWindMax * 10) / 10,
-      gustmax: Math.round(dayGustMax * 10) / 10
-    });
-  }
-  const daySun = {};
-  days.forEach(dd => { if (dd.sunrise && dd.sunset) daySun[dd.t.slice(0, 10)] = { sr: dd.sunrise.slice(11, 16), ss: dd.sunset.slice(11, 16) }; });
-  return { hours, days, marineHours, airHours, simSeed: seedBase, daySun };
-}
-
-/* ============================================================
-   6. API-КЛИЕНТ (Promise.allSettled, таймаут 6 с, телеметрия)
+   5. API-КЛИЕНТ (Promise.allSettled, таймаут 6 с, телеметрия)
    ============================================================ */
 /* Политика безопасности: только http/https; хост не localhost, не петля, не приватный и не зарезервированный */
 function guardUrl(url) {
@@ -2414,7 +2213,6 @@ function renderErrors() {
 }
 function updateUpdChip() {
   const chip = $('#updChip');
-  if (state.source === 'sim') { chip.hidden = false; chip.textContent = '🧪 ' + t('hdr.sim'); return; }
   if (!state.data) { chip.hidden = true; return; }
   const now = new Date();
   chip.hidden = false;
@@ -2424,19 +2222,8 @@ async function loadData() {
   setModeBadge('loading');
   state.errors = {};
   $('#errBanner').hidden = true;
-  if (state.forcedSim) {
-    state.data = buildSim();
-    state.data.marineCurrent = null;
-    state.data.airCurrent = null;
-    state.data.currentObs = null;
-    state.cloudData = null;
-    state.cloudSinglePoint = false;
-    state.source = 'sim';
-    state.telemetry = { weather: null, marine: null, air: null, cloud: null };
-    state.nowIdx = findNowIndex(state.data.hours);
-    afterLoad();
-    return;
-  }
+  /* v1.0.9: единственного режима больше нет — только реальные данные Open-Meteo.
+     При недоступности API показывается баннер с ошибкой, выдуманных цифр нет. */
   /* Сетка облаков стартует последовательно после основных запросов (+450 мс)
      или мгновенно из кэша на 30 минут — без параллельности с погодой/морем/воздухом,
      в обход лимита Open-Meteo на IP и общего пула домена github.io */
@@ -2544,7 +2331,7 @@ function buildSinglePointField() {
   CloudMap.redrawAll();
 }
 /* ============================================================
-   7. ЭФФЕКТИВНЫЕ ВЕЛИЧИНЫ: МИКРОЗОНА + SANDBOX
+   6. ЭФФЕКТИВНЫЕ ВЕЛИЧИНЫ: МИКРОЗОНЫ
    ============================================================ */
 /* Профиль микрозон. Базовая точка — Costa (2 м над морем, поправка нулевая).
    Loma (50 м) — промежуточная: ≈34% разницы между Costa и Alto.
@@ -2581,15 +2368,6 @@ function effCurrent() {
     c.rh = clamp(c.rh + zp.rh, 10, 100);
     if (c.pres != null) c.pres += zp.pres;                    /* орографическая поправка */
   }
-  const sb = state.sandbox;
-  if (sb.active) {
-    if (sb.wind !== null) c.wind = sb.wind;
-    if (sb.dir !== null) c.wdir = sb.dir;
-    if (sb.temp !== null) { const delta = sb.temp - c.temp; c.temp += delta; c.dew += delta * 0.7; c.app += delta; }
-    if (sb.dust !== null) c.dust = sb.dust;
-    if (sb.wave !== null) c.wave = sb.wave;
-  }
-  c.sandbox = sb.active;
   return c;
 }
 function currentDayInfo() {
@@ -2625,7 +2403,7 @@ function vpdCalc(temp, rh) {
   return { svs, vpd: svs * (1 - rh / 100) };
 }
 /* ============================================================
-   8. ДЕТЕКТОР ЛОКАЛЬНЫХ ВЕТРОВ АКСАРКИИ
+   7. ДЕТЕКТОР ЛОКАЛЬНЫХ ВЕТРОВ АКСАРКИИ
    ============================================================ */
 function classifyWind(c) {
   const dir = ((c.wdir % 360) + 360) % 360, sp = c.wind, rh = c.rh, temp = c.temp;
@@ -2652,7 +2430,7 @@ function classifyWind(c) {
 }
 
 /* ============================================================
-   9. CANVAS-ДВИЖОК ФОНА (60 FPS, devicePixelRatio)
+   8. CANVAS-ДВИЖОК ФОНА (60 FPS, devicePixelRatio)
    ============================================================ */
 const Sky = {
   cv: null, g: null, w: 0, h: 0, dpr: 1, lastTs: 0, frames: 0, fpsClock: 0,
@@ -2855,7 +2633,7 @@ const Sky = {
 };
 
 /* ============================================================
-   10. СИНТЕЗАТОР АТМОСФЕРНОГО ЗВУКА (Web Audio API)
+   9. СИНТЕЗАТОР АТМОСФЕРНОГО ЗВУКА (Web Audio API)
    ============================================================ */
 function makeNoiseBuffer(ctx, seconds, pink) {
   const len = Math.floor(ctx.sampleRate * seconds);
@@ -2928,7 +2706,7 @@ const AudioEngine = {
 };
 
 /* ============================================================
-   11. КОМПАС И HERO
+   10. КОМПАС И HERO
    ============================================================ */
 let compassLabels = [];
 function buildCompass() {
@@ -3024,7 +2802,7 @@ function renderHero() {
   $('#gustArrow').style.opacity = clamp(c.gust / 45, 0.25, 1);
 }
 /* ============================================================
-   12. БАРОМЕТР: история 5 замеров + тенденция
+   11. БАРОМЕТР: история 5 замеров + тенденция
    ============================================================ */
 function drawBaro() {
   const cv = $('#baroCanvas');
@@ -3067,7 +2845,7 @@ function drawBaro() {
   histEl.textContent = hist.map(h => h.p.toFixed(0)).join(' · ') + ' ' + t('unit.hpa');
 }
 /* ============================================================
-   13. МОРСКОЙ БЛОК: волновой canvas + флаг пляжа
+   12. МОРСКОЙ БЛОК: волновой canvas + флаг пляжа
    ============================================================ */
 function waveLoop(ts) {
   const cv = $('#waveCanvas');
@@ -3191,7 +2969,7 @@ function renderSea() {
 }
 
 /* ============================================================
-   14. МЕТЕОГРАММА 48 ЧАСОВ (собственный canvas-движок)
+   13. МЕТЕОГРАММА 48 ЧАСОВ (собственный canvas-движок)
    ============================================================ */
 const meteoGeom = { left: 46, right: 46, top: 20, bottom: 36, step: 10, W: 0, H: 0 };
 function drawMeteogram() {
@@ -3322,7 +3100,7 @@ function bindMeteogram() {
 }
 
 /* ============================================================
-   15. АККОРДЕОН 14 ДНЕЙ + ФАЗЫ ЛУНЫ
+   14. АККОРДЕОН 14 ДНЕЙ + ФАЗЫ ЛУНЫ
    ============================================================ */
 /* для арабского — латинские цифры (nu-latn), чтобы даты не расходились с остальными числами UI */
 function localeTag() {
@@ -3383,7 +3161,7 @@ function renderDays() {
 }
 
 /* ============================================================
-   16. АГРО-И ЭКО-МОНИТОРИНГ
+   15. АГРО-И ЭКО-МОНИТОРИНГ
    ============================================================ */
 function aqiCategory(aqi) {
   if (aqi <= 20) return { key: 'agro.aqiGood', cls: 'ok' };
@@ -3461,7 +3239,7 @@ function renderAgro() {
 }
 
 /* ============================================================
-   17. КЛИМАТОЛОГИЧЕСКИЙ АРХИВ + НАЛОЖЕНИЕ ПРОГНОЗА
+   16. КЛИМАТОЛОГИЧЕСКИЙ АРХИВ + НАЛОЖЕНИЕ ПРОГНОЗА
    ============================================================ */
 function drawClimateChart() {
   const cv = $('#climateChart');
@@ -3546,48 +3324,7 @@ function renderNormalsTable() {
 }
 
 /* ============================================================
-   18. SANDBOX (What-If Lab)
-   ============================================================ */
-function syncSandboxOutputs() {
-  const sb = state.sandbox;
-  const c = effCurrent();
-  const val = (k, cur) => sb[k] !== null ? sb[k] : cur;
-  $('#sbWindOut').textContent = c ? fmtWind(val('wind', c.wind)) : '—';
-  $('#sbDirOut').textContent = c ? Math.round(val('dir', c.wdir)) + '° ' + dirName(val('dir', c.wdir)) : '—';
-  $('#sbTempOut').textContent = c ? fmtTemp(val('temp', c.temp)) : '—';
-  $('#sbDustOut').textContent = c ? Math.round(val('dust', c.dust || 0)) + ' ' + t('unit.ugm3') : '—';
-  $('#sbWaveOut').textContent = c ? fmtWave(val('wave', c.wave)) : '—';
-}
-function setSandboxSliderDefaults() {
-  const c = effCurrent();
-  if (!c) return;
-  $('#sbWind').value = clamp(Math.round(c.wind), 0, 120);
-  $('#sbDir').value = Math.round(((c.wdir % 360) + 360) % 360);
-  $('#sbTemp').value = clamp(c.temp.toFixed(1), 5, 45);
-  $('#sbDust').value = clamp(Math.round(c.dust || 0), 0, 300);
-  $('#sbWave').value = clamp((c.wave || 0.5).toFixed(2), 0, 4.5);
-  syncSandboxOutputs();
-}
-function bindSandbox() {
-  const map = [['sbWind', 'wind'], ['sbDir', 'dir'], ['sbTemp', 'temp'], ['sbDust', 'dust'], ['sbWave', 'wave']];
-  map.forEach(([id, key]) => {
-    $('#' + id).addEventListener('input', ev => {
-      state.sandbox.active = true;
-      state.sandbox[key] = parseFloat(ev.target.value);
-      document.body.classList.add('sandbox-active');
-      syncSandboxOutputs();
-      renderAll();
-    });
-  });
-  $('#sbReset').addEventListener('click', () => {
-    state.sandbox = { active: false, wind: null, dir: null, temp: null, dust: null, wave: null };
-    document.body.classList.remove('sandbox-active');
-    setSandboxSliderDefaults();
-    renderAll();
-  });
-}
-/* ============================================================
-   18b. КАРТА ОБЛАЧНОСТИ И ФРОНТОВ (сетка 3×3 + Esri-подложка)
+   17. КАРТА ОБЛАЧНОСТИ И ФРОНТОВ (сетка 3×3 + Esri-подложка)
    ============================================================ */
 /* Сетка 3×3 (9 точек) вместо 5×5: вес запроса падает в 5 раз — обходим лимиты
    Open-Meteo при открытии с github.io; для билинейной интерполяции в зоне 12 км
@@ -4005,7 +3742,7 @@ const CloudMap = {
 function renderCloudCard() { CloudMap.redrawAll(); }
 
 /* ============================================================
-   18c. РЫБАЛКА / FISHING (БЕНАХАРАФЕ – ЧИЛЧЕС): индекс клёва,
+   18. РЫБАЛКА / FISHING (БЕНАХАРАФЕ – ЧИЛЧЕС): индекс клёва,
    Solunar-окна, рейтинг 10 видов, OBIS, памятка Андалусии
    ============================================================ */
 /* Встроенная база видов моря Альборана: температурные пороги, волна,
@@ -4065,65 +3802,29 @@ function fishSubLine(sp) {
 }
 /* ============================================================
    OBIS: сектор Чилчес–Бенахарафе (полигон открытой базы ЮНЕСКО).
-   Показываются ВСЕ реальные наблюдения — рыбы, морские птицы, моллюски,
-   ракообразные, — поэтому блок не остаётся пустым. Записи группируются по
-   уникальному scientificName: число фиксаций + самая свежая дата, сортировка
-   по убыванию числа записей. Народное название переводится автоматически:
-   локальный словарь → WoRMS → GBIF → английский, кэш перевода 7 дней.
+   v1.0.9: только оригинальные научные (латинские) названия. Автоперевод
+   через WoRMS/GBIF и словарь ручных переводов удалены: народное имя для
+   средиземноморских видов ни на одном из 8 языков не было точным, а латынь
+   одинакова для всех локалей и не требует ни кэша, ни сети для отображения.
+   Источник списка видов — /v3/checklist: там сразу taxonRank и число записей
+   (records). Отфильтровываются роды и семейства (Larus, Brassicaceae и т. п.),
+   остаются только конкретные виды. Дата последней фиксации — из /v3/occurrence.
    ============================================================ */
 const OBIS_POLYGON = 'POLYGON((-4.24%2036.70,-4.16%2036.70,-4.16%2036.73,-4.24%2036.73,-4.24%2036.70))';
-const OBIS_URL = 'https://api.obis.org/v3/occurrence?geometry=' + OBIS_POLYGON + '&size=1000';
-const OBIS_CACHE_KEY = 'bj_obis_v2';
+const OBIS_CHECKLIST_URL = 'https://api.obis.org/v3/checklist?geometry=' + OBIS_POLYGON + '&size=500';
+const OBIS_OCC_URL = 'https://api.obis.org/v3/occurrence?geometry=' + OBIS_POLYGON + '&size=1000';
+const OBIS_CACHE_KEY = 'benajarafe_obis_latin_v1';
 const OBIS_TTL_MS = 24 * 3600 * 1000;
 const OBIS_SHOW_MAX = 24;   /* строк в карточке; остальные — сводкой «…и ещё N видов» */
-const VN_CACHE_KEY = 'bj_vn_v2';   /* ключ — вид, внутри — все языки сразу */
-const VN_TTL_MS = 7 * 24 * 3600 * 1000;
-const WORMS_VN_URL = 'https://www.marinespecies.org/rest/AphiaVernacularsByAphiaID/';
-const GBIF_MATCH_URL = 'https://api.gbif.org/v1/species/match?name=';
-const GBIF_VN_URL = 'https://api.gbif.org/v1/species/';
-/* Псевдонимы языков: WoRMS отдаёт полные имена (Spanish, Russian, Danish, Arabic),
-   GBIF — коды (spa, rus, dan, ara). Сопоставление по префиксу закрывает оба формата. */
-const VN_LANG_ALIAS = {
-  es: ['spanish', 'español', 'castilian', 'spa'],
-  en: ['english', 'eng'],
-  ru: ['russian', 'русский', 'rus'],
-  de: ['german', 'deutsch', 'deu'],
-  fr: ['french', 'français', 'fra'],
-  da: ['danish', 'dansk', 'dan'],
-  zh: ['chinese', '中文', 'zho', 'chi', 'zh'],
-  /* намеренно без короткого 'ar': startsWith('ar') поймал бы армянский/арамейский */
-  ar: ['arabic', 'العربية', 'ara', 'arb']
-};
-/* Локальный словарь-резерв: самые частые виды сектора, чтобы название появлялось
-   мгновенно и работало офлайн. Составлен по ответам WoRMS и GBIF со строгим
-   сопоставлением языка (только реальный язык, без подстановки английского);
-   три вида — по списку Игоря. Языки, которых здесь нет, добивает API-цепочка. */
-const OBIS_LOCAL = {
-  'Larus fuscus': { es: 'Gaviota sombría', en: 'Lesser black-backed gull', ru: 'Морская чайка-клуша', de: 'Heringsmöwe', fr: 'Goéland brun', da: 'Sildemåge', zh: '小黑背银鸥', ar: 'نورس أسود الظهر صغير' },
-  'Anomia ephippium': { en: 'European jingle shell', de: 'Europäische Sattelauster', fr: "anomie pelure d'oignon", ru: 'Аномия седловидная' },
-  'Larus michahellis': { en: 'yellow-legged gull', de: 'Mittelmeermöwe', fr: 'goéland leucophée', da: 'middelhavssølvmåge', es: 'Gaviota patiamarilla' },
-  'Acanthocardia tuberculata': { en: 'Moroccan cockle', de: 'Knotige Herzmuschel' },
-  'Chamelea gallina': { es: 'Chirla', en: 'Striped venus clam', ru: 'Двустворчатый моллюск венерка', de: 'Gestreifte Venusmuschel', fr: 'Petite praire', da: 'Stribet venusmusling', zh: '条纹帘蛤', ar: 'محار الزهرة المخطط' },
-  'Morus bassanus': { es: 'alcatraz atlántico', en: 'gannet', ru: 'олуш', de: 'Basstölpel', fr: 'fou de bassan', da: 'sule' },
-  'Acanthocardia echinata': { en: 'European prickly cockle', de: 'dornige Herzmuschel', fr: 'bucarde', da: 'pigget hjertemusling', ru: 'Акантокардия ежовая' },
-  'Bolinus brandaris': { es: 'canadilla', en: 'dye murex', de: 'Brandhorn', fr: 'murex-droite épine' },
-  'Callista chione': { es: 'almejón', en: 'brown callista', de: 'braune Venusmuschel', fr: 'grande palourde' },
-  'Larus': { es: 'Gaviota' },
-  'Larus audouinii': { es: 'gaviota de Audouin', en: "Audouin's gull", ru: 'чайка одуэна', de: 'Korallenmöwe', fr: "goéland d'Audouin", da: 'Audouinsmåge' },
-  'Polititapes rhomboides': { en: 'banded carpet shell', de: 'Einfache Teppichmuschel', fr: 'palourde rose', es: 'almeja rubia' },
-  'Dosinia exoleta': { en: 'rayed artemis', de: 'Artemismuschel', da: 'dosiniamusling' },
-  'Calyptraea chinensis': { en: "Chinaman's hat", de: 'Chinesenhut', fr: 'chapeau chinois' },
-  'Venus casina': { fr: 'praire' },
-  'Calidris alba': { es: 'correlimos tridáctilo', en: 'sanderling', de: 'Sanderling', fr: 'bécasseau sanderling', da: 'sandløber' },
-  'Calonectris diomedea': { es: 'pardela cenicienta', en: "Cory's shearwater", ru: 'средиземноморский буревестник', de: 'Gelbschnabel-Sturmtaucher', fr: 'puffin cendré', da: 'Kuhls skråpe' },
-  'Aporrhais pespelecani': { en: 'common pelican’s foot', de: 'Gewöhnlicher Pelikanfuß', fr: 'pied de pélican', da: 'pelikanfod', es: 'Pie de pelícano' },
-  'Ichthyaetus melanocephalus': { es: 'Gaviota cabecinegra', fr: 'Goéland mélanocéphale' },
-  'Hexaplex trunculus': { es: 'búsano', en: 'banded dye-murex', de: 'Abgestumpfte Stachelschnecke', fr: 'rocher fascié' },
-  'Caretta caretta': { es: 'tortuga boba', en: 'loggerhead', de: 'unechte Karettschildkröte', fr: 'caouanne', da: 'uægte karette' },
-  'Aequipecten opercularis': { es: 'Zamburiña', en: 'Queen scallop', ru: 'Морской гребешок', de: 'Kleine Pilgermuschel', fr: 'Van-neau / Pétoncle', da: 'Dronningekammusling', zh: '女王扇贝', ar: 'إسقلوب الملكة' },
-  'Brassicaceae': { es: 'Crucíferas', en: 'Cabbage Family', fr: 'Brassicacées' },
-  'Pagellus erythrinus': { es: 'Breca', en: 'Becker', fr: 'Pageau' }
-};
+/* Конкретный вид: ранг Species (регистр не важен). Если ранг в ответе есть,
+   но это Genus/Family — запись отбрасывается; если ранга нет вовсе, решение
+   принимается по бинарной латинице (два и более слова). */
+function obisIsSpecies(r) {
+  const rank = String((r && r.taxonRank) || '').trim().toLowerCase();
+  if (rank) return rank === 'species';
+  const w = String((r && r.scientificName) || '').trim().split(/\s+/).filter(Boolean);
+  return w.length >= 2;
+}
 let fishChartVals = null;
 
 /* время суток часа: рассвет/закат по sunrise/sunset, иначе по isDay */
@@ -4321,8 +4022,11 @@ function renderFishing() {
   renderObisCard();
   drawFishChart();
 }
-/* Карточка OBIS: все реальные наблюдения, сгруппированные по виду.
-   Крупно — переведённое название, мелким курсивом — латынь, ниже — сводка. */
+/* Карточка OBIS (v1.0.9): основной заголовок — оригинальное научное (латинское)
+   название вида курсивом, второй строкой — локализованная сводка фиксаций
+   и дата последнего наблюдения. Латынь изолирована (direction:ltr +
+   unicode-bidi:isolate в CSS .obis-name), поэтому в арабском RTL-режиме она
+   не переворачивается и не смешивается с арабским текстом. */
 function renderObisCard() {
   const ob = $('#fishObis');
   if (!ob) return;
@@ -4333,15 +4037,12 @@ function renderObisCard() {
     return;
   }
   const rows = state.obis.slice(0, OBIS_SHOW_MAX);
-  const lang = state.lang;
   ob.innerHTML = rows.map(r => {
-    const loc = obisLocalName(r.n, lang);
-    const name = obisName(r.n, lang) || r.n;
-    const sum = r.r + ' ' + t('fish.obis.rec') + (r.d ? ' · ' + r.d : '');
+    /* число фиксаций + единица идут потоком языка, дата — изолированным LTR-остром */
+    const tail = r.d ? ' · <bdi class="obis-num">' + escHtml(r.d) + '</bdi>' : '';
     return '<div class="obis-row">' +
-      '<div class="obis-name">' + escHtml(name) + '</div>' +
-      (name !== r.n || loc ? '<div class="obis-lat">' + escHtml(r.n) + '</div>' : '') +
-      '<div class="obis-sum">' + escHtml(sum) + '</div>' +
+      '<div class="obis-name">' + escHtml(r.n) + '</div>' +
+      '<div class="obis-sum">' + escHtml(r.r + ' ' + t('fish.obis.rec')) + tail + '</div>' +
       '</div>';
   }).join('') + (state.obis.length > rows.length
     ? '<div class="obis-more">' + escHtml(t('fish.obis.moreN').replace('{n}', String(state.obis.length - rows.length))) + '</div>'
@@ -4370,152 +4071,91 @@ function initFishing() {
   cv.addEventListener('touchmove', onMove, { passive: true });
   cv.addEventListener('mouseleave', () => { tip.style.opacity = 0; });
 }
-/* ---------- OBIS: группировка, кэш перевода, автоперевод латыни ---------- */
-/* Нормализация строки языка: регистр и пробелы не важны */
-function vnNorm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim(); }
-/* Строгое сопоставление: только реальный язык интерфейса, без подстановок */
-function vnPick(list, lang) {
-  const al = VN_LANG_ALIAS[lang];
-  if (!al) return null;
-  for (const it of list) {
-    const l = vnNorm(it.l), v = String(it.v == null ? '' : it.v).trim();
-    if (!l || !v) continue;
-    if (al.some(a => l === a || l.startsWith(a))) return v;
-  }
-  return null;
+/* ---------- OBIS: выборка видов, фильтр ранга, кэш на 24 ч ---------- */
+/* Список видов из /v3/checklist: один запрос отдаёт все таксоны сектора сразу,
+   с рангом (taxonRank) и числом записей (records). Пагинации у эндпоинта нет,
+   поэтому size=500 покрывает сектор с большим запасом; если список всё же
+   оборвался (получено меньше total), виды досчитываются по наблюдениям. */
+async function fetchObisChecklist() {
+  const res = await fetchJSON(OBIS_CHECKLIST_URL);
+  const d = res.data || {};
+  const list = Array.isArray(d.results) ? d.results : [];
+  const total = Number(d.total) || list.length;
+  return list.length >= total ? list : [];
 }
-/* Английское имя — резерв последнего шага, если своего языка нет ни там, ни там */
-function vnPickEn(list) {
-  for (const it of list) {
-    const l = vnNorm(it.l), v = String(it.v == null ? '' : it.v).trim();
-    if (v && (l === 'english' || l === 'eng')) return v;
-  }
-  return null;
-}
-/* Локальный словарь: сначала OBIS_LOCAL, затем названия из справочника видов */
-function obisLocalName(sci, lang) {
-  const e = OBIS_LOCAL[sci];
-  if (e && e[lang]) return e[lang];
-  const sp = FISH_SPECIES.find(s => s.lat === sci);
-  return sp && sp.names ? sp.names[lang] : null;
-}
-/* Кэш народных названий: { "<науч name>": { w:[{v,l}], g:[{v,l}], t } }, срок 7 дней.
-   Ключ — вид, а не «вид+язык»: один запрос WoRMS и один GBIF наполняют сразу все
-   7 языков интерфейса, поэтому смена языка в шапке мгновенная и без сети.
-   В кэш пишутся только языки, которые нам нужны (см. vnRelevant), чтобы не раздувать
-   localStorage. */
-function vnRelevant(l) {
-  const n = vnNorm(l);
-  if (!n) return false;
-  if (n === 'english' || n === 'eng') return true;
-  return Object.keys(VN_LANG_ALIAS).some(k => VN_LANG_ALIAS[k].some(a => n === a || n.startsWith(a)));
-}
-function loadVnCache() {
-  try {
-    const o = JSON.parse(localStorage.getItem(VN_CACHE_KEY) || '{}');
-    if (o && o.m && typeof o.m === 'object') {
-      const now = Date.now();
-      for (const k of Object.keys(o.m)) {
-        const v = o.m[k];
-        if (v && typeof v.t === 'number' && now - v.t < VN_TTL_MS) state.obisVn[k] = v;
-      }
-    }
-  } catch (e) { /* повреждённый кэш — стартуем с чистого */ }
-}
-function saveVnCache() {
-  try { localStorage.setItem(VN_CACHE_KEY, JSON.stringify({ v: 2, m: state.obisVn })); } catch (e) {}
-}
-/* Название из кэша; если нет — локальный словарь (мгновенно, офлайн) */
-function obisName(sci, lang) {
-  const c = state.obisVn[sci];
-  if (c) {
-    const hit = vnPick(c.w || [], lang) || vnPick(c.g || [], lang);
-    if (hit) return hit;
-    const en = vnPickEn(c.w || []) || vnPickEn(c.g || []);
-    if (en) return en;
-  }
-  return obisLocalName(sci, lang);
-}
-/* Наполнение кэша одного вида: WoRMS → GBIF (match → usageKey → vernacularNames).
-   Запросы идут через fetchJSON, который проверяет протокол и адрес (guardUrl). */
-async function ensureVernaculars(sci, aphia) {
-  const have = state.obisVn[sci];
-  if (have && (have.w || have.g)) return have;
-  const rec = { w: [], g: [], t: Date.now() };
-  if (aphia) {
-    try {
-      const r = await fetchJSON(WORMS_VN_URL + encodeURIComponent(aphia));
-      rec.w = (Array.isArray(r.data) ? r.data : [])
-        .map(x => ({ v: x.vernacular, l: x.language }))
-        .filter(x => x.v && vnRelevant(x.l));
-    } catch (e) { /* WoRMS недоступен — идём в GBIF */ }
-  }
-  try {
-    const m = await fetchJSON(GBIF_MATCH_URL + encodeURIComponent(sci));
-    const key = m.data && m.data.usageKey;
-    if (key) {
-      const v = await fetchJSON(GBIF_VN_URL + encodeURIComponent(key) + '/vernacularNames');
-      rec.g = ((v.data && Array.isArray(v.data.results) ? v.data.results : []))
-        .map(x => ({ v: x.vernacularName, l: x.language }))
-        .filter(x => x.v && vnRelevant(x.l));
-    }
-  } catch (e) { /* GBIF недоступен — остаётся WoRMS, латынь или английский */ }
-  state.obisVn[sci] = rec;
-  saveVnCache();
-  return rec;
-}
-/* Фоновый добив названий для отображаемых видов: последовательно, не блокируя UI.
-   После каждого вида карточка перерисовывается — список заполняется на глазах. */
-async function fillVernaculars() {
-  if (state.obisVnLoading || !state.obis || !state.obis.length) return;
-  state.obisVnLoading = true;
-  try {
-    for (const row of state.obis.slice(0, OBIS_SHOW_MAX)) {
-      const loc = obisLocalName(row.n, state.lang);
-      const cached = state.obisVn[row.n];
-      const covered = cached && (vnPick(cached.w || [], state.lang) || vnPick(cached.g || [], state.lang));
-      if (loc || covered) continue;              /* уже есть название — запрос не нужен */
-      await ensureVernaculars(row.n, row.a);
-      if (state.tab === 'fish') renderObisCard();
-    }
-  } finally { state.obisVnLoading = false; }
-}
-/* Группировка выборок OBIS по уникальному scientificName */
-function groupObis(results) {
+/* Самая свежая дата каждой фиксации — из /v3/occurrence (в checklist её нет) */
+function obisLastDates(list) {
   const map = new Map();
-  for (const r of results) {
+  for (const r of (list || [])) {
     const n = String(r.scientificName == null ? '' : r.scientificName).trim();
     if (!n) continue;
     const d = String(r.eventDate == null ? '' : r.eventDate).slice(0, 10);
-    const g = map.get(n);
-    if (!g) { map.set(n, { n, a: r.aphiaID || null, r: 1, d: d || '' }); continue; }
-    g.r += 1;
-    if (d && d > g.d) g.d = d;
-    if (!g.a && r.aphiaID) g.a = r.aphiaID;
+    if (!d) continue;
+    const prev = map.get(n);
+    if (!prev || d > prev) map.set(n, d);
   }
-  return Array.from(map.values()).sort((x, y) => (y.r - x.r) || (x.d < y.d ? 1 : x.d > y.d ? -1 : 0));
+  return map;
 }
-/* OBIS: после основных запросов, кэш 24 ч, без блокировки UI */
+/* Строки карточки: { n: латынь, r: число записей, d: последняя дата }.
+   Только конкретные виды (obisIsSpecies), без дублей; сортировка по убыванию
+   числа записей, затем по более свежей дате, затем по алфавиту. */
+function buildObisRows(checklist, occurrences) {
+  const lastDate = obisLastDates(occurrences);
+  const rows = [];
+  const seen = new Set();
+  if (Array.isArray(checklist) && checklist.length) {
+    for (const r of checklist) {
+      const n = String(r.scientificName == null ? '' : r.scientificName).trim();
+      if (!n || seen.has(n) || !obisIsSpecies(r)) continue;
+      seen.add(n);
+      rows.push({ n, r: Number(r.records) || 0, d: lastDate.get(n) || '' });
+    }
+  }
+  if (!rows.length) {
+    /* checklist недоступен или оборван — считаем виды прямо по наблюдениям */
+    const counts = new Map();
+    for (const r of (occurrences || [])) {
+      const n = String(r.scientificName == null ? '' : r.scientificName).trim();
+      if (!n || !obisIsSpecies(r)) continue;
+      counts.set(n, (counts.get(n) || 0) + 1);
+    }
+    for (const [n, c] of counts) {
+      if (seen.has(n)) continue;
+      seen.add(n);
+      rows.push({ n, r: c, d: lastDate.get(n) || '' });
+    }
+  }
+  rows.sort((x, y) => (y.r - x.r) || (x.d < y.d ? 1 : x.d > y.d ? -1 : 0) || (x.n < y.n ? -1 : x.n > y.n ? 1 : 0));
+  return rows;
+}
+/* OBIS: после основных запросов, кэш 24 ч, без блокировки UI. checklist и
+   occurrence запрашиваются параллельно; если недоступен один из них, карточка
+   всё равно строится из второго, а при полном отказе — резервный список видов. */
 function scheduleObis() {
-  loadVnCache();
   try {
     const raw = localStorage.getItem(OBIS_CACHE_KEY);
     if (raw) {
       const o = JSON.parse(raw);
-      if (o && typeof o.t === 'number' && Date.now() - o.t < OBIS_TTL_MS && Array.isArray(o.rows)) {
+      if (o && typeof o.t === 'number' && Date.now() - o.t < OBIS_TTL_MS && Array.isArray(o.rows) && o.rows.length) {
         state.obis = o.rows;
-        if (state.tab === 'fish') { renderFishing(); fillVernaculars(); }
+        if (state.tab === 'fish') renderFishing();
         return;
       }
     }
   } catch (e) { /* повреждённый кэш — игнорируем */ }
   setTimeout(() => {
-    fetchJSON(OBIS_URL).then(res => {
-      const list = (res.data && Array.isArray(res.data.results) ? res.data.results : []);
-      const rows = groupObis(list);
+    Promise.allSettled([fetchObisChecklist(), fetchJSON(OBIS_OCC_URL)]).then(([cl, oc]) => {
+      const checklist = cl.status === 'fulfilled' ? cl.value : [];
+      const occurrences = oc.status === 'fulfilled' && oc.value.data && Array.isArray(oc.value.data.results) ? oc.value.data.results : [];
+      const rows = buildObisRows(checklist, occurrences);
+      if (!rows.length) {
+        state.obis = null;
+        if (state.tab === 'fish') renderFishing();
+        return;
+      }
       state.obis = rows;
       try { localStorage.setItem(OBIS_CACHE_KEY, JSON.stringify({ t: Date.now(), rows })); } catch (e) {}
-      if (state.tab === 'fish') { renderFishing(); fillVernaculars(); }
+      if (state.tab === 'fish') renderFishing();
     }).catch(() => {
       state.obis = null;
       if (state.tab === 'fish') renderFishing();
@@ -4599,8 +4239,10 @@ function renderTelemetry() {
   $('#telFps').textContent = state.fps + ' FPS';
   const wc = state.lastWindClass;
   $('#telWind').textContent = wc ? wc.name + ' · ' + Math.round(((effCurrent() || {}).wdir) || 0) + '° · ' + t('wind.fireLoad') + ' ' + wc.fireLoad + '/100' : '—';
-  $('#telSource').textContent = state.source === 'live' ? t('src.live') : state.source === 'partial' ? t('src.partial') : t('src.sim')
-    + (state.forcedSim ? ' (forced)' : '');
+  const srcKey = state.source === 'live' ? 'src.live'
+    : state.source === 'partial' ? 'src.partial'
+      : state.source === 'err' ? 'src.err' : null;
+  $('#telSource').textContent = srcKey ? t(srcKey) : '—';
   const ul = $('#telChecklist');
   ul.innerHTML = '';
   ANCHORS.forEach(a => {
@@ -4671,8 +4313,10 @@ function setModeBadge(status) {
     b.textContent = state.source === 'live' ? t('src.live') : t('src.partial');
     b.className = 'badge live';
   } else {
-    b.textContent = t('src.sim');
-    b.className = 'badge sim';
+    /* данных ещё нет (стартовый запрос не завершён) — нейтральный индикатор,
+       жёлтого «симулятора» в терминале больше не бывает */
+    b.textContent = '⟳ …';
+    b.className = 'badge loading';
   }
 }
 function applyTheme() {
@@ -4681,8 +4325,6 @@ function applyTheme() {
 }
 function updateControlLabels() {
   $('#btnSound').textContent = state.soundOn ? t('ctl.soundOn') : t('ctl.sound');
-  $('#btnForceSim').textContent = state.forcedSim ? t('ctl.forceSimOn') : t('ctl.forceSim');
-  $('#btnForceSim').setAttribute('aria-pressed', state.forcedSim ? 'true' : 'false');
   ['costa', 'loma', 'alto'].forEach(z => {
     const el = $('#zone' + z.charAt(0).toUpperCase() + z.slice(1));
     if (el) el.setAttribute('aria-pressed', state.zone === z ? 'true' : 'false');
@@ -4705,8 +4347,8 @@ function applyI18n() {
   updateUpdChip();
   CloudMap.refreshTexts();
   if (state.data) renderAll();
-  renderFishing();   /* карточка OBIS мгновенно берёт названия из кэша перевода */
-  fillVernaculars(); /* и добирает недостающие языки в фоне */
+  renderFishing();   /* латынь в карточке OBIS одинакова на всех 8 языках,
+                        локализована только сводка фиксаций и остатка */
 }
 function selectTab(name) {
   state.tab = name;
@@ -4719,7 +4361,7 @@ function selectTab(name) {
   if (name === 'charts') drawMeteogram();
   if (name === 'climate') { drawClimateChart(); renderNormalsTable(); }
   if (name === 'current') CloudMap.redrawAll();
-  if (name === 'fish') { renderFishing(); fillVernaculars(); }
+  if (name === 'fish') renderFishing();
 }
 function renderAll() {
   if (!state.data) return;
@@ -4732,7 +4374,6 @@ function renderAll() {
   renderNormalsTable();
   renderCloudCard();
   if (state.tab === 'fish') renderFishing();
-  if (!state.sandbox.active) setSandboxSliderDefaults();
   if (state.tab === 'charts') drawMeteogram();
   if (state.tab === 'climate') drawClimateChart();
   AudioEngine.update(effCurrent());
@@ -4755,18 +4396,17 @@ function bindEvents() {
     ev.preventDefault();
   });
   /* зона / единицы / язык / тема */
-  $('#zoneCosta').addEventListener('click', () => { state.zone = 'costa'; savePrefs(); updateControlLabels(); setSandboxSliderDefaults(); renderAll(); });
-  $('#zoneAlto').addEventListener('click', () => { state.zone = 'alto'; savePrefs(); updateControlLabels(); setSandboxSliderDefaults(); renderAll(); });
-  $('#zoneLoma').addEventListener('click', () => { state.zone = 'loma'; savePrefs(); updateControlLabels(); setSandboxSliderDefaults(); renderAll(); });
+  $('#zoneCosta').addEventListener('click', () => { state.zone = 'costa'; savePrefs(); updateControlLabels(); renderAll(); });
+  $('#zoneAlto').addEventListener('click', () => { state.zone = 'alto'; savePrefs(); updateControlLabels(); renderAll(); });
+  $('#zoneLoma').addEventListener('click', () => { state.zone = 'loma'; savePrefs(); updateControlLabels(); renderAll(); });
   $('#unitMetric').addEventListener('click', () => { state.units = 'metric'; savePrefs(); updateControlLabels(); renderAll(); });
   $('#unitImperial').addEventListener('click', () => { state.units = 'imperial'; savePrefs(); updateControlLabels(); renderAll(); });
   $$('[data-lang]').forEach(b => b.addEventListener('click', () => { state.lang = b.dataset.lang; savePrefs(); applyI18n(); }));
   $$('[data-theme-btn]').forEach(b => b.addEventListener('click', () => { state.theme = b.dataset.themeBtn; savePrefs(); applyTheme(); }));
-  /* обновление и режимы */
+  /* обновление (единственный источник данных — реальный API) */
   const reload = () => loadData();
   $('#btnRefresh').addEventListener('click', reload);
   $('#btnRefresh2').addEventListener('click', reload);
-  $('#btnForceSim').addEventListener('click', () => { state.forcedSim = !state.forcedSim; savePrefs(); updateControlLabels(); loadData(); });
   /* звук */
   $('#btnSound').addEventListener('click', async () => {
     const on = await AudioEngine.toggle();
@@ -4811,12 +4451,10 @@ function bindEvents() {
 function init() {
   loadPrefs();
   savePrefs();
-  loadVnCache();   /* переводы видов из кэша — до первой отрисовки */
   applyTheme();
   applyI18n();
   bindEvents();
   bindMeteogram();
-  bindSandbox();
   Sky.init();
   CloudMap.init();
   initFishing();
@@ -4834,23 +4472,31 @@ document.addEventListener('DOMContentLoaded', init);
    1. Canvas-движок атмосферного фона (небо/солнце/луна/звёзды/облака/дождь/молнии/пыль)
    2. Детектор локальных ветров Аксаркии (Terral / Levante / Poniente / Brisa / Calma)
    3. API-клиент Open-Meteo (Promise.allSettled, таймаут 6 с, телеметрия задержек)
-   4. Детерминированный оффлайн-симулятор климата (16 дней × 24 ч, seed по дате)
-   5. Адаптер микрозон Costa (2 м) / Alto (145 м): градиент −0.93 °C, ветер ×1.12
-   6. Система единиц °C·км/ч·гПа ↔ °F·узлы·мм рт. ст.
-   7. Локализация RU / ES / EN (полные словари, включая рекомендации)
-   8. Hero-блок: температура, feels-like (Rothfusz / Wind Chill / Steadman), VPD, УФ
-   9. SVG-компас ветров с rose ветров и стрелками порывов
-  10. Морской блок: анимация профиля волн + флаг пляжа + AVISO COSTERO
-  11. Метеограмма 48 ч (мульти-осевая, crosshair-тултип, стрелки ветра)
-  12. Аккордеон 14 дней с фазами Луны (синодический расчёт)
-  13. Агро-мониторинг: European AQI, PM10/PM2.5/Dust/O₃, пыльца, ET₀ (Харгривс)
-  14. Климатические нормы 12 месяцев + наложение прогноза
-  15. What-If Lab (sandbox): ветер, направление, температура, пыль, волны
-  16. Синтезатор звука Web Audio API (розовый шум прибоя + ветер)
+   4. Адаптер микрозон Costa (2 м) / Loma (50 м) / Alto (145 м): градиент,
+      прирост ветра и порывов, RH, орографическая поправка давления
+   5. Система единиц °C·км/ч·гПа ↔ °F·узлы·мм рт. ст.
+   6. Локализация ES / EN / DE / DA / FR / 中文 / RU / العربية: 323 ключа +
+      months/wmo в каждом из 8 словарей, полный RTL для العربية
+   7. Hero-блок: температура, feels-like (Rothfusz / Wind Chill / Steadman), VPD, УФ
+   8. SVG-компас ветров с rose ветров и стрелками порывов
+   9. Морской блок: анимация профиля волн + флаг пляжа + AVISO COSTERO
+  10. Метеограмма 48 ч (мульти-осевая, crosshair-тултип, стрелки ветра)
+  11. Аккордеон 14 дней с фазами Луны (синодический расчёт)
+  12. Агро-мониторинг: European AQI, PM10/PM2.5/Dust/O₃, пыльца, ET₀ (Харгривс)
+  13. Климатические нормы 12 месяцев + наложение прогноза
+  14. Синтезатор звука Web Audio API (розовый шум прибоя + ветер)
+  15. Вкладка «Рыбалка» (Чилчес – Бенахарафе): индекс клёва 0–100 по давлению,
+      воде, волне, ветру, времени суток и Solunar; рейтинг 10 видов, 14 наживок,
+      5 техник, минимальные размеры и нормы ловли Андалусии (PescaREC, 5 кг)
+  16. Блок OBIS: /v3/checklist (таксоны + taxonRank + records) и /v3/occurrence
+      (дата последней фиксации); остаются только конкретные виды (ранг Species),
+      заголовок — оригинальная латынь курсивом (LTR-остров в RTL), кэш 24 ч
+      в localStorage под ключом benajarafe_obis_latin_v1; автоперевода
+      народных названий (WoRMS/GBIF) больше нет
   17. Телеметрия & Benchmark Inspector (Alt+B) с чек-листом 8 якорей
   18. Экспорт отчёта JSON + CSV (Blob)
   19. Барометрическая история (5 замеров, LocalStorage)
-  20. Персистентность настроек (зона, язык, единицы, тема, режим)
+  20. Персистентность настроек (зона, язык, единицы, тема)
   21. Доступность: ARIA-tabs, focus-кольца, клавиатура (стрелки, Alt+B, Esc)
   22. Темы Auto Sky / Dark Glass / High-Contrast + адаптив 360–2560 px
   23. Карта облачности и фронтов: multi-point сетка 3×3 (9 точек, один fetch,
@@ -4860,15 +4506,20 @@ document.addEventListener('DOMContentLoaded', init);
       тёмная без фильтров) + векторный оффлайн-контур берега Аксаркии базой,
       билинейная интерполяция облачности, ветровые частицы, таймлайн +48 ч,
       слои (все облака / нижний ярус / осадки), тултип и авто-сводка
- Эндпоинты (3, открытые, без ключа, https-only):
+ Эндпоинты (открытые, без ключа, https-only; все fetch через guardUrl —
+ только http/https, хост не localhost/петля/приватный/зарезервированный,
+ referrerPolicy no-referrer):
    - https://api.open-meteo.com/v1/forecast?latitude=36.7156&longitude=-4.1858&current=…&hourly=…&daily=…&timezone=Europe%2FMadrid&forecast_days=14
    - https://marine-api.open-meteo.com/v1/marine?latitude=36.7156&longitude=-4.1858&current=…&hourly=…&timezone=Europe%2FMadrid
    - https://air-quality-api.open-meteo.com/v1/air-quality?latitude=36.7156&longitude=-4.1858&current=…&timezone=Europe%2FMadrid
-   - (multi-point, 1 fetch на 9 точек) https://api.open-meteo.com/v1/forecast?latitude=<3×3 сетка>&longitude=<3×3 сетка>&hourly=cloud_cover,…&forecast_hours=48 — карта облачности; все fetch с referrerPolicy no-referrer, кэш сетки 30 мин
+   - (multi-point, 1 fetch на 9 точек) https://api.open-meteo.com/v1/forecast?latitude=<3×3 сетка>&longitude=<3×3 сетка>&hourly=cloud_cover,…&forecast_hours=48 — карта облачности; кэш сетки 30 мин
    - (подложка карты) https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x} — Esri Dark Gray, порядок {z}/{y}/{x}
- Режим по умолчанию: реальные данные (LIVE API). Симулятор — только по явному
- переключателю. При ошибке сети показывается красный баннер с текстом ошибки,
- подстановка выдуманных цифр исключена.
+   - https://api.obis.org/v3/checklist?geometry=<полигон Чилчес–Бенахарафе>&size=500 — виды сектора, ранг и число записей
+   - https://api.obis.org/v3/occurrence?geometry=<полигон Чилчес–Бенахарафе>&size=1000 — наблюдения сектора для даты последней фиксации
+ Режим единственный: реальные данные Open-Meteo (LIVE API). Оффлайн-симулятор
+ и панель сценариев What-If Lab удалены в v1.0.9 вместе с кнопкой в шапке —
+ выдуманных цифр в терминале нет. При ошибке сети показывается красный баннер
+ с текстом ошибки.
  Контрольные якоря: 8/8 реализованы (см. индикатор Alt+B).
  BENAJARAFE-STRESS-TEST-COMPLETE-V1
 ============================================================
