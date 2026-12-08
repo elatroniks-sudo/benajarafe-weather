@@ -32,16 +32,16 @@
   </tr>
 </table>
 
-<table align="center">
+<table width="100%">
   <tr>
-    <td align="center" width="33%"><img src="assets/screenshots/es-main.png" width="250" alt="Vista principal en español"></td>
-    <td align="center" width="33%"><img src="assets/screenshots/es-pesca.png" width="250" alt="Pronóstico de Pesca en español"></td>
-    <td align="center" width="33%"><img src="assets/screenshots/es-agro.png" width="250" alt="Monitorización Agro en español"></td>
+    <td width="33%" align="center" valign="top"><img src="assets/screenshots/tile-1-hero.png" width="240" alt="Pantalla principal en español"><br><sub><i>Pantalla principal · Tiempo actual</i></sub></td>
+    <td width="33%" align="center" valign="top"><img src="assets/screenshots/tile-2-wind-uv.png" width="240" alt="Vientos de la Axarquía y protección UV"><br><sub><i>Vientos de la Axarquía y protección UV</i></sub></td>
+    <td width="33%" align="center" valign="top"><img src="assets/screenshots/tile-3-clouds.png" width="240" alt="Mapa de nubes y frentes (Torre Moya)"><br><sub><i>Mapa de nubes y frentes (Torre Moya)</i></sub></td>
   </tr>
   <tr>
-    <td align="center"><i>Vista principal (Tiempo, Mar de Alborán y Nubes)</i></td>
-    <td align="center"><i>Pronóstico de Pesca (Benajarafe – Chilches)</i></td>
-    <td align="center"><i>Monitorización Agro y Calidad del Aire (Axarquía)</i></td>
+    <td width="33%" align="center" valign="top"><img src="assets/screenshots/tile-4-pesca-chart.png" width="240" alt="Pesca: índice de picada y Solunar 48 h"><br><sub><i>Pesca: índice de picada y Solunar 48 h</i></sub></td>
+    <td width="33%" align="center" valign="top"><img src="assets/screenshots/tile-5-pesca-fish.png" width="240" alt="Pesca: especies, cebo y tallas mínimas"><br><sub><i>Pesca: especies, cebo y tallas mínimas</i></sub></td>
+    <td width="33%" align="center" valign="top"><img src="assets/screenshots/tile-6-agro-air.png" width="240" alt="Calidad del aire, calima y monitorización agro"><br><sub><i>Calidad del aire, calima y monitorización agro</i></sub></td>
   </tr>
 </table>
 
