@@ -2,7 +2,7 @@
 
 ## 📱 Download for Android (.apk) · Descargar para Android
 
-**[⬇️ benajarafe-weather-v1.0.9.apk — direct download link · enlace directo](https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.9.apk)**
+**[⬇️ benajarafe-weather-v1.0.10.apk — direct download link · enlace directo](https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.10.apk)**
 
 - **EN:** Signed release APK (Capacitor wrapper of the terminal, APK Signature Scheme v2/v3).
   Installs on Android 7.0+; allow "unknown sources" if prompted.
@@ -15,6 +15,26 @@
 
 [🟢 Live demo · Demo en vivo](https://elatroniks-sudo.github.io/benajarafe-weather/)
 
+## 🌍 Multilanguage support · Soporte multilingüe
+
+**Multilanguage support: ES / EN / DE / DA / FR / 中文 / RU / العربية**
+
+- **EN — 8 languages**, switchable from the header (button order `ES | EN | DE | DA | FR | 中文 | RU | العربية`),
+  default **ES**; the choice is stored in LocalStorage. Units (°C·km/h·hPa ↔ °F·knots·mmHg),
+  months, WMO codes, wind classes and even the native Android widget labels are localized.
+- **العربية (Arabic) ships full RTL support**: `<html dir="rtl">` mirrors the whole layout,
+  panels and buttons, while the canvas cloud map, the wind compass, the charts and all numeric
+  values stay LTR islands (`direction:ltr` + `unicode-bidi:isolate`) — so dates like
+  `2025-12-25` and readings never render reversed.
+- **ES — 8 idiomas**, conmutable desde la cabecera (orden de botones
+  `ES | EN | DE | DA | FR | 中文 | RU | العربية`), por defecto **es**; las unidades (°C·km/h·hPa ↔
+  °F·nudos·mmHg), los meses, los códigos WMO, las clases de viento y hasta las etiquetas de los
+  widgets nativos de Android están traducidas.
+- **ES — العربية con soporte RTL completo**: `<html dir="rtl">` refleja todo el diseño, paneles y
+  botones, mientras el mapa de nubes en canvas, la brújula del viento, las gráficas y todos los
+  valores numéricos permanecen como islas LTR (`direction:ltr` + `unicode-bidi:isolate`): las
+  fechas como `2025-12-25` nunca se invierten.
+
 ## 🖼 Showcase · Escaparate
 
 <table align="center">
@@ -25,22 +45,22 @@
       <a href="https://elatroniks-sudo.github.io/benajarafe-weather/">elatroniks-sudo.github.io/benajarafe-weather</a>
     </td>
     <td align="center" width="50%">
-      <a href="https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.9.apk"><img src="assets/qr/qr-apk.png" width="180" alt="QR: Android APK v1.0.9"></a><br>
-      <b>Android app (Signed APK v1.0.9) · Aplicación Android (APK firmado v1.0.9)</b><br>
-      <a href="https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.9.apk">⬇️ benajarafe-weather-v1.0.9.apk</a>
+      <a href="https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.10.apk"><img src="assets/qr/qr-apk.png" width="180" alt="QR: Android APK v1.0.10"></a><br>
+      <b>Android app (Signed APK v1.0.10) · Aplicación Android (APK firmado v1.0.10)</b><br>
+      <a href="https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.10.apk">⬇️ benajarafe-weather-v1.0.10.apk</a>
     </td>
   </tr>
 </table>
 
 <table width="100%">
   <tr>
-    <td width="33%" align="center" valign="top"><img src="assets/screenshots/tile-1-hero.png" width="240" alt="Pantalla principal en español"><br><sub><i>Pantalla principal · Tiempo actual</i></sub></td>
-    <td width="33%" align="center" valign="top"><img src="assets/screenshots/tile-2-wind-uv.png" width="240" alt="Vientos de la Axarquía y protección UV"><br><sub><i>Vientos de la Axarquía y protección UV</i></sub></td>
+    <td width="33%" align="center" valign="top"><img src="assets/screenshots/tile-1-hero.png" width="240" alt="Pantalla principal en español"><br><sub><i>Pantalla principal · tiempo actual, LIVE API y 3 microzonas</i></sub></td>
+    <td width="33%" align="center" valign="top"><img src="assets/screenshots/tile-2-wind-uv.png" width="240" alt="Vientos de la Axarquía y protección UV"><br><sub><i>Vientos de la Axarquía (brújula) y protección UV</i></sub></td>
     <td width="33%" align="center" valign="top"><img src="assets/screenshots/tile-3-clouds.png" width="240" alt="Mapa de nubes y frentes (Torre Moya)"><br><sub><i>Mapa de nubes y frentes (Torre Moya)</i></sub></td>
   </tr>
   <tr>
-    <td width="33%" align="center" valign="top"><img src="assets/screenshots/tile-4-pesca-chart.png" width="240" alt="Pesca: índice de picada y Solunar 48 h"><br><sub><i>Pesca: índice de picada y Solunar 48 h</i></sub></td>
-    <td width="33%" align="center" valign="top"><img src="assets/screenshots/tile-5-pesca-fish.png" width="240" alt="Pesca: especies, cebo y tallas mínimas"><br><sub><i>Pesca: especies, cebo y tallas mínimas</i></sub></td>
+    <td width="33%" align="center" valign="top"><img src="assets/screenshots/tile-4-pesca-chart.png" width="240" alt="Pesca: índice de picada y Solunar 48 h"><br><sub><i>Pesca: índice de picada en vivo y Solunar 48 h</i></sub></td>
+    <td width="33%" align="center" valign="top"><img src="assets/screenshots/tile-5-obis-latin.png" width="240" alt="OBIS: registros científicos con nombres latinos originales"><br><sub><i>OBIS: especies con nombres científicos latinos originales</i></sub></td>
     <td width="33%" align="center" valign="top"><img src="assets/screenshots/tile-6-agro-air.png" width="240" alt="Calidad del aire, calima y monitorización agro"><br><sub><i>Calidad del aire, calima y monitorización agro</i></sub></td>
   </tr>
 </table>
@@ -72,28 +92,35 @@ Málaga, Spain). No frameworks, bundlers or CDNs: pure HTML + CSS + Vanilla JS
 - **Agro & eco monitoring**: European AQI, PM10/PM2.5, Saharan dust (calima), olive
   and grass pollen, ET₀ and comfort index for subtropical crops (avocado, mango, olive).
 - **Climate archive**: 12-month normals with forecast overlay.
-- **What-If Lab**: wind / temperature / dust / wave sliders for scenario testing.
 - **Procedural surf and wind audio** (Web Audio API) synced to real wave height.
 - **Native Android home widgets**: three sizes (2×1 compact, 4×1 info bar, 4×2 card
   with +3…+12 h forecast), Axarquía wind and Alborán sea temperature; offline shows
   the last saved values.
 - **Fishing forecast tab (Benajarafe – Chilches)**: live bite index with a 48 h chart
-  and Solunar windows, real-time ranking of 10 target species, UNESCO OBIS species
-  records (24 h cache) and Andalusian fishing rules.
-- Interface in **7 languages (RU/ES/EN/DE/FR/DA/ZH)**, units °C·km/h·hPa ↔ °F·knots·mmHg,
-  microzones Costa (2 m) / Alto (145 m), themes Auto Sky / Dark Glass / High-Contrast.
+  and Solunar windows, real-time ranking of 10 target species and Andalusian fishing rules.
+- **UNESCO OBIS science records**: the sector's species list comes from the open OBIS
+  database with its **original Latin scientific names** (italic, LTR-isolated), filtered
+  to concrete species only (rank *Species* — no genera or families), with record counts
+  and the latest observation date; 24 h cache, sorted by number of records.
+- **One honest data mode**: only real Open-Meteo data, never a simulator — the badge and
+  the telemetry inspector state plainly whether the feed is live, partial or failed.
+- Interface in **8 languages (ES / EN / DE / DA / FR / 中文 / RU / العربية)**, Arabic with full
+  RTL layout and LTR islands for canvas, compass, charts and numbers; units
+  °C·km/h·hPa ↔ °F·knots·mmHg, microzones Costa (2 m) / Loma (50 m) / Alto (145 m),
+  themes Auto Sky / Dark Glass / High-Contrast.
 
 ### Run
 
 Open `index.html` in any modern browser — or use the live demo above.
 Without internet the terminal shows a red notification with the exact error text;
-the climate simulator exists only as an explicit test mode.
+there is no offline demo mode — the feed is always the real one.
 
 ### Data sources
 
 - Weather: `api.open-meteo.com/v1/forecast` (timezone Europe/Madrid)
 - Marine: `marine-api.open-meteo.com/v1/marine`
 - Air quality: `air-quality-api.open-meteo.com/v1/air-quality`
+- Species records: `api.obis.org/v3/checklist` + `api.obis.org/v3/occurrence` (UNESCO OBIS)
 - Map basemap: Esri World Dark Gray Base (keyless)
 
 ---
@@ -122,28 +149,36 @@ the climate simulator exists only as an explicit test mode.
 - **Агро- и эко-мониторинг**: European AQI, PM10/PM2.5, пыль Сахары (калима), пыльца оливы
   и злаков, ET₀ и комфорт субтропических культур (авокадо, манго, олива).
 - **Климатологический архив**: нормы 12 месяцев с наложением прогноза.
-- **What-If Lab**: слайдеры ветра, температуры, пыли и волн для тестов сценариев.
 - **Звук прибоя и ветра** на Web Audio API, синхронный с реальной высотой волн.
 - **Нативные виджеты Android**: три размера (2×1 «Компактный», 4×1 «Полоса»,
   4×2 «Прогноз») с ветром Аксаркии и температурой воды Альборана; оффлайн —
   последние сохранённые значения.
 - **Вкладка рыбалки (Бенахарафе – Чилчес)**: живой индекс клёва с 48-часовым
-  графиком и Solunar-окнами, рейтинг 10 видов в реальном времени, фиксации OBIS
-  (кэш 24 ч) и правила рыболова Андалусии.
-- Интерфейс на **7 языках (RU/ES/EN/DE/FR/DA/ZH)**, единицы °C·км/ч·гПа ↔ °F·узлы·мм рт. ст.,
-  микрозоны Costa (2 м) / Alto (145 м), темы Auto Sky / Dark Glass / High-Contrast.
+  графиком и Solunar-окнами, рейтинг 10 видов в реальном времени и памятка
+  рыболова Андалусии.
+- **Научные фиксации UNESCO OBIS**: список видов сектора берётся из открытой базы OBIS
+  с **оригинальными латинскими названиями** (курсив, LTR-остров), отфильтрован до
+  конкретных видов (ранг *Species*, без родов и семейств), с числом записей и датой
+  последней фиксации; кэш 24 ч, сортировка по числу записей.
+- **Один честный режим данных**: только реальные Open-Meteo, никакого симулятора —
+  бейдж и инспектор телеметрии прямо говорят, живой фид, частичный или ошибка.
+- Интерфейс на **8 языках (ES / EN / DE / DA / FR / 中文 / RU / العربية)**, арабский с полным
+  RTL и LTR-островами для canvas, компаса, графиков и чисел; единицы °C·км/ч·гПа ↔
+  °F·узлы·мм рт. ст., микрозоны Costa (2 м) / Loma (50 м) / Alto (145 м),
+  темы Auto Sky / Dark Glass / High-Contrast.
 
 ### Запуск
 
 Откройте `index.html` в любом современном браузере — либо используйте живую демо-версию выше.
 При отсутствии интернета терминал честно показывает красное уведомление с текстом ошибки;
-симулятор климата доступен только как явный тестовый режим.
+офлайн-демо-режима нет — данные всегда только реальные.
 
 ### Данные
 
 - Погода: `api.open-meteo.com/v1/forecast` (timezone Europe/Madrid)
 - Море: `marine-api.open-meteo.com/v1/marine`
 - Воздух: `air-quality-api.open-meteo.com/v1/air-quality`
+- Фиксации видов: `api.obis.org/v3/checklist` + `api.obis.org/v3/occurrence` (UNESCO OBIS)
 - Подложка карты: Esri World Dark Gray Base (без ключа)
 
 ---
@@ -178,28 +213,36 @@ Málaga, España). Sin frameworks, bundlers ni CDNs: HTML + CSS + Vanilla JS pur
   polen de olivo y de gramíneas, ET₀ e índice de confort para cultivos subtropicales
   (aguacate, mango, olivo).
 - **Archivo climático**: normales de 12 meses con superposición del pronóstico.
-- **What-If Lab**: deslizadores de viento, temperatura, polvo y olas para probar escenarios.
 - **Audio procedural de oleaje y viento** (Web Audio API) sincronizado con la altura real de las olas.
 - **Widgets nativos de Android**: tres tamaños (2×1 compacto, 4×1 barra de información,
   4×2 tarjeta con pronóstico +3…+12 h), viento de la Axarquía y temperatura del mar de
   Alborán; sin conexión muestra los últimos valores guardados.
 - **Pestaña de pesca (Benajarafe – Chilches)**: índice de picada en vivo con gráfico
-  de 48 h y ventanas Solunar, ranking en tiempo real de 10 especies, registros OBIS
-  (caché 24 h) y normas del pescador andaluz.
-- Interfaz en **7 idiomas (RU/ES/EN/DE/FR/DA/ZH)**, unidades °C·km/h·hPa ↔ °F·nudos·mmHg,
-  microzonas Costa (2 m) / Alto (145 m), temas Auto Sky / Dark Glass / High-Contrast.
+  de 48 h y ventanas Solunar, ranking en tiempo real de 10 especies y normas del
+  pescador andaluz.
+- **Registros científicos UNESCO OBIS**: la lista de especies del sector procede de la
+  base abierta OBIS con sus **nombres científicos latinos originales** (cursiva, isla LTR),
+  filtrada a especies concretas (rango *Species*, sin géneros ni familias), con número de
+  registros y fecha de la última observación; caché de 24 h, orden por nº de registros.
+- **Un único modo de datos honesto**: solo datos reales de Open-Meteo, nunca un simulador;
+  el distintivo y el inspector de telemetría indican si el flujo está en vivo, parcial o caído.
+- Interfaz en **8 idiomas (ES / EN / DE / DA / FR / 中文 / RU / العربية)**, el árabe con RTL
+  completo e islas LTR para canvas, brújula, gráficas y números; unidades
+  °C·km/h·hPa ↔ °F·nudos·mmHg, microzonas Costa (2 m) / Loma (50 m) / Alto (145 m),
+  temas Auto Sky / Dark Glass / High-Contrast.
 
 ### Uso
 
 Abre `index.html` en cualquier navegador moderno, o usa la demo en vivo de arriba.
 Sin internet el terminal muestra una notificación roja con el texto exacto del error;
-el simulador climático existe solo como modo de prueba explícito.
+no existe modo demo sin conexión: el flujo es siempre el real.
 
 ### Fuentes de datos
 
 - Clima: `api.open-meteo.com/v1/forecast` (zona horaria Europe/Madrid)
 - Mar: `marine-api.open-meteo.com/v1/marine`
 - Calidad del aire: `air-quality-api.open-meteo.com/v1/air-quality`
+- Registros de especies: `api.obis.org/v3/checklist` + `api.obis.org/v3/occurrence` (UNESCO OBIS)
 - Fondo del mapa: Esri World Dark Gray Base (sin clave)
 
 ---
@@ -231,28 +274,36 @@ Spanien). Ohne Frameworks, Bundler oder CDNs: reines HTML + CSS + Vanilla JS
   Oliven- und Gräserpollen, ET₀ und Komfortindex für subtropische Kulturen
   (Avocado, Mango, Olive).
 - **Klimaatlas**: 12-Monats-Normalen mit Prognose-Überlagerung.
-- **What-If-Lab**: Schieberegler für Wind, Temperatur, Staub und Wellen zur Szenarioprüfung.
 - **Prozedurales Surfr- und Wind-Audio** (Web Audio API) synchron zur echten Wellenhöhe.
 - **Native Android-Home-Widgets**: drei Größen (2×1 kompakt, 4×1 Infoleiste, 4×2 Karte mit
   +3…+12 h-Prognose), Axarquía-Wind und Alborán-Messtemperatur; offline werden die zuletzt
   gespeicherten Werte angezeigt.
 - **Angelprognose-Tab (Benajarafe – Chilches)**: Live-Bissindex mit 48-h-Chart und
-  Solunar-Fenstern, Echtzeit-Ranking von 10 Zielfischen, OBIS-Artenfunde (24-h-Cache) und
-  andalusische Angelregeln.
-- Oberfläche in **7 Sprachen (RU/ES/EN/DE/FR/DA/ZH)**, Einheiten °C·km/h·hPa ↔ °F·Knoten·mmHg,
-  Mikrozonaden Costa (2 m) / Alto (145 m), Themen Auto Sky / Dark Glass / High-Contrast.
+  Solunar-Fenstern, Echtzeit-Ranking von 10 Zielfischen und andalusische Angelregeln.
+- **UNESCO-OBIS-Forschungsfunde**: Die Artenliste des Sektors stammt aus der offenen
+  OBIS-Datenbank mit ihren **originalen lateinischen wissenschaftlichen Namen**
+  (Kursiv, LTR-Insel), gefiltert auf konkrete Arten (Rang *Species*, ohne Gattungen und
+  Familien), mit Fundzahlen und Datum der letzten Beobachtung; 24-h-Cache, Sortierung
+  nach Fundanzahl.
+- **Ein ehrlicher Datenmodus**: nur echte Open-Meteo-Daten, niemals ein Simulator; Badge
+  und Telemetrie-Inspector zeigen klar, ob der Live-Stream läuft, teilweise oder ausfällt.
+- Oberfläche in **8 Sprachen (ES / EN / DE / DA / FR / 中文 / RU / العربية)**, Arabisch mit
+  vollständigem RTL und LTR-Inseln für Canvas, Kompass, Charts und Zahlen; Einheiten
+  °C·km/h·hPa ↔ °F·Knoten·mmHg, Mikrozonaden Costa (2 m) / Loma (50 m) / Alto (145 m),
+  Themen Auto Sky / Dark Glass / High-Contrast.
 
 ### Nutzung
 
 Öffne `index.html` in einem modernen Browser — oder nutze die Live-Demo oben.
 Ohne Internet zeigt das Terminal eine rote Meldung mit dem exakten Fehler text;
-der Klimasimulator existiert nur als expliziter Testmodus.
+einen Offline-Demomodus gibt es nicht — der Datenstrom ist immer der echte.
 
 ### Datenquellen
 
 - Wetter: `api.open-meteo.com/v1/forecast` (Zeitzone Europe/Madrid)
 - Meer: `marine-api.open-meteo.com/v1/marine`
 - Luftqualität: `air-quality-api.open-meteo.com/v1/air-quality`
+- Artenfunde: `api.obis.org/v3/checklist` + `api.obis.org/v3/occurrence` (UNESCO OBIS)
 - Kartenhintergrund: Esri World Dark Gray Base (ohne Schlüssel)
 
 ---
@@ -278,7 +329,7 @@ Axarquía, Málaga, Espagne). Sans frameworks, bundlers ni CDN : HTML + CSS + Va
   d'incendie et de chaleur.
 - **Carte de couverture nuageuse et fronts** : grille 3×3 (9 points) en une seule
   requête multi-point avec 4 champs, chargement séquentiel après les requêtes
-  principales (retard de 450 ms), `referrerPolicy: no-referrer`, cache de 30 minutes en
+  principales (retard 450 ms), `referrerPolicy: no-referrer`, cache de 30 minutes en
   localStorage et repli sur un seul point en cas de limite ; fond Esri Dark Gray,
   interpolation bilinéaire du champ de nuages, particules de vent, chrono +48 h avec
   lecture, couches (tous nuages / niveau bas / précipitations) et contour côtier
@@ -287,28 +338,37 @@ Axarquía, Málaga, Espagne). Sans frameworks, bundlers ni CDN : HTML + CSS + Va
   (calima), pollen d'olivier et de graminées, ET₀ et indice de confort pour cultures
   subtropicales (avocat, mangue, olivier).
 - **Archives climatiques** : normales de 12 mois avec superposition de la prévision.
-- **What-If Lab** : curseurs vent, température, poussière et vagues pour tester des scénarios.
 - **Audio procédural de houle et de vent** (Web Audio API) synchronisé à la hauteur réelle des vagues.
 - **Widgets natifs Android** : trois tailles (2×1 compact, 4×1 barre d'informations,
   4×2 carte avec prévision +3…+12 h), vent de l'Axarquía et température de la mer
   d'Alborán ; hors connexion affiche les dernières valeurs enregistrées.
 - **Onglet pêche (Benajarafe – Chilches)** : indice de morsure en direct avec graphique
-  48 h et fenêtres Solunar, classement en temps réel de 10 espèces, relevés OBIS
-  (cache 24 h) et règles du pêcheur andalou.
-- Interface en **7 langues (RU/ES/EN/DE/FR/DA/ZH)**, unités °C·km/h·hPa ↔ °F·nœuds·mmHg,
-  microzones Costa (2 m) / Alto (145 m), thèmes Auto Sky / Dark Glass / High-Contrast.
+  48 h et fenêtres Solunar, classement en temps réel de 10 espèces et règles du
+  pêcheur andalou.
+- **Relevés scientifiques UNESCO OBIS** : la liste des espèces du secteur vient de la
+  base ouverte OBIS avec ses **noms scientifiques latins originaux** (italique, îlot LTR),
+  filtrée aux espèces concrètes (rang *Species*, sans genres ni familles), avec nombre de
+  relevés et date de la dernière observation ; cache 24 h, tri par nombre de relevés.
+- **Un seul mode de données honnête** : uniquement des données Open-Meteo réelles, jamais
+  un simulateur ; le badge et l'inspecteur de télémétrie indiquent si le flux est en
+  direct, partiel ou en échec.
+- Interface en **8 langues (ES / EN / DE / DA / FR / 中文 / RU / العربية)**, l'arabe avec RTL
+  complet et îlots LTR pour le canvas, la boussole, les graphiques et les chiffres ;
+  unités °C·km/h·hPa ↔ °F·nœuds·mmHg, microzones Costa (2 m) / Loma (50 m) / Alto (145 m),
+  thèmes Auto Sky / Dark Glass / High-Contrast.
 
 ### Utilisation
 
 Ouvre `index.html` dans un navigateur moderne, ou utilise la démo en direct ci-dessus.
 Sans Internet le terminal affiche une notification rouge avec le texte exact de l'erreur ;
-le simulateur climatique n'existe que comme mode de test explicite.
+il n'existe aucun mode démo hors ligne : le flux est toujours le réel.
 
 ### Sources de données
 
 - Météo : `api.open-meteo.com/v1/forecast` (fuseau Europe/Madrid)
 - Mer : `marine-api.open-meteo.com/v1/marine`
 - Qualité de l'air : `air-quality-api.open-meteo.com/v1/air-quality`
+- Relevés d'espèces : `api.obis.org/v3/checklist` + `api.obis.org/v3/occurrence` (UNESCO OBIS)
 - Fond de carte : Esri World Dark Gray Base (sans clé)
 
 ---
@@ -339,28 +399,35 @@ Spanien). Uden frameworks, bundlere eller CDNs: ren HTML + CSS + Vanilla JS
   oliven- og græsser-pollen, ET₀ og komfort-indeks for subtropiske afgrøder
   (avocado, mango, oliven).
 - **Klimaarkiv**: 12-måneders normaler med fremskrivningsoverlejring.
-- **What-If Lab**: skydere for vind, temperatur, støv og bølger til scenariotest.
 - **Procedural bølge- og vindlyd** (Web Audio API) synkroniseret med reel bølgehøjde.
 - **Native Android-hjemmeskærms-widgets**: tre størrelser (2×1 kompakt, 4×1
   informationslinje, 4×2 kort med +3…+12 t-varsel), Axarquía-vind og
   Alborán-havtemperatur; offline vises de sidste gemte værdier.
 - **Fiskeri-fane (Benajarafe – Chilches)**: live bid-index med 48-t-graf og
-  Solunar-vinduer, realtidsrangering af 10 målfisk, OBIS-artsfund (24-t-cache) og
-  andalusiske fiskereregler.
-- Grænseflade på **7 sprog (RU/ES/EN/DE/FR/DA/ZH)**, enheder °C·km/t·hPa ↔ °F·knob·mmHg,
-  mikrozonar Costa (2 m) / Alto (145 m), temaer Auto Sky / Dark Glass / High-Contrast.
+  Solunar-vinduer, realtidsrangering af 10 målfisk og andalusiske fiskereregler.
+- **UNESCO OBIS-forskningsfund**: sektorens artsliste kommer fra den åbne OBIS-database
+  med sine **originale latinske videnskabelige navne** (kursiv, LTR-ø), filtreret til
+  konkrete arter (rang *Species*, ingen slægter eller familier), med fundtal og dato for
+  sidste observation; 24-t-cache, sortering efter antal fund.
+- **Én ærlig datatilstand**: kun rigtige Open-Meteo-data, aldrig en simulator; badge og
+  telemetri-inspektor viser klart, om strømmen er live, delvis eller fejler.
+- Grænseflade på **8 sprog (ES / EN / DE / DA / FR / 中文 / RU / العربية)**, arabisk med fuld
+  RTL og LTR-øer til canvas, kompas, grafer og tal; enheder °C·km/t·hPa ↔ °F·knob·mmHg,
+  mikrozonar Costa (2 m) / Loma (50 m) / Alto (145 m), temaer Auto Sky / Dark Glass /
+  High-Contrast.
 
 ### Brug
 
 Åbn `index.html` i en moderne browser — eller brug live-demoen ovenfor.
 Uden internet viser terminalen en rød meddelelse med den nøjagtige fejltekst;
-klimasimulatoren findes kun som eksplicit testtilstand.
+der findes ingen offline-demotilstand — strømmen er altid den rigtige.
 
 ### Datakilder
 
 - Vejr: `api.open-meteo.com/v1/forecast` (tidszone Europe/Madrid)
 - Hav: `marine-api.open-meteo.com/v1/marine`
 - Luftkvalitet: `air-quality-api.open-meteo.com/v1/air-quality`
+- Artsfund: `api.obis.org/v3/checklist` + `api.obis.org/v3/occurrence` (UNESCO OBIS)
 - Kortbaggrund: Esri World Dark Gray Base (uden nøgle)
 
 ---
@@ -388,24 +455,90 @@ klimasimulatoren findes kun som eksplicit testtilstand.
 - **农业与生态监测**：European AQI、PM10/PM2.5、撒哈拉尘埃（calima）、
   橄榄与禾草花粉、ET₀ 与亚热带作物（牛油果、芒果、橄榄）舒适度指数。
 - **气候档案**：12 个月 normals 与预报叠加。
-- **What-If Lab**：风、温度、尘埃、浪高滑块情景测试。
 - **程序化浪声与风声**（Web Audio API），与真实浪高同步。
 - **原生 Android 主屏小组件**：三种尺寸（2×1 紧凑、4×1 信息条、4×2 卡片含
   +3…+12 小时预报），Axarquía 风与阿尔沃兰海温；离线显示最近保存值。
 - **钓鱼页（Benajarafe – Chilches）**：实时咬钩指数与 48 小时图表及 Solunar
-  窗口，10 种目标鱼实时排名，UNESCO OBIS 物种记录（24 小时缓存），
-  安达卢西亚钓鱼规则。
-- 界面支持 **7 种语言（RU/ES/EN/DE/FR/DA/ZH）**，单位 °C·km/h·hPa ↔ °F·节·mmHg，
-  微区 Costa (2 m) / Alto (145 m)，主题 Auto Sky / Dark Glass / High-Contrast。
+  窗口、10 种目标鱼实时排名与安达卢西亚钓鱼规则。
+- **UNESCO OBIS 科学记录**：该区域的物种列表来自开放 OBIS 数据库，保留
+  **原始拉丁学名**（斜体、LTR 孤岛），只保留具体物种（*Species* 级，
+  不含属与科），附记录数与最近观测日期；24 小时缓存，按记录数排序。
+- **单一无伪数据模式**：只用真实 Open-Meteo 数据，绝不用模拟器；徽章与
+  遥测检查器明确显示数据流是实时、部分还是失败。
+- 界面支持 **8 种语言（ES / EN / DE / DA / FR / 中文 / RU / العربية）**，阿拉伯语为完整
+  RTL，canvas、罗盘、图表与数字保持 LTR 孤岛；单位 °C·km/h·hPa ↔ °F·节·mmHg，
+  微区 Costa (2 m) / Loma (50 m) / Alto (145 m)，主题 Auto Sky / Dark Glass /
+  High-Contrast。
 
 ### 运行
 
 在任何现代浏览器中打开 `index.html`——或使用上面的在线演示。
-无网络时终端显示红色通知与确切错误文本；气候模拟器仅作为显式测试模式存在。
+无网络时终端显示红色通知与确切错误文本；没有离线演示模式——数据流始终是真实的。
 
 ### 数据源
 
 - 天气：`api.open-meteo.com/v1/forecast`（时区 Europe/Madrid）
 - 海洋：`marine-api.open-meteo.com/v1/marine`
 - 空气质量：`air-quality-api.open-meteo.com/v1/air-quality`
+- 物种记录：`api.obis.org/v3/checklist` + `api.obis.org/v3/occurrence`（UNESCO OBIS）
 - 地图底图：Esri World Dark Gray Base（无密钥）
+
+---
+
+## AR
+
+**Benajarafe Terminal** هو طرفية أرصاد جوية وبحرية ومناخية مستقلة في ملف واحد
+(`index.html`) لقرية **بيناهارافي** (بلدية فيلث-مالاغا، منطقة أكساركية، مقاطعة مالقة،
+إسبانيا). بدون أطر عمل ولا أدوات بناء ولا CDN: HTML + CSS + JavaScript خالص
+(Canvas 2D، Web Audio API، SVG، Fetch API، LocalStorage).
+
+### المزايا
+
+- **تنبؤ حي من Open-Meteo** (واجهات مفتوحة بدون مفتاح): الأحوال الحالية، 14 يومًا
+  بالساعة وباليوم، شروق وغروب الشمس، مؤشر الأشعة فوق البنفسجية مع وقت التعرض
+  الآمن لأربعة أنواع بشرة.
+- **بحر ألبوراني (Alborán)**: ارتفاع الموج ودوره، الموج الطويل، حرارة سطح البحر،
+  التيارات، راية شاطئ آلية (خضراء/صفراء/حمراء) مع توصيات للسباحة وSUP والكياك
+  وصيد الشاطئ؛ شارة `AVISO COSTERO: MAREJADA EN ALBORÁN` عندما يتجاوز الموج 1.5 م.
+- **كاشف رياح أكساركية محلية**: تيرال (فوهن جاف)، ليفانتي (رطوبة بحرية)،
+  بوتيينتي (نسيم محيطي)، نسيم بحري وسكون — مع مؤشر حمل الحريق/الحرارة.
+- **خريطة السحب والجبهات**: شبكة 3×3 (9 نقاط) في طلب متعدد النقاط واحد بأربعة
+  حقول، تحميل تتابعي بعد الطلبات الرئيسية (تأخير 450 ملّي ثانية)،
+  `referrerPolicy: no-referrer`، ذاكرة تخزين محلية 30 دقيقة، واحتياط نقطة واحدة
+  عند الحدود؛ خلفية Esri Dark Gray، استيفاء خطي ثنائي لحقل السحب، جسيمات الرياح،
+  خط زمني +48 ساعة مع تشغيل، طبقات (كل السحب / المستوى المنخفض / الهطولات)،
+  وخط ساحلي متجهي بدون اتصال.
+- **مراقبة زراعية وبيئية**: European AQI، PM10/PM2.5، غبار الصحراء (كاليما)،
+  حبوب لقاح الزيتون والأعشاب، ET₀ ومؤشر الراحة للمحاصيل شبه الاستوائية
+  (أفوكادو، مانجو، زيتون).
+- **أرشيف مناخي**: متوسطات 12 شهرًا مع تراكب التنبؤ.
+- **صوت أمواج ورياح إجرائي** (Web Audio API) متزامن مع ارتفاع الموج الحقيقي.
+- **قطع أندرويد أصلية على الشاشة الرئيسية**: ثلاثة أحجام (2×1 مضغوط، 4×1 شريط
+  معلومات، 4×2 بطاقة مع تنبؤ +3…+12 ساعة)، رياح أكساركية وحرارة بحر ألبوراني؛
+  بدون اتصال تعرض آخر قيم محفوظة.
+- **تبويب الصيد (بيناهارافي – تشيلتشيس)**: مؤشر ضربات حي مع رسم 48 ساعة ونوافذ
+  سولار، ترتيب لحظي لـ10 أنواع هدف، وقواعد صياد أندلسي.
+- **سجلات علمية UNESCO OBIS**: قائمة أنواع القطاع من قاعدة OBIS المفتوحة بأسمائها
+  **اللاتينية العلمية الأصلية** (مائل، جزيرة LTR)، مفلترة إلى الأنواع الملموسة
+  (رتبة *Species*، بدون أجناس أو عائلات)، مع عدد السجلات وتاريخ آخر رصد؛ ذاكرة
+  24 ساعة، وترتيب حسب عدد السجلات.
+- **وضع بيانات واحد صادق**: بيانات Open-Meteo حقيقية فقط، لا محاكاة أبدًا؛ الشارة
+  ومفتش القياس عن بُعد يوضحان بوضوح إن كان التدفق حيًا أو جزئيًا أو فاشلًا.
+- واجهة بـ**8 لغات (ES / EN / DE / DA / FR / 中文 / RU / العربية)**، والعربية بتخطيط RTL
+  كامل مع جزر LTR للوحة الرسم والبوصلة والرسوم والأرقام؛ الوحدات °C·كم/س·هكتوباسكال ↔
+  °F·عقد·مم زئبق، المناطق الدقيقة Costa (2 م) / Loma (50 م) / Alto (145 م)،
+  السمات Auto Sky / Dark Glass / High-Contrast.
+
+### التشغيل
+
+افتح `index.html` في أي متصفح حديث — أو استخدم العرض الحي أعلاه.
+بدون إنترنت تعرض الطرفية إشعارًا أحمر بنص الخطأ بالضبط؛ لا يوجد وضع عرض بدون
+اتصال — التدفق دائمًا حقيقي.
+
+### مصادر البيانات
+
+- الطقس: `api.open-meteo.com/v1/forecast` (المنطقة الزمنية Europe/Madrid)
+- البحر: `marine-api.open-meteo.com/v1/marine`
+- جودة الهواء: `air-quality-api.open-meteo.com/v1/air-quality`
+- سجلات الأنواع: `api.obis.org/v3/checklist` + `api.obis.org/v3/occurrence` (UNESCO OBIS)
+- خلفية الخريطة: Esri World Dark Gray Base (بدون مفتاح)
