@@ -1,0 +1,30 @@
+#!/usr/bin/expect -f
+# Выполняет удалённую команду на хосте HA OS (zaya@192.168.8.160).
+# Пароль читается из Utsuwa2/Private/ha_ssh_zaya.env в переменную и НЕ печатается.
+# Использование: tools/ha_run.exp 'удалённая команда'
+set timeout 240
+set pwfile "/Volumes/JMicron 2TB/Utsuwa2/Private/ha_ssh_zaya.env"
+set fh [open $pwfile r]
+set content [read $fh]
+close $fh
+set line ""
+foreach l [split $content "\n"] {
+  if {[regexp {^ *(export +)?HA_SSH_PASSWORD=(.*)$} $l -> _ val]} { set line $val; break }
+}
+set pw [string trim $line]
+if {[string length $pw] >= 2} {
+  set q [string index $pw 0]
+  if {($q eq "\"" || $q eq "'") && [string index $pw end] eq $q} {
+    set pw [string range $pw 1 end-1]
+  }
+}
+if {$pw eq ""} { puts "ERR: no password"; exit 2 }
+set cmd [lindex $argv 0]
+spawn ssh -o StrictHostKeyChecking=accept-new zaya@192.168.8.160 $cmd
+expect {
+  -nocase "assword:" { send "$pw\r"; exp_continue }
+  timeout { puts "ERR: timeout waiting"; exit 3 }
+  eof
+}
+catch wait result
+exit [lindex $result 3]
