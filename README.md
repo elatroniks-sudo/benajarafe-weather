@@ -6,12 +6,12 @@
 
 - **EN:** Signed release APK (Capacitor wrapper of the terminal, APK Signature Scheme v2/v3).
   Installs on Android 7.0+; allow "unknown sources" if prompted.
-  The signing key (`release.jks`) is kept locally and deliberately excluded from git —
-  future updates install over the top with the same key.
+  Since v1.0.6 the app is signed with a new key (`release-v2.jks`, kept locally outside
+  git): installations of v1.0.0–v1.0.5 must be uninstalled once before updating.
 - **ES:** APK de release firmado (envoltura Capacitor del terminal, APK Signature Scheme v2/v3).
   Se instala en Android 7.0+; permite «orígenes desconocidos» si se pide.
-  La clave de firma (`release.jks`) se conserva en local y se excluye deliberadamente de git —
-  las actualizaciones futuras se instalan encima con la misma clave.
+  Desde v1.0.6 la app está firmada con una clave nueva (`release-v2.jks`, conservada en
+  local fuera de git): las instalaciones v1.0.0–v1.0.5 deben desinstalarse una vez antes de actualizar.
 
 [🟢 Live demo · Demo en vivo](https://elatroniks-sudo.github.io/benajarafe-weather/)
 
