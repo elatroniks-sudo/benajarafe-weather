@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="auto">
+<html lang="es" data-theme="auto">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -378,9 +378,9 @@ body.sandbox-active .sandbox-flag{display:inline-block;}
         <button type="button" id="unitImperial" aria-pressed="false"><span data-i18n="units.imperial">°F·уз</span></button>
       </div>
       <div class="seg seg-lang" role="group" aria-label="Язык / Language">
-        <button type="button" data-lang="ru" aria-pressed="true">RU</button>
-        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+        <button type="button" data-lang="es" aria-pressed="true">ES</button>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="ru" aria-pressed="false">RU</button>
         <button type="button" data-lang="de" aria-pressed="false">DE</button>
         <button type="button" data-lang="fr" aria-pressed="false">FR</button>
         <button type="button" data-lang="da" aria-pressed="false">DA</button>
@@ -931,7 +931,21 @@ ru: {
   'fish.loc.chilches':'Чилчес · скалы и смешанное дно','fish.loc.chilches.desc':'Прибрежные рифы, камни и песчаные прогалины: приоритет sargo, lubina, mojarra, pargo.',
   'fish.loc.bena':'Бенахарафе · пляж и косы','fish.loc.bena.desc':'Протяжённый песчано-галечный серфкастинг и устье ручья: herrera, dorada, baila, lenguado, jurel.',
   'fish.bite':'Живой индекс клёва','fish.best':'Лучшие часы для выхода на берег',
-  'fish.solunar':'Solunar-окна (сегодня)','fish.solMajor':'Major','fish.solMinor':'Minor','fish.solNone':'нет выраженных окон',
+  'fish.solunar':'Solunar-окна (сегодня)','fish.solMajor':'Главный пик (Major)','fish.solMinor':'Малый пик (Minor)','fish.solNone':'нет выраженных окон',
+  /* наживки и приманки (14 позиций) */
+  'fish.bait.tita':'Червь-сипункулид тита (Tita)','fish.bait.americano':'Кровавый червь американо (Americano)',
+  'fish.bait.coreano':'Морской червь нереида (Coreano)','fish.bait.catalana':'Пескожил / каталонский червь (Lombriz catalana)',
+  'fish.bait.navaja':'Морской черенок (Navaja / Muergo)','fish.bait.mejillon':'Мидия (Mejillón)',
+  'fish.bait.calamar':'Полоски кальмара / каракатицы (Calamar / Sepia)','fish.bait.sardina':'Сардина / анчоус (Sardina / Boquerón)',
+  'fish.bait.langostino':'Креветка (Langostino / Camarón)','fish.bait.cangrejo':'Краб (Cangrejo)',
+  'fish.bait.masilla':'Рыболовная паста / хлеб (Masilla)','fish.bait.senuelo':'Поверхностный воблер (Señuelo paseante)',
+  'fish.bait.vinilo':'Силикон / микро-джиг (Vinilo / Micro-jig)','fish.bait.plumas':'Ставка с перьями / самодур (Plumas / Sabiki)',
+  /* техники ловли */
+  'fish.tech.surf':'Серфкастинг / дальний заброс (Surfcasting)','fish.tech.spin':'Спиннинг (Spinning)',
+  'fish.tech.spinlig':'Лёгкий спиннинг (Spinning ligero)','fish.tech.fondo':'Лёгкая донка (Fondo ligero)',
+  'fish.tech.corcheo':'Морской поплавок (Corcheo)',
+  /* ориентир размера байлы */
+  'fish.minNote.baila':'(как Lubina) — в Средиземном море отдельного лимита нет; 25 см — ориентир, чтобы не путать с молодью лаврака',
   'fish.species':'Кого больше шансов поймать сейчас','fish.prob':'шанс','fish.tech':'Техника','fish.bait':'Наживки','fish.min':'Мин. размер','fish.cm':'см',
   'fish.obis':'Научные фиксации OBIS (море Альборан, сектор Чилчес–Бенахарафе)','fish.obis.hint':'Открытая база ЮНЕСКО, кэш 24 ч; при отсутствии сети — резервный список.',
   'fish.obis.fallback':'резервный список видов','fish.obis.date':'запись',
@@ -1044,6 +1058,20 @@ es: {
   'fish.loc.bena':'Benajarafe · playa y barras','fish.loc.bena.desc':'Surfcasting largo y desembocadura del arroyo: herrera, dorada, baila, lenguado, jurel.',
   'fish.bite':'Índice de picada en vivo','fish.best':'Mejores horas para salir',
   'fish.solunar':'Ventanas solunares (hoy)','fish.solMajor':'Major','fish.solMinor':'Minor','fish.solNone':'sin ventanas marcadas',
+  /* cebos y señuelos (14 posiciones) */
+  'fish.bait.tita':'Tita','fish.bait.americano':'Gusano americano',
+  'fish.bait.coreano':'Gusano coreano','fish.bait.catalana':'Lombriz catalana',
+  'fish.bait.navaja':'Navaja / Muergo','fish.bait.mejillon':'Mejillón',
+  'fish.bait.calamar':'Calamar / Sepia','fish.bait.sardina':'Sardina / Boquerón',
+  'fish.bait.langostino':'Langostino / Camarón','fish.bait.cangrejo':'Cangrejo',
+  'fish.bait.masilla':'Masilla / Pan','fish.bait.senuelo':'Señuelo paseante',
+  'fish.bait.vinilo':'Vinilo / Micro-jig','fish.bait.plumas':'Plumas / Sabiki',
+  /* técnicas de pesca */
+  'fish.tech.surf':'Surfcasting','fish.tech.spin':'Spinning',
+  'fish.tech.spinlig':'Spinning ligero','fish.tech.fondo':'Fondo ligero',
+  'fish.tech.corcheo':'Corcheo',
+  /* orientador de talla para baila */
+  'fish.minNote.baila':'(como Lubina) — en el Mediterráneo no hay límite propio; 25 cm evita confundirla con juveniles',
   'fish.species':'Más probables de pillar ahora','fish.prob':'prob.','fish.tech':'Técnica','fish.bait':'Cebos','fish.min':'Talla mínima','fish.cm':'cm',
   'fish.obis':'Registros científicos OBIS (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Base abierta UNESCO, caché 24 h; sin red, lista de reserva.',
   'fish.obis.fallback':'lista de reserva de especies','fish.obis.date':'registro',
@@ -1155,7 +1183,21 @@ en: {
   'fish.loc.chilches':'Chilches · rocks & mixed bottom','fish.loc.chilches.desc':'Coastal reefs, rocks and sandy gaps: sargo, lubina, mojarra, pargo prioritised.',
   'fish.loc.bena':'Benajarafe · beach & sandbars','fish.loc.bena.desc':'Long sandy-pebble surfcasting and the creek mouth: herrera, dorada, baila, lenguado, jurel.',
   'fish.bite':'Live bite index','fish.best':'Best hours to head out',
-  'fish.solunar':'Solunar windows (today)','fish.solMajor':'Major','fish.solMinor':'Minor','fish.solNone':'no marked windows',
+  'fish.solunar':'Solunar windows (today)','fish.solMajor':'Major peak','fish.solMinor':'Minor peak','fish.solNone':'no marked windows',
+  /* baits and lures (14 items) */
+  'fish.bait.tita':'Peanut worm (Tita)','fish.bait.americano':'Bloodworm (Americano)',
+  'fish.bait.coreano':'Ragworm (Coreano)','fish.bait.catalana':'Sandworm (Lombriz catalana)',
+  'fish.bait.navaja':'Razor clam (Navaja)','fish.bait.mejillon':'Mussel (Mejillón)',
+  'fish.bait.calamar':'Squid / Cuttlefish strips (Calamar / Sepia)','fish.bait.sardina':'Sardine / Anchovy (Sardina)',
+  'fish.bait.langostino':'Prawn / Shrimp (Langostino)','fish.bait.cangrejo':'Crab (Cangrejo)',
+  'fish.bait.masilla':'Dough paste / Bread (Masilla)','fish.bait.senuelo':'Topwater walker lure (Señuelo paseante)',
+  'fish.bait.vinilo':'Soft plastic / Micro-jig','fish.bait.plumas':'Feather rig (Sabiki)',
+  /* fishing techniques */
+  'fish.tech.surf':'Surfcasting','fish.tech.spin':'Spinning',
+  'fish.tech.spinlig':'Light spinning (Spinning ligero)','fish.tech.fondo':'Light bottom fishing (Fondo ligero)',
+  'fish.tech.corcheo':'Sea float fishing (Corcheo)',
+  /* size guide for baila */
+  'fish.minNote.baila':'(same as Lubina) — the Mediterranean has no separate limit; 25 cm avoids confusion with juveniles',
   'fish.species':'Most likely to catch now','fish.prob':'chance','fish.tech':'Technique','fish.bait':'Baits','fish.min':'Min. size','fish.cm':'cm',
   'fish.obis':'Scientific OBIS records (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Open UNESCO database, 24 h cache; offline fallback list.',
   'fish.obis.fallback':'fallback species list','fish.obis.date':'record',
@@ -1267,7 +1309,21 @@ de: {
   'fish.loc.chilches':'Chilches · Felsen & gemischter Grund','fish.loc.chilches.desc':'Riffe, Felsen und Sandbuchten: sargo, lubina, mojarra, pargo stehen im Vordergrund.',
   'fish.loc.bena':'Benajarafe · Strand & Sandbänke','fish.loc.bena.desc':'Langer Surfcasting-Strand und Bachmündung: herrera, dorada, baila, lenguado, jurel.',
   'fish.bite':'Live-Bissindex','fish.best':'Beste Stunden für den Ausflug',
-  'fish.solunar':'Solunar-Fenster (heute)','fish.solMajor':'Major','fish.solMinor':'Minor','fish.solNone':'keine markanten Fenster',
+  'fish.solunar':'Solunar-Fenster (heute)','fish.solMajor':'Hauptphase (Major)','fish.solMinor':'Nebenphase (Minor)','fish.solNone':'keine markanten Fenster',
+  /* Köder und Lockstoffe (14 Positionen) */
+  'fish.bait.tita':'Spritzwurm (Tita)','fish.bait.americano':'Amerikanischer Blutwurm (Americano)',
+  'fish.bait.coreano':'Seeringelwurm (Coreano)','fish.bait.catalana':'Wattwurm (Lombriz catalana)',
+  'fish.bait.navaja':'Schwertmuschel (Navaja)','fish.bait.mejillon':'Miesmuschel (Mejillón)',
+  'fish.bait.calamar':'Tintenfisch-Streifen (Calamar / Sepia)','fish.bait.sardina':'Sardine / Sardelle (Sardina)',
+  'fish.bait.langostino':'Garnele (Langostino)','fish.bait.cangrejo':'Krabbe (Cangrejo)',
+  'fish.bait.masilla':'Angel-Teig / Brot (Masilla)','fish.bait.senuelo':'Oberflächenwobbler (Señuelo paseante)',
+  'fish.bait.vinilo':'Gummifisch / Micro-Jig','fish.bait.plumas':'Paternoster / Federvorfach (Sabiki)',
+  /* Angelmethoden */
+  'fish.tech.surf':'Brandungsangeln (Surfcasting)','fish.tech.spin':'Spinning',
+  'fish.tech.spinlig':'Leichtspinning (Spinning ligero)','fish.tech.fondo':'Leichtes Grundangeln (Fondo ligero)',
+  'fish.tech.corcheo':'Meeres-Posenfischen (Corcheo)',
+  /* Größen-Orientierung für Baila */
+  'fish.minNote.baila':'(wie Lubina) — im Mittelmeer gibt es kein eigenes Limit; 25 cm vermeiden die Verwechslung mit Jungfischen',
   'fish.species':'Wahrscheinlichster Fang jetzt','fish.prob':'Chance','fish.tech':'Methode','fish.bait':'Köder','fish.min':'Min.-maß','fish.cm':'cm',
   'fish.obis':'Wissenschaftliche OBIS-Funde (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Offene UNESCO-Datenbank, 24 h Cache; Offline-Ersatzliste.',
   'fish.obis.fallback':'Ersatzliste der Arten','fish.obis.date':'Fund',
@@ -1379,7 +1435,21 @@ fr: {
   'fish.loc.chilches':'Chilches · rochers & fond mixte','fish.loc.chilches.desc':'Récifs, rochers et trouées de sable : sargo, lubina, mojarra, pargo en priorité.',
   'fish.loc.bena':'Benajarafe · plage & barres','fish.loc.bena.desc':'Surfcasting long et embouchure du ruisseau : herrera, dorada, baila, lenguado, jurel.',
   'fish.bite':'Indice de touche en direct','fish.best':'Meilleures heures pour sortir',
-  'fish.solunar':'Fenêtres solunaires (aujourd’hui)','fish.solMajor':'Major','fish.solMinor':'Minor','fish.solNone':'aucune fenêtre marquée',
+  'fish.solunar':'Fenêtres solunaires (aujourd’hui)','fish.solMajor':'Pic majeur (Major)','fish.solMinor':'Pic mineur (Minor)','fish.solNone':'aucune fenêtre marquée',
+  /* appâts et leurres (14 positions) */
+  'fish.bait.tita':'Ver tita (Tita)','fish.bait.americano':'Ver américain (Americano)',
+  'fish.bait.coreano':'Néréis / Ver coréen (Coreano)','fish.bait.catalana':'Arénicole / Ver de sable (Lombriz catalana)',
+  'fish.bait.navaja':'Couteau de mer (Navaja)','fish.bait.mejillon':'Moule (Mejillón)',
+  'fish.bait.calamar':'Lanières de calmar / seiche (Calamar / Sepia)','fish.bait.sardina':'Sardine / Anchois (Sardina)',
+  'fish.bait.langostino':'Crevette (Langostino)','fish.bait.cangrejo':'Crabe (Cangrejo)',
+  'fish.bait.masilla':'Pâte / Pain (Masilla)','fish.bait.senuelo':'Leurre de surface (Señuelo paseante)',
+  'fish.bait.vinilo':'Leurre souple / Micro-jig','fish.bait.plumas':'Mitraillette à plumes (Sabiki)',
+  /* techniques de pêche */
+  'fish.tech.surf':'Surfcasting','fish.tech.spin':'Spinning',
+  'fish.tech.spinlig':'Spinning léger (Spinning ligero)','fish.tech.fondo':'Pêche de fond légère (Fondo ligero)',
+  'fish.tech.corcheo':'Pêche au bouchon (Corcheo)',
+  /* repère de taille pour baila */
+  'fish.minNote.baila':'(comme Lubina) — pas de limite propre en Méditerranée ; 25 cm évite la confusion avec les juvéniles',
   'fish.species':'Les plus probables à prendre maintenant','fish.prob':'chance','fish.tech':'Technique','fish.bait':'Appâts','fish.min':'Taille min.','fish.cm':'cm',
   'fish.obis':'Observations scientifiques OBIS (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Base ouverte UNESCO, cache 24 h ; liste de secours hors ligne.',
   'fish.obis.fallback':'Liste de secours des espèces','fish.obis.date':'observation',
@@ -1491,7 +1561,21 @@ da: {
   'fish.loc.chilches':'Chilches · klipper & blandede bunde','fish.loc.chilches.desc':'Rev, sten og sandpassager: sargo, lubina, mojarra, pargo i fokus.',
   'fish.loc.bena':'Benajarafe · strand & banker','fish.loc.bena.desc':'Lang surfcasting-strand og åmunding: herrera, dorada, baila, lenguado, jurel.',
   'fish.bite':'Live-bideindeks','fish.best':'Bedste timer at gå ud',
-  'fish.solunar':'Soluar-vinduer (i dag)','fish.solMajor':'Major','fish.solMinor':'Minor','fish.solNone':'ingen markerede vinduer',
+  'fish.solunar':'Soluar-vinduer (i dag)','fish.solMajor':'Hovedperiode (Major)','fish.solMinor':'Biperiode (Minor)','fish.solNone':'ingen markerede vinduer',
+  /* agne og lockemidler (14 positioner) */
+  'fish.bait.tita':'Pølseorm tita (Tita)','fish.bait.americano':'Blodorm (Americano)',
+  'fish.bait.coreano':'Børsteorm (Coreano)','fish.bait.catalana':'Sandorm (Lombriz catalana)',
+  'fish.bait.navaja':'Knivmusling (Navaja)','fish.bait.mejillon':'Blåmusling (Mejillón)',
+  'fish.bait.calamar':'Blækspruttestrimler (Calamar / Sepia)','fish.bait.sardina':'Sardin / Ansjos (Sardina)',
+  'fish.bait.langostino':'Reje (Langostino)','fish.bait.cangrejo':'Krabbe (Cangrejo)',
+  'fish.bait.masilla':'Dej / Brød (Masilla)','fish.bait.senuelo':'Overfladewabler (Señuelo paseante)',
+  'fish.bait.vinilo':'Gummiagn / Micro-jig','fish.bait.plumas':'Sildeforfang / Sabiki',
+  /* fisketeunikker */
+  'fish.tech.surf':'Surfcasting','fish.tech.spin':'Spinning',
+  'fish.tech.spinlig':'Let spinning (Spinning ligero)','fish.tech.fondo':'Let bundfiskeri (Fondo ligero)',
+  'fish.tech.corcheo':'Flådfiskeri (Corcheo)',
+  /* størrelses-orientering for baila */
+  'fish.minNote.baila':'(som Lubina) — Middelhavet har ikke et eget loft; 25 cm undgår forveksling med unge fisk',
   'fish.species':'Mest sandsynligt at fange nu','fish.prob':'chance','fish.tech':'Teknik','fish.bait':'Agn','fish.min':'Min. størrelse','fish.cm':'cm',
   'fish.obis':'Videnskabelige OBIS-fund (Alborán, Chilches–Benajarafe)','fish.obis.hint':'Åben UNESCO-database, 24 t cache; reserve liste offline.',
   'fish.obis.fallback':'Reserve liste over arter','fish.obis.date':'fund',
@@ -1603,7 +1687,21 @@ zh: {
   'fish.loc.chilches':'奇尔切斯 · 礁石与混合底','fish.loc.chilches.desc':'近岸礁石、乱石与沙质缺口：优先 sargo、lubina、mojarra、pargo。',
   'fish.loc.bena':'贝纳哈拉费 · 海滩与沙嘴','fish.loc.bena.desc':'绵长沙砾 surfcasting 与溪口：herrera、dorada、baila、lenguado、jurel。',
   'fish.bite':'实时咬口指数','fish.best':'最佳出钓时段',
-  'fish.solunar':'钓鱼窗口（今天）','fish.solMajor':'Major','fish.solMinor':'Minor','fish.solNone':'无明显窗口',
+  'fish.solunar':'钓鱼窗口（今天）','fish.solMajor':'主高峰 (Major)','fish.solMinor':'次高峰 (Minor)','fish.solNone':'无明显窗口',
+  /* 饵料与拟饵（14 种） */
+  'fish.bait.tita':'沙虫/方格星虫 (Tita)','fish.bait.americano':'美洲血虫 (Americano)',
+  'fish.bait.coreano':'沙蚕/海蜈蚣 (Coreano)','fish.bait.catalana':'海沙虫 (Lombriz catalana)',
+  'fish.bait.navaja':'蛏子 (Navaja)','fish.bait.mejillon':'青口贝/贻贝 (Mejillón)',
+  'fish.bait.calamar':'鱿鱼/墨鱼条 (Calamar / Sepia)','fish.bait.sardina':'沙丁鱼/凤尾鱼 (Sardina)',
+  'fish.bait.langostino':'海虾 (Langostino)','fish.bait.cangrejo':'螃蟹 (Cangrejo)',
+  'fish.bait.masilla':'面饵/鱼饵膏 (Masilla)','fish.bait.senuelo':'水面系路亚饵 (Señuelo paseante)',
+  'fish.bait.vinilo':'软虫/微物铁板 (Vinilo / Micro-jig)','fish.bait.plumas':'串钩拟饵/毛钩 (Plumas / Sabiki)',
+  /* 钓法 */
+  'fish.tech.surf':'远投底钓 (Surfcasting)','fish.tech.spin':'路亚抛投 (Spinning)',
+  'fish.tech.spinlig':'轻路亚 (Spinning ligero)','fish.tech.fondo':'轻型底钓 (Fondo ligero)',
+  'fish.tech.corcheo':'海钓浮漂 (Corcheo)',
+  /* 巴伊拉尺寸参考 */
+  'fish.minNote.baila':'(同 Lubina) — 地中海没有单独限制；25 厘米可避免与幼鱼混淆',
   'fish.species':'当前最可能钓获','fish.prob':'概率','fish.tech':'技法','fish.bait':'饵料','fish.min':'最小尺寸','fish.cm':'厘米',
   'fish.obis':'OBIS 科学记录（阿尔沃兰海，奇尔切斯–贝纳哈拉费）','fish.obis.hint':'联合国公开数据库，缓存 24 小时；离线时使用备用列表。',
   'fish.obis.fallback':'备用物种列表','fish.obis.date':'记录',
@@ -1630,7 +1728,7 @@ function wmoText(code) {
    2. СОСТОЯНИЕ И ПЕРСИСТЕНТНОСТЬ
    ============================================================ */
 const state = {
-  lang: 'ru', units: 'metric', zone: 'costa', theme: 'auto', tab: 'current',
+  lang: 'es', units: 'metric', zone: 'costa', theme: 'auto', tab: 'current',
   source: 'sim', forcedSim: false, soundOn: false,
   data: null, nowIdx: 0,
   telemetry: { weather: null, marine: null, air: null },
@@ -3562,44 +3660,47 @@ const FISH_SPECIES = [
   { id: 'aurata', lat: 'Sparus aurata', es: 'Dorada', min: 20, temp: [14, 24], wave: [0.2, 1.2], time: 'dawn', bottom: 'rock',
     months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
     names: { ru: 'Дорада', es: 'Dorada', en: 'Golden bream', de: 'Goldbrasse', fr: 'Dorade royale', da: 'Guldbrasen', zh: '金头鲷' },
-    tech: ['Surfcasting', 'Spinning'], bait: ['Tita', 'Lombriz Catalana', 'Americano'] },
+    tech: ['surf', 'spin'], bait: ['tita', 'catalana', 'americano'] },
   { id: 'labrax', lat: 'Dicentrarchus labrax', es: 'Lubina / róbalo', min: 25, temp: [12, 22], wave: [0.3, 1.5], time: 'dusk', bottom: 'both',
     months: [1, 2, 3, 4, 9, 10, 11, 12],
     names: { ru: 'Лаврак / сибас', es: 'Lubina / róbalo', en: 'European seabass', de: 'Seebarsch', fr: 'Bar (loup de mer)', da: 'Havbars', zh: '欧洲海鲈' },
-    tech: ['Spinning', 'Fondo ligero'], bait: ['Señuelo paseante', 'Americano', 'Cangrejo'] },
+    tech: ['spin', 'fondo'], bait: ['senuelo', 'americano', 'cangrejo'] },
   { id: 'mormyrus', lat: 'Lithognathus mormyrus', es: 'Herrera / mabra', min: 20, temp: [15, 24], wave: [0.2, 0.9], time: 'dawn', bottom: 'sand',
     months: [4, 5, 6, 7, 8, 9, 10],
     names: { ru: 'Землерой / эррера', es: 'Herrera / mabra', en: 'Striped seabream', de: 'Marmorbrasse', fr: 'Marbre', da: 'Stribet blanketsten', zh: '纹羊鲷' },
-    tech: ['Surfcasting', 'Fondo ligero'], bait: ['Tita', 'Lombriz Catalana'] },
+    tech: ['surf', 'fondo'], bait: ['tita', 'catalana'] },
   { id: 'sargus', lat: 'Diplodus sargus', es: 'Sargo', min: 23, temp: [15, 25], wave: [0.2, 1.0], time: 'day', bottom: 'rock',
     months: [3, 4, 5, 6, 7, 8, 9, 10, 11],
     names: { ru: 'Белый сарго', es: 'Sargo', en: 'White seabream', de: 'Geißbrasse', fr: 'Sar', da: 'Sorthale', zh: '白斑笛鲷' },
-    tech: ['Corcheo'], bait: ['Cangrejo', 'Americano', 'Tita'] },
-  { id: 'punctatus', lat: 'Dicentrarchus punctatus', es: 'Baila', min: null, temp: [13, 23], wave: [0.3, 1.3], time: 'dusk', bottom: 'sand',
+    tech: ['corcheo'], bait: ['cangrejo', 'americano', 'tita'] },
+  { id: 'punctatus', lat: 'Dicentrarchus punctatus', es: 'Baila', min: 25, minNote: 'fish.minNote.baila', temp: [13, 23], wave: [0.3, 1.3], time: 'dusk', bottom: 'sand',
     months: [1, 2, 3, 9, 10, 11, 12],
     names: { ru: 'Пятнистый лаврак / байла', es: 'Baila', en: 'Spotted seabass', de: 'Gefleckter Seebarsch', fr: 'Bar tacheté', da: 'Plettet bars', zh: '斑笛鲷' },
-    tech: ['Spinning', 'Surfcasting'], bait: ['Señuelo paseante', 'Langostino'] },
+    tech: ['spin', 'surf'], bait: ['senuelo', 'langostino'] },
   { id: 'vulgaris', lat: 'Diplodus vulgaris', es: 'Mojarra', min: 18, temp: [15, 25], wave: [0.2, 1.0], time: 'day', bottom: 'rock',
     months: [3, 4, 5, 6, 7, 8, 9, 10, 11],
     names: { ru: 'Обыкновенный карась / мохарра', es: 'Mojarra', en: 'Common two-banded seabream', de: 'Zweiband-Brasse', fr: 'Sar à tête noire', da: 'Havrude', zh: '二带笛鲷' },
-    tech: ['Corcheo'], bait: ['Tita', 'Cangrejo'] },
+    tech: ['corcheo'], bait: ['tita', 'cangrejo'] },
   { id: 'trachurus', lat: 'Trachurus trachurus', es: 'Jurel', min: 15, temp: [14, 22], wave: [0.4, 1.6], time: 'day', bottom: 'both',
     months: [5, 6, 7, 8, 9, 10, 11],
     names: { ru: 'Ставрида', es: 'Jurel', en: 'Atlantic horse mackerel', de: 'Stöcker (Makrele)', fr: 'Chinchard commun', da: 'Hestemakrel', zh: '竹筴鱼' },
-    tech: ['Fondo ligero'], bait: ['Langostino', 'Americano'] },
+    tech: ['spinlig', 'plumas', 'corcheo'], bait: ['plumas', 'vinilo', 'sardina', 'langostino'] },
   { id: 'scombrus', lat: 'Scomber scombrus', es: 'Caballa', min: 18, temp: [12, 19], wave: [0.5, 1.8], time: 'day', bottom: 'both',
     months: [1, 2, 3, 4, 10, 11, 12],
     names: { ru: 'Скумбрия', es: 'Caballa', en: 'Atlantic mackerel', de: 'Makrele', fr: 'Maquereau commun', da: 'Makrel', zh: '大西洋鲭' },
-    tech: ['Fondo ligero', 'Spinning'], bait: ['Señuelo paseante', 'Langostino'] },
+    tech: ['spinlig', 'plumas', 'corcheo'], bait: ['plumas', 'vinilo', 'sardina', 'langostino'] },
   { id: 'solea', lat: 'Solea solea', es: 'Lenguado', min: 20, temp: [12, 22], wave: [0.2, 1.0], time: 'dusk', bottom: 'sand',
     months: [9, 10, 11, 12, 1, 2, 3],
     names: { ru: 'Морской язык / камбала', es: 'Lenguado', en: 'Dover sole', de: 'Seezunge', fr: 'Sole', da: 'Tunge', zh: '欧洲鳎' },
-    tech: ['Fondo ligero'], bait: ['Langostino', 'Cangrejo'] },
+    tech: ['fondo'], bait: ['navaja', 'calamar', 'langostino', 'cangrejo'] },
   { id: 'pagrus', lat: 'Pagrus pagrus', es: 'Pargo', min: 18, temp: [15, 24], wave: [0.3, 1.3], time: 'dawn', bottom: 'rock',
     months: [4, 5, 6, 7, 8, 9, 10, 11],
     names: { ru: 'Красный пагр', es: 'Pargo', en: 'Red porgy', de: 'Gemeine Meerbrasse', fr: 'Pagre rouge', da: 'Almindelig blanketen', zh: '红笛鲷' },
-    tech: ['Spinning', 'Corcheo'], bait: ['Cangrejo', 'Americano', 'Langostino'] }
+    tech: ['spin', 'corcheo'], bait: ['navaja', 'calamar', 'cangrejo', 'americano', 'langostino'] }
 ];
+/* техники ловли — ключи i18n; plumas/sabiki берётся из словаря наживок */
+const FISH_TECH = { surf: 'fish.tech.surf', spin: 'fish.tech.spin', spinlig: 'fish.tech.spinlig',
+  fondo: 'fish.tech.fondo', corcheo: 'fish.tech.corcheo', plumas: 'fish.bait.plumas' };
 /* Открытая база ЮНЕСКО OBIS, сектор Чилчес–Бенахарафе; кэш 24 ч */
 const OBIS_URL = 'https://api.obis.org/v3/occurrence?geometry=POLYGON((-4.24%2036.70,-4.16%2036.70,-4.16%2036.73,-4.24%2036.73,-4.24%2036.70))&size=30';
 const OBIS_CACHE_KEY = 'bj_obis_v1';
@@ -3794,9 +3895,9 @@ function renderFishing() {
       '<div class="row" style="justify-content:space-between"><b>' + (sp.names[state.lang] || sp.names.es) + '</b>' +
       '<span class="pill ' + (prob >= 60 ? 'ok' : prob >= 35 ? 'warn' : '') + '">' + t('fish.prob') + ' ' + prob + '%</span></div>' +
       '<div class="sub" style="font-style:italic">' + sp.es + ' · ' + sp.lat + '</div>' +
-      '<div class="stat"><span>' + t('fish.tech') + '</span><b>' + sp.tech.join(', ') + '</b></div>' +
-      '<div class="stat"><span>' + t('fish.bait') + '</span><b>' + sp.bait.join(', ') + '</b></div>' +
-      '<div class="stat"><span>' + t('fish.min') + '</span><b>' + (sp.min != null ? sp.min + ' ' + t('fish.cm') : '—') + '</b></div>' +
+      '<div class="stat"><span>' + t('fish.tech') + '</span><b>' + sp.tech.map(k => t(FISH_TECH[k])).join(', ') + '</b></div>' +
+      '<div class="stat"><span>' + t('fish.bait') + '</span><b>' + sp.bait.map(k => t('fish.bait.' + k)).join(', ') + '</b></div>' +
+      '<div class="stat"><span>' + t('fish.min') + '</span><b>' + (sp.min != null ? sp.min + ' ' + t('fish.cm') + (sp.minNote ? ' ' + t(sp.minNote) : '') : '—') + '</b></div>' +
     '</div>').join('') : '<p class="sub">' + t('chart.noData') + '</p>';
   const ob = $('#fishObis');
   if (state.obis && state.obis.length) {
