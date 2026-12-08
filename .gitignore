@@ -1,10 +1,13 @@
-# Секреты и ключи — никогда в публичный репозиторий
+# Секреты и ключи подписи — никогда в публичный репозиторий
 .env
 .env.*
 *.key
 *.pem
 *.p12
 *.pfx
+*.jks
+*.keystore
+release.jks
 *.credentials
 secrets.*
 
@@ -25,4 +28,18 @@ desktop.ini
 out/
 *.log
 __pycache__/
+
+# Node и Capacitor
 node_modules/
+www/
+android/app/build/
+android/build/
+android/.gradle/
+android/app/src/main/assets/public/
+android/local.properties
+
+# Сборочные артефакты Android
+*.apk
+*.aab
+*.apks
+*.bundle

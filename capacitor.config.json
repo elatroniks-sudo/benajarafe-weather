@@ -1,0 +1,12 @@
+{
+  "appId": "es.benajarafe.weather",
+  "appName": "Benajarafe Weather",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

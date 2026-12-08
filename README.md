@@ -1,5 +1,18 @@
 # Benajarafe Weather Station · Метеостанция Бенахарафе
 
+## 📱 Скачать для Android (.apk) / Download for Android (.apk)
+
+**[⬇️ benajarafe-weather-v1.0.0.apk — прямая ссылка / direct download link](https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.0.apk)**
+
+- **RU:** Подписанный релизный APK (Capacitor-обёртка терминала, подпись APK Signature Scheme v2/v3).
+  Устанавливается на Android 7.0+; при установке может потребоваться разрешение «из неизвестных источников».
+  Приватный ключ подписи (`release.jks`) хранится локально и намеренно не попадает в git —
+  будущие обновления ставятся поверх тем же ключом.
+- **EN:** Signed release APK (Capacitor wrapper of the terminal, APK Signature Scheme v2/v3).
+  Installs on Android 7.0+; allow "unknown sources" if prompted.
+  The signing key (`release.jks`) is kept locally and deliberately excluded from git —
+  future updates install over the top with the same key.
+
 [🟢 Live demo / Живая демо-версия](https://elatroniks-sudo.github.io/benajarafe-weather/)
 
 ---
