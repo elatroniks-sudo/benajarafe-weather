@@ -120,6 +120,31 @@ html[data-theme="hc"] .tabs button[aria-selected="true"]{color:#000; border-colo
 .grid{display:grid; gap:var(--gap); grid-template-columns:repeat(auto-fit,minmax(300px,1fr));}
 .grid .wide{grid-column:1/-1;}
 @media(min-width:1000px){ .grid .half{grid-column:span 1;} .grid .hero{grid-column:span 2;} }
+/* v1.0.14: ровные ряды плиток на десктопе и планшетах, без пустых дыр справа.
+   641–999 px (планшеты): две колонки, барометр и VPD в одном ряду — VPD справа.
+   1000–1293 px (3 колонки): карта облаков на всю ширину, под ней УФ + барометр + VPD
+   (VPD справа); герой и компас сверху.
+   >=1294 px (4 колонки): герой(2) + компас + УФ, ниже облака(2) + барометр + VPD справа. */
+@media(min-width:641px) and (max-width:999px){
+  #panel-current .grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  #panel-current .card.wide{grid-column:auto;}
+}
+@media(min-width:1000px) and (max-width:1293px){
+  #panel-current #cloudCard{grid-column:1/-1;}
+  #panel-current .card.wide{grid-column:auto;}
+  /* порядок: герой + компас | облака на всю ширину | УФ + барометр + VPD справа */
+  #panel-current .card:nth-child(1){order:1;}
+  #panel-current .card:nth-child(2){order:2;}
+  #panel-current .card:nth-child(4){order:3;}
+  #panel-current .card:nth-child(3){order:4;}
+  #panel-current .card:nth-child(5){order:5;}
+  #panel-current .card:nth-child(6){order:6;}
+}
+@media(min-width:1294px){
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr));}
+  #panel-current #cloudCard{grid-column:span 2;}
+  #panel-current .card.wide{grid-column:auto;}
+}
 .card{
   background:var(--glass); border:1px solid var(--border); border-radius:var(--radius);
   padding:16px; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
