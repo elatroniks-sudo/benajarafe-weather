@@ -1,0 +1,28 @@
+# Секреты и ключи — никогда в публичный репозиторий
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*.credentials
+secrets.*
+
+# Системные файлы
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Редакторы и IDE
+.idea/
+.vscode/
+*.swp
+
+# Конфиги и кэш харнеса / агентов
+.mimosa/
+.video_agent/
+.zcode/
+out/
+*.log
+__pycache__/
+node_modules/

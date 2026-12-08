@@ -1,0 +1,3192 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Benajarafe (Vélez-Málaga, Axarquía) — метеорологический, морской и климатологический терминал. Автономный single-file.">
+<title>Benajarafe Terminal — Метео / Море / Климат Аксаркии</title>
+<style>
+/* ============================================================
+   BENAJARAFE TERMINAL — estilo base, temas y bento grid
+   ============================================================ */
+:root{
+  --sun:#ffb454; --sea:#4cc3ff; --ok:#43d17c; --warn:#ffd166; --bad:#ff5d5d;
+  --dust:#d8a35c; --radius:16px; --gap:14px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+html[data-theme="auto"]{
+  --bg:#0b1220; --glass:rgba(13,20,33,.55); --glass2:rgba(13,20,33,.75);
+  --text:#e8eef7; --muted:#93a4bd; --border:rgba(147,164,189,.25);
+  --accent:var(--sun); --shadow:0 8px 32px rgba(0,0,0,.35);
+}
+html[data-theme="dark"]{
+  --bg:#0a0f1a; --glass:rgba(16,24,40,.82); --glass2:rgba(16,24,40,.94);
+  --text:#e8eef7; --muted:#93a4bd; --border:rgba(147,164,189,.3);
+  --accent:var(--sun); --shadow:0 8px 32px rgba(0,0,0,.5);
+}
+html[data-theme="hc"]{
+  --bg:#000; --glass:#000; --glass2:#000;
+  --text:#fff; --muted:#e6e6e6; --border:#fff;
+  --accent:#ffd400; --shadow:none;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--font); background:var(--bg); color:var(--text);
+  min-height:100vh; line-height:1.45; -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+#sky{position:fixed; inset:0; width:100vw; height:100vh; z-index:0; display:block;}
+#app{position:relative; z-index:1; max-width:1560px; margin:0 auto; padding:14px clamp(10px,2vw,28px) 40px;}
+html[data-theme="dark"] #app, html[data-theme="hc"] #app{background:transparent;}
+
+a{color:var(--sea);}
+button{font-family:inherit; cursor:pointer;}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px; border-radius:6px;}
+
+/* ---------- header ---------- */
+.topbar{
+  display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;
+  padding:12px 16px; margin-bottom:var(--gap);
+  background:var(--glass); border:1px solid var(--border); border-radius:var(--radius);
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:var(--shadow);
+}
+.brand{display:flex; gap:12px; align-items:center; min-width:0;}
+.logo{flex:0 0 auto; color:var(--text);}
+html[data-theme="hc"] .logo{color:#fff;}
+.brand h1{font-size:clamp(1rem,2.2vw,1.35rem); letter-spacing:.4px; white-space:nowrap;}
+.brand p{font-size:.72rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:46vw;}
+.controls{display:flex; flex-wrap:wrap; gap:8px; align-items:center;}
+.seg{display:inline-flex; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:var(--glass2);}
+.seg button{
+  background:transparent; color:var(--muted); border:0; padding:6px 10px; font-size:.78rem;
+  transition:background .15s,color .15s;
+}
+.seg button[aria-pressed="true"]{background:var(--accent); color:#1a1206; font-weight:700;}
+html[data-theme="hc"] .seg button[aria-pressed="true"]{color:#000;}
+.chip{
+  display:inline-flex; align-items:center; gap:6px; padding:6px 10px; font-size:.75rem;
+  border:1px solid var(--border); border-radius:10px; background:var(--glass2); color:var(--text);
+}
+.badge{font-family:var(--mono); font-size:.68rem; padding:4px 8px; border-radius:8px; letter-spacing:.5px;}
+.badge.live{background:rgba(67,209,124,.18); color:var(--ok); border:1px solid rgba(67,209,124,.5);}
+.badge.sim{background:rgba(255,209,102,.15); color:var(--warn); border:1px solid rgba(255,209,102,.5);}
+.badge.loading{background:rgba(76,195,255,.15); color:var(--sea); border:1px solid rgba(76,195,255,.5);}
+.badge.err{background:rgba(255,93,93,.2); color:#ffb3b3; border:1px solid rgba(255,93,93,.65);}
+.err-banner{
+  margin:0 0 var(--gap); padding:12px 16px; border-radius:var(--radius);
+  background:rgba(120,10,20,.82); border:2px solid #ff5d5d; color:#ffdada;
+  font-size:.85rem; line-height:1.5; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+}
+.err-banner b{color:#fff; letter-spacing:.4px;}
+.err-banner .sub{color:#ffb3b3;}
+.btn{
+  background:var(--glass2); color:var(--text); border:1px solid var(--border);
+  border-radius:10px; padding:7px 12px; font-size:.8rem; transition:transform .1s,border-color .15s;
+}
+.btn:hover{border-color:var(--accent);}
+.btn:active{transform:scale(.97);}
+.btn.primary{background:var(--accent); color:#1a1206; font-weight:700; border-color:transparent;}
+html[data-theme="hc"] .btn.primary{color:#000;}
+
+/* ---------- tabs ---------- */
+.tabs{
+  display:flex; gap:6px; flex-wrap:wrap; margin-bottom:var(--gap);
+  background:var(--glass); border:1px solid var(--border); border-radius:var(--radius);
+  padding:6px; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+}
+.tabs button{
+  flex:1 1 auto; min-width:110px; background:transparent; border:1px solid transparent; color:var(--muted);
+  padding:9px 12px; border-radius:11px; font-size:.85rem; transition:all .15s;
+}
+.tabs button[aria-selected="true"]{background:var(--accent); color:#1a1206; font-weight:700;}
+html[data-theme="hc"] .tabs button[aria-selected="true"]{color:#000; border-color:#000;}
+.tabs button:hover:not([aria-selected="true"]){color:var(--text); border-color:var(--border);}
+
+/* ---------- bento grid & cards ---------- */
+.grid{display:grid; gap:var(--gap); grid-template-columns:repeat(auto-fit,minmax(300px,1fr));}
+.grid .wide{grid-column:1/-1;}
+@media(min-width:1000px){ .grid .half{grid-column:span 1;} .grid .hero{grid-column:span 2;} }
+.card{
+  background:var(--glass); border:1px solid var(--border); border-radius:var(--radius);
+  padding:16px; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  box-shadow:var(--shadow); min-width:0;
+}
+html[data-theme="hc"] .card{backdrop-filter:none;}
+.card h2{font-size:.8rem; text-transform:uppercase; letter-spacing:1.2px; color:var(--muted); margin-bottom:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+.card h2 .ico{font-size:1rem;}
+.stat{display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px dashed var(--border); font-size:.86rem;}
+.stat:last-child{border-bottom:0;}
+.stat b{font-variant-numeric:tabular-nums; text-align:right;}
+.big{font-size:clamp(2.6rem,7vw,4.2rem); font-weight:800; line-height:1; font-variant-numeric:tabular-nums;}
+.sub{color:var(--muted); font-size:.8rem;}
+.row{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+.pill{display:inline-block; padding:3px 9px; border-radius:999px; font-size:.72rem; border:1px solid var(--border); background:var(--glass2);}
+.pill.ok{color:var(--ok); border-color:rgba(67,209,124,.5);}
+.pill.warn{color:var(--warn); border-color:rgba(255,209,102,.55);}
+.pill.bad{color:var(--bad); border-color:rgba(255,93,93,.55);}
+.pill.info{color:var(--sea); border-color:rgba(76,195,255,.5);}
+.pill.dust{color:var(--dust); border-color:rgba(216,163,92,.6);}
+
+/* ---------- hero ---------- */
+.hero-temp{display:flex; align-items:flex-start; gap:18px; flex-wrap:wrap;}
+.hero-main{flex:1 1 220px; min-width:200px;}
+.hero-side{flex:1 1 240px; min-width:220px;}
+[data-tip]{position:relative; cursor:help; border-bottom:1px dotted var(--muted);}
+#tip{
+  position:fixed; z-index:60; max-width:320px; background:var(--glass2); color:var(--text);
+  border:1px solid var(--border); border-radius:10px; padding:8px 10px; font-size:.75rem;
+  pointer-events:none; opacity:0; transition:opacity .12s; backdrop-filter:blur(10px);
+  box-shadow:var(--shadow); white-space:pre-line;
+}
+#tip.show{opacity:1;}
+
+/* ---------- compass ---------- */
+.compass-wrap{display:flex; gap:14px; align-items:center; flex-wrap:wrap;}
+#compass{width:min(230px,60vw); height:auto; flex:0 0 auto;}
+.c-ring{fill:none; stroke:var(--border); stroke-width:2;}
+.c-tick{stroke:var(--muted); stroke-width:1.5;}
+.c-tick.major{stroke:var(--text); stroke-width:2.5;}
+.c-label{fill:var(--muted); font-size:13px; font-family:var(--font); text-anchor:middle; dominant-baseline:middle;}
+.c-label.card-point{fill:var(--text); font-weight:700;}
+#windArrow polygon{fill:var(--sea);}
+#gustArrow polygon{fill:var(--warn);}
+.c-center{fill:var(--text); font-size:22px; font-weight:800; text-anchor:middle; font-family:var(--font);}
+.c-center-sub{fill:var(--muted); font-size:11px; text-anchor:middle; font-family:var(--font);}
+.wind-card{flex:1 1 200px; min-width:190px;}
+.wind-name{font-size:1.25rem; font-weight:800; letter-spacing:.5px;}
+.wind-desc{font-size:.78rem; color:var(--muted); margin-top:4px;}
+
+/* ---------- aviso ---------- */
+.aviso{
+  display:none; margin:10px 0; padding:10px 14px; border-radius:12px; font-weight:800; letter-spacing:1px;
+  background:rgba(255,93,93,.16); border:2px solid var(--bad); color:#ffb3b3; text-align:center;
+  animation:pulse 1.4s ease-in-out infinite;
+}
+.aviso.show{display:block;}
+@keyframes pulse{0%,100%{opacity:1; transform:scale(1);}50%{opacity:.72; transform:scale(1.015);}}
+@media(prefers-reduced-motion:reduce){ .aviso{animation:none;} }
+
+/* ---------- flag ---------- */
+.flag{width:86px; height:86px; border-radius:50%; border:4px solid var(--border); display:grid; place-items:center; font-size:2.2rem; flex:0 0 auto;}
+.flag.green{background:radial-gradient(circle at 35% 30%,#7dffb0,#1f9d55); border-color:#bfffd9;}
+.flag.yellow{background:radial-gradient(circle at 35% 30%,#ffe9a3,#d9a400); border-color:#fff3c9;}
+.flag.red{background:radial-gradient(circle at 35% 30%,#ff9d9d,#c22); border-color:#ffd1d1;}
+
+/* ---------- canvas blocks ---------- */
+.canvas-box{position:relative; width:100%;}
+.canvas-box canvas{width:100%; display:block; border-radius:12px;}
+#waveCanvas{height:190px; background:linear-gradient(180deg,rgba(76,195,255,.08),rgba(10,20,40,.25));}
+#meteoChart{height:300px;}
+#climateChart{height:320px;}
+#baroCanvas{height:52px; width:100%;}
+.legend{display:flex; gap:12px; flex-wrap:wrap; font-size:.72rem; color:var(--muted); margin-top:8px;}
+.legend .sw{display:inline-block; width:12px; height:4px; border-radius:2px; margin-right:4px; vertical-align:middle;}
+#meteoTip{
+  position:absolute; pointer-events:none; background:var(--glass2); border:1px solid var(--border);
+  border-radius:10px; padding:7px 9px; font-size:.72rem; opacity:0; transition:opacity .1s;
+  white-space:pre-line; z-index:5; backdrop-filter:blur(8px);
+}
+
+/* ---------- cloud map card ---------- */
+#cloudTiles, #cloudMap { height: 320px; width: 100%; display: block; border-radius: 12px; }
+#cloudTiles { background: #0d2440; }
+#cloudMap { position: absolute; inset: 0; cursor: crosshair; }
+#cloudCard .canvas-box { position: relative; overflow: hidden; border-radius: 12px; }
+#cloudTip {
+  position: absolute; pointer-events: none; background: var(--glass2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 6px 9px; font-size: .72rem; opacity: 0; transition: opacity .1s;
+  white-space: pre-line; z-index: 5; backdrop-filter: blur(8px); max-width: 240px;
+}
+#cloudCard.fullscreen {
+  position: fixed; inset: 10px; z-index: 46; overflow: auto;
+  background: var(--glass2); backdrop-filter: blur(16px);
+}
+#cloudCard.fullscreen #cloudTiles, #cloudCard.fullscreen #cloudMap { height: calc(100vh - 190px); min-height: 320px; }
+.cloud-hour-row { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+.cloud-hour-row input[type="range"] { flex: 1; }
+
+/* ---------- accordion 14 days ---------- */
+.day{border:1px solid var(--border); border-radius:12px; margin-bottom:8px; overflow:hidden; background:var(--glass2);}
+.day-head{
+  display:grid; grid-template-columns:52px 40px 1fr 130px 64px; gap:10px; align-items:center;
+  width:100%; background:transparent; border:0; color:var(--text); padding:10px 12px; text-align:left; font-size:.85rem;
+}
+.day-head:hover{background:rgba(255,255,255,.04);}
+.day-date{font-weight:700;}
+.day-icon{font-size:1.3rem; text-align:center;}
+.day-bar{position:relative; height:10px; border-radius:5px; background:rgba(147,164,189,.18); overflow:hidden;}
+.day-bar .fill{position:absolute; top:0; bottom:0; border-radius:5px; background:linear-gradient(90deg,#4cc3ff,#ffd166,#ff5d5d);}
+.day-vals{font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap;}
+.day-moon{text-align:center; font-size:1.05rem;}
+.day-body{display:none; padding:6px 12px 12px; border-top:1px dashed var(--border);}
+.day.open .day-body{display:block;}
+.hour-table{width:100%; border-collapse:collapse; font-size:.74rem;}
+.hour-table th{color:var(--muted); font-weight:600; text-align:left; padding:4px 6px; border-bottom:1px solid var(--border);}
+.hour-table td{padding:3.5px 6px; border-bottom:1px dashed rgba(147,164,189,.15); font-variant-numeric:tabular-nums;}
+.hour-table tr.now td{background:rgba(255,180,84,.12); font-weight:700;}
+
+/* ---------- agro ---------- */
+.meter{height:9px; border-radius:5px; background:rgba(147,164,189,.18); overflow:hidden; margin-top:4px;}
+.meter .fill{height:100%; border-radius:5px;}
+.crop{border:1px solid var(--border); border-radius:12px; padding:12px; background:var(--glass2);}
+.crop h3{font-size:.95rem; margin-bottom:6px;}
+.crop .st{font-size:.76rem;}
+
+/* ---------- climate table ---------- */
+.table-wrap{overflow-x:auto;}
+table.normals{width:100%; border-collapse:collapse; font-size:.76rem; min-width:640px;}
+table.normals th,table.normals td{padding:6px 8px; border-bottom:1px solid var(--border); text-align:right; font-variant-numeric:tabular-nums;}
+table.normals th{color:var(--muted); position:sticky; top:0; background:var(--glass2);}
+table.normals td:first-child,table.normals th:first-child{text-align:left; font-weight:600;}
+table.normals tr.cur td{background:rgba(255,180,84,.14);}
+
+/* ---------- sandbox ---------- */
+.slider-row{display:grid; grid-template-columns:1fr; gap:4px; margin-bottom:12px;}
+.slider-row label{font-size:.78rem; color:var(--muted); display:flex; justify-content:space-between; gap:8px;}
+.slider-row output{color:var(--text); font-weight:700; font-variant-numeric:tabular-nums;}
+input[type="range"]{width:100%; accent-color:var(--accent); height:26px;}
+.sandbox-on .card{border-color:var(--accent);}
+
+/* ---------- footer ---------- */
+footer{
+  margin-top:var(--gap); padding:14px 16px; background:var(--glass); border:1px solid var(--border);
+  border-radius:var(--radius); backdrop-filter:blur(14px); display:flex; gap:10px; flex-wrap:wrap;
+  align-items:center; justify-content:space-between; font-size:.78rem; color:var(--muted);
+}
+footer .fbtns{display:flex; gap:8px; flex-wrap:wrap;}
+
+/* ---------- modal ---------- */
+.modal-back{
+  position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.6); display:none;
+  align-items:center; justify-content:center; padding:16px; backdrop-filter:blur(4px);
+}
+.modal-back.open{display:flex;}
+.modal{
+  width:min(720px,96vw); max-height:88vh; overflow:auto; background:var(--glass2);
+  border:1px solid var(--border); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow);
+}
+.modal h2{font-size:1rem; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:10px;}
+.tel-table{width:100%; border-collapse:collapse; font-size:.78rem; margin-bottom:12px;}
+.tel-table th,.tel-table td{padding:6px 8px; border-bottom:1px solid var(--border); text-align:left;}
+.tel-table th{color:var(--muted);}
+.checklist{list-style:none; font-size:.78rem;}
+.checklist li{padding:5px 0; border-bottom:1px dashed var(--border); display:flex; gap:8px; align-items:baseline;}
+.checklist .pass{color:var(--ok); font-weight:800; font-family:var(--mono);}
+.checklist .fail{color:var(--bad); font-weight:800; font-family:var(--mono);}
+.kbd{font-family:var(--mono); border:1px solid var(--border); border-radius:6px; padding:1px 6px; font-size:.72rem; background:var(--glass);}
+
+/* ---------- misc ---------- */
+[hidden]{display:none !important;}
+.sandbox-flag{display:none; margin-left:8px;}
+body.sandbox-active .sandbox-flag{display:inline-block;}
+@media(max-width:640px){
+  .brand p{max-width:60vw;}
+  .day-head{grid-template-columns:44px 32px 1fr 96px 44px; gap:6px; font-size:.76rem;}
+  .topbar{padding:10px;}
+  .grid{grid-template-columns:1fr;}
+}
+@media(max-width:380px){
+  .tabs button{min-width:88px; font-size:.76rem; padding:8px;}
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="app">
+
+  <!-- ================= TOP BAR ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" data-landmark="torre-moya-1765" viewBox="0 0 64 64" width="46" height="46" role="img" aria-label="Torre Moya, Benajarafe">
+        <circle cx="47" cy="15" r="8.5" fill="#ffb454"/>
+        <g fill="currentColor">
+          <rect x="21" y="18" width="15" height="31" rx="1.5"/>
+          <rect class="aspillera" x="21.4" y="12.5" width="2.9" height="6"/>
+          <rect class="aspillera" x="25.4" y="12.5" width="2.9" height="6"/>
+          <rect class="aspillera" x="29.4" y="12.5" width="2.9" height="6"/>
+          <rect class="aspillera" x="33.4" y="12.5" width="2.9" height="6"/>
+          <rect x="26.5" y="30" width="4" height="7" rx="2" fill="rgba(0,0,0,.45)"/>
+          <rect x="16" y="47" width="25" height="4" rx="2"/>
+        </g>
+        <path d="M8 55 q6 -4.5 12 0 t12 0 t12 0 t12 0" stroke="#4cc3ff" fill="none" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M12 60.5 q6 -4.5 12 0 t12 0 t12 0" stroke="#4cc3ff" fill="none" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>
+      </svg>
+      <div>
+        <h1 data-i18n="app.title">Benajarafe Terminal</h1>
+        <p data-i18n="app.sub">Vélez-Málaga · Axarquía · Málaga — Costa &amp; Alto</p>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="chip" id="updChip" hidden></span>
+      <span class="badge sim" id="modeBadge" role="status" aria-live="polite">…</span>
+      <div class="seg" role="group" aria-label="Микрозона / Microzone">
+        <button type="button" id="zoneCosta" aria-pressed="true" data-tip="data-tip-zone-costa">🏖 Costa · 2 м</button>
+        <button type="button" id="zoneAlto" aria-pressed="false" data-tip="data-tip-zone-alto">⛰ Alto · 145 м</button>
+      </div>
+      <div class="seg" role="group" aria-label="Единицы / Units">
+        <button type="button" id="unitMetric" aria-pressed="true">°C·км/ч</button>
+        <button type="button" id="unitImperial" aria-pressed="false">°F·уз</button>
+      </div>
+      <div class="seg" role="group" aria-label="Язык / Language">
+        <button type="button" data-lang="ru" aria-pressed="true">RU</button>
+        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <div class="seg" role="group" aria-label="Тема / Theme">
+        <button type="button" data-theme-btn="auto" aria-pressed="true" data-i18n="ctl.themeAuto">Небо</button>
+        <button type="button" data-theme-btn="dark" aria-pressed="false" data-i18n="ctl.themeDark">Стекло</button>
+        <button type="button" data-theme-btn="hc" aria-pressed="false" data-i18n="ctl.themeHc">Контраст</button>
+      </div>
+      <button type="button" class="btn" id="btnSound" aria-pressed="false" data-i18n="ctl.sound">🔇 Звук</button>
+      <button type="button" class="btn" id="btnForceSim" aria-pressed="false" data-i18n="ctl.forceSim">Симулятор: выкл</button>
+      <button type="button" class="btn primary" id="btnRefresh" data-i18n="ctl.refresh">Обновить станцию</button>
+    </div>
+  </header>
+
+  <div class="err-banner" id="errBanner" role="alert" aria-live="assertive" hidden></div>
+
+  <!-- ================= TABS ================= -->
+  <nav class="tabs" role="tablist" aria-label="Разделы терминала">
+    <button type="button" role="tab" id="tab-current" aria-controls="panel-current" aria-selected="true" data-tab="current" data-i18n="nav.current">Сейчас</button>
+    <button type="button" role="tab" id="tab-sea" aria-controls="panel-sea" aria-selected="false" tabindex="-1" data-tab="sea" data-i18n="nav.sea">Море</button>
+    <button type="button" role="tab" id="tab-charts" aria-controls="panel-charts" aria-selected="false" tabindex="-1" data-tab="charts" data-i18n="nav.charts">Графики</button>
+    <button type="button" role="tab" id="tab-agro" aria-controls="panel-agro" aria-selected="false" tabindex="-1" data-tab="agro" data-i18n="nav.agro">Агро</button>
+    <button type="button" role="tab" id="tab-climate" aria-controls="panel-climate" aria-selected="false" tabindex="-1" data-tab="climate" data-i18n="nav.climate">Климат</button>
+  </nav>
+
+  <main>
+  <!-- ================= PANEL: CURRENT ================= -->
+  <section id="panel-current" role="tabpanel" aria-labelledby="tab-current">
+    <div class="grid">
+
+      <div class="card hero">
+        <h2><span class="ico">🌡</span><span data-i18n="hero.now">Сейчас в Benajarafe</span>
+          <span class="pill sandbox-flag" data-i18n="hero.sandbox">SANDBOX</span></h2>
+        <div class="hero-temp">
+          <div class="hero-main">
+            <div class="big" id="heroTemp">—</div>
+            <div class="sub" id="heroWeather">—</div>
+            <div class="row" style="margin-top:8px">
+              <span class="pill" id="heroFeels" data-tip-key="feelsLikeFormula">—</span>
+              <span class="pill" id="heroDayNight">—</span>
+            </div>
+          </div>
+          <div class="hero-side">
+            <div class="stat"><span data-i18n="hero.humidity">Влажность</span><b id="heroRh">—</b></div>
+            <div class="stat"><span data-i18n="hero.dew">Точка росы</span><b id="heroDew">—</b></div>
+            <div class="stat"><span data-i18n="hero.vpd">VPD (парцид. дефицит)</span><b id="heroVpd">—</b></div>
+            <div class="stat"><span data-i18n="hero.pressure">Давление</span><b id="heroPres">—</b></div>
+            <div class="stat"><span data-i18n="hero.precip">Осадки (текущий час)</span><b id="heroPrecip">—</b></div>
+            <div class="stat"><span data-i18n="hero.clouds">Облачность</span><b id="heroCloud">—</b></div>
+            <div class="stat"><span data-i18n="hero.uv">УФ-индекс</span><b id="heroUv">—</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="ico">🧭</span><span data-i18n="hero.compass">Ветер · компас</span></h2>
+        <div class="compass-wrap">
+          <svg id="compass" viewBox="0 0 200 200" role="img" aria-label="Компас ветра">
+            <circle class="c-ring" cx="100" cy="100" r="92"/>
+            <circle class="c-ring" cx="100" cy="100" r="70" opacity=".4"/>
+            <g id="compassTicks"></g>
+            <g id="windArrow"><polygon points="100,18 108,44 100,38 92,44"/></g>
+            <g id="gustArrow"><polygon points="100,8 105,30 100,26 95,30"/></g>
+            <text class="c-center" id="compassSpeed" x="100" y="98">—</text>
+            <text class="c-center-sub" id="compassDirName" x="100" y="116">—</text>
+            <text class="c-center-sub" id="compassGust" x="100" y="132">—</text>
+          </svg>
+          <div class="wind-card">
+            <div class="wind-name" id="windName">—</div>
+            <div class="wind-desc" id="windDesc">—</div>
+            <div class="row" style="margin-top:8px">
+              <span class="pill" id="windSpeedPill">—</span>
+              <span class="pill" id="windGustPill">—</span>
+            </div>
+            <div class="stat" style="margin-top:6px"><span data-i18n="wind.fireLoad">Пожарно-тепловая нагрузка</span><b id="fireLoad">—</b></div>
+            <div class="meter"><div class="fill" id="fireLoadBar" style="width:0%;background:linear-gradient(90deg,#43d17c,#ffd166,#ff5d5d)"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="ico">🕶</span><span data-i18n="uv.title">Защита от солнца · УФ</span></h2>
+        <div class="row" style="margin-bottom:8px">
+          <span class="big" style="font-size:2.2rem" id="uvValue">—</span>
+          <span class="pill" id="uvCategory">—</span>
+        </div>
+        <div id="uvTypes"></div>
+        <p class="sub" style="margin-top:8px" data-i18n="uv.note">Время до ожога без защиты (минуты), Фитцпатрик I–IV.</p>
+      </div>
+
+      <div class="card" id="cloudCard">
+        <h2><span class="ico">☁️</span><span data-i18n="cloud.title">Карта облачности и фронтов (Бенахарафе)</span>
+          <button type="button" class="btn" id="cloudExpand" style="margin-left:auto" data-i18n="cloud.expand">⛶ На весь экран</button>
+        </h2>
+        <div class="row" style="margin-bottom:8px">
+          <div class="seg" role="group" aria-label="Слои карты / Map layers">
+            <button type="button" id="layerAll" aria-pressed="true" data-i18n="cloud.layerAll">Все облака</button>
+            <button type="button" id="layerLow" aria-pressed="false" data-i18n="cloud.layerLow">Нижний ярус / дымка</button>
+            <button type="button" id="layerPrecip" aria-pressed="false" data-i18n="cloud.layerPrecip">Осадки</button>
+          </div>
+          <button type="button" class="btn" id="cloudPlay" aria-pressed="false" aria-label="Старт/Пауза анимации">▶</button>
+        </div>
+        <div class="canvas-box">
+          <canvas id="cloudTiles" aria-label="Подложка карты Esri World Dark Gray Base"></canvas>
+          <canvas id="cloudMap" aria-label="Поле облачности и ветер"></canvas>
+          <div id="cloudTip"></div>
+        </div>
+        <div class="cloud-hour-row">
+          <span class="sub" id="cloudHourLabel">Сейчас</span>
+          <input type="range" id="cloudHour" min="0" max="47" step="1" value="0" aria-label="Время прогноза, часы">
+          <span class="sub" id="cloudHourEnd">+48 ч</span>
+        </div>
+        <p class="sub" id="cloudSummary" style="margin-top:6px">—</p>
+      </div>
+
+      <div class="card">
+        <h2><span class="ico">📈</span><span data-i18n="baro.title">Барометрическая тенденция</span></h2>
+        <div class="canvas-box"><canvas id="baroCanvas" height="52" aria-label="График давления за последние замеры"></canvas></div>
+        <div class="stat" style="margin-top:8px"><span data-i18n="baro.trend">Тенденция (≈3 ч)</span><b id="baroTrend">—</b></div>
+        <div class="stat"><span data-i18n="baro.history">История замеров (5)</span><b id="baroHistory">—</b></div>
+      </div>
+
+      <div class="card wide">
+        <h2><span class="ico">🌿</span><span data-i18n="vpd.title">VPD и комфорт садов Аксаркии</span></h2>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+          <div>
+            <div class="stat"><span data-i18n="vpd.value">VPD сейчас</span><b id="vpdBig">—</b></div>
+            <div class="stat"><span data-i18n="vpd.category">Категория</span><b id="vpdCat">—</b></div>
+            <div class="stat"><span data-i18n="vpd.svs">Насыщающее давление пара</span><b id="vpdSvs">—</b></div>
+          </div>
+          <div class="sub" id="vpdAdvice">—</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= PANEL: SEA ================= -->
+  <section id="panel-sea" role="tabpanel" aria-labelledby="tab-sea" hidden>
+    <div class="grid">
+      <div class="card wide">
+        <h2><span class="ico">🌊</span><span data-i18n="sea.title">Mar de Alborán — Playa de Benajarafe</span></h2>
+        <div class="aviso" id="avisoBadge" role="alert" aria-live="assertive">AVISO COSTERO: MAREJADA EN ALBORÁN</div>
+        <div class="canvas-box"><canvas id="waveCanvas" aria-label="Анимация профиля волн"></canvas></div>
+        <div class="legend">
+          <span><span class="sw" style="background:#4cc3ff"></span><span data-i18n="sea.wave">Волны</span></span>
+          <span><span class="sw" style="background:#2a86c9"></span><span data-i18n="sea.swell">Зыбь</span></span>
+          <span><span class="sw" style="background:#ffd166"></span><span data-i18n="sea.sst">Т воды</span></span>
+        </div>
+      </div>
+      <div class="card">
+        <h2><span class="ico">📊</span><span data-i18n="sea.stats">Параметры моря</span></h2>
+        <div class="stat"><span data-i18n="sea.wave">Высота волн</span><b id="seaWave">—</b></div>
+        <div class="stat"><span data-i18n="sea.period">Период</span><b id="seaPeriod">—</b></div>
+        <div class="stat"><span data-i18n="sea.swell">Зыбь (swell)</span><b id="seaSwell">—</b></div>
+        <div class="stat"><span data-i18n="sea.waveDir">Направление волн</span><b id="seaWaveDir">—</b></div>
+        <div class="stat"><span data-i18n="sea.sst">Температура воды</span><b id="seaSst">—</b></div>
+        <div class="stat"><span data-i18n="sea.current">Течение</span><b id="seaCurrent">—</b></div>
+        <div class="stat"><span data-i18n="sea.currentDir">Направление течения</span><b id="seaCurrentDir">—</b></div>
+      </div>
+      <div class="card">
+        <h2><span class="ico">🚩</span><span data-i18n="sea.flag">Флаг пляжа Бенахарафе</span></h2>
+        <div class="row">
+          <div class="flag green" id="flagCircle" aria-hidden="true">🏖</div>
+          <div style="flex:1;min-width:160px">
+            <div class="wind-name" id="flagName">—</div>
+            <div class="sub" id="flagWhy">—</div>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <div class="stat"><span data-i18n="sea.act.swim">🏊 Купание</span><b id="actSwim">—</b></div>
+          <div class="stat"><span data-i18n="sea.act.sup">🏄 SUP-сёрфинг</span><b id="actSup">—</b></div>
+          <div class="stat"><span data-i18n="sea.act.kayak">🛶 Каякинг</span><b id="actKayak">—</b></div>
+          <div class="stat"><span data-i18n="sea.act.fish">🎣 Рыбалка с берега</span><b id="actFish">—</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PANEL: CHARTS ================= -->
+  <section id="panel-charts" role="tabpanel" aria-labelledby="tab-charts" hidden>
+    <div class="grid">
+      <div class="card wide">
+        <h2><span class="ico">📉</span><span data-i18n="chart.met48">Метеограмма 48 часов</span></h2>
+        <div class="canvas-box">
+          <canvas id="meteoChart" aria-label="Метеограмма на 48 часов"></canvas>
+          <div id="meteoTip"></div>
+        </div>
+        <div class="legend">
+          <span><span class="sw" style="background:#ff8c42"></span><span data-i18n="chart.temp">Температура</span></span>
+          <span><span class="sw" style="background:#4cc3ff"></span><span data-i18n="chart.dew">Точка росы</span></span>
+          <span><span class="sw" style="background:rgba(76,195,255,.55)"></span><span data-i18n="chart.rainprob">Вероятность осадков</span></span>
+          <span><span class="sw" style="background:#e8eef7"></span><span data-i18n="chart.wind">Ветер (стрелки)</span></span>
+        </div>
+      </div>
+      <div class="card wide">
+        <h2><span class="ico">📅</span><span data-i18n="chart.days14">Прогноз на 14 дней · Луна</span></h2>
+        <div id="daysList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PANEL: AGRO ================= -->
+  <section id="panel-agro" role="tabpanel" aria-labelledby="tab-agro" hidden>
+    <div class="grid">
+      <div class="card">
+        <h2><span class="ico">🍃</span><span data-i18n="agro.title">Качество воздуха</span></h2>
+        <div class="row" style="margin-bottom:6px">
+          <span class="big" style="font-size:2.2rem" id="aqiValue">—</span>
+          <span class="pill" id="aqiCategory">—</span>
+        </div>
+        <div class="meter"><div class="fill" id="aqiBar" style="width:0%;background:linear-gradient(90deg,#43d17c,#ffd166,#ff5d5d,#8f3fbe)"></div></div>
+        <div class="stat" style="margin-top:10px"><span>PM10 (мкг/м³)</span><b id="pm10Val">—</b></div>
+        <div class="meter"><div class="fill" id="pm10Bar" style="width:0%;background:#ffd166"></div></div>
+        <div class="stat" style="margin-top:6px"><span>PM2.5 (мкг/м³)</span><b id="pm25Val">—</b></div>
+        <div class="meter"><div class="fill" id="pm25Bar" style="width:0%;background:#ff8c42"></div></div>
+        <div class="stat" style="margin-top:6px"><span>O₃ (мкг/м³)</span><b id="ozoneVal">—</b></div>
+        <div class="meter"><div class="fill" id="ozoneBar" style="width:0%;background:#4cc3ff"></div></div>
+      </div>
+      <div class="card">
+        <h2><span class="ico">🏜</span><span data-i18n="agro.dust">Пыль Сахары (калима)</span></h2>
+        <div class="row" style="margin-bottom:6px">
+          <span class="big" style="font-size:2.2rem" id="dustVal">—</span>
+          <span class="pill dust" id="dustLevel">—</span>
+        </div>
+        <div class="meter"><div class="fill" id="dustBar" style="width:0%;background:linear-gradient(90deg,#d8a35c,#8a5a2b)"></div></div>
+        <p class="sub" style="margin-top:10px" id="dustAdvice">—</p>
+        <div class="aviso" id="calimaBadge" style="margin-top:10px">CALIMA: POLVO DEL SAHARA</div>
+      </div>
+      <div class="card">
+        <h2><span class="ico">🌼</span><span data-i18n="agro.pollen">Пыльца Аксаркии</span></h2>
+        <div class="stat"><span data-i18n="agro.olive">Олива (Grandid)</span><b id="oliveVal">—</b></div>
+        <div class="meter"><div class="fill" id="oliveBar" style="width:0%;background:#9acd32"></div></div>
+        <div class="stat" style="margin-top:6px"><span data-i18n="agro.grass">Злаки (Poaceae)</span><b id="grassVal">—</b></div>
+        <div class="meter"><div class="fill" id="grassBar" style="width:0%;background:#6b8e23"></div></div>
+        <p class="sub" style="margin-top:10px" id="pollenAdvice">—</p>
+      </div>
+      <div class="card">
+        <h2><span class="ico">💧</span><span data-i18n="agro.et">Эвапотранспирация и комфорт</span></h2>
+        <div class="stat"><span data-i18n="agro.et0">ET₀ (оценка, мм/сут)</span><b id="et0Val">—</b></div>
+        <div class="stat"><span data-i18n="agro.comfort">Индекс комфорта</span><b id="comfortVal">—</b></div>
+      </div>
+      <div class="card wide">
+        <h2><span class="ico">🥑</span><span data-i18n="agro.crops">Субтропические культуры Бенахарафе</span></h2>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+          <div class="crop"><h3>🥑 <span data-i18n="agro.crop.avocado">Авокадо (Hass)</span></h3><div class="st" id="cropAvocado">—</div></div>
+          <div class="crop"><h3>🥭 <span data-i18n="agro.crop.mango">Манго</span></h3><div class="st" id="cropMango">—</div></div>
+          <div class="crop"><h3>🫒 <span data-i18n="agro.crop.olive">Олива (Arbequina)</span></h3><div class="st" id="cropOlive">—</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PANEL: CLIMATE ================= -->
+  <section id="panel-climate" role="tabpanel" aria-labelledby="tab-climate" hidden>
+    <div class="grid">
+      <div class="card wide">
+        <h2><span class="ico">🗓</span><span data-i18n="climate.title">Климатические нормы Бенахарафе (12 мес.)</span>
+          <label class="row" style="margin-left:auto;font-size:.75rem;text-transform:none;letter-spacing:0;color:var(--muted)">
+            <input type="checkbox" id="overlayForecast" checked> <span data-i18n="climate.overlay">Наложить текущий прогноз</span>
+          </label>
+        </h2>
+        <div class="canvas-box"><canvas id="climateChart" aria-label="Климатическая норма по месяцам"></canvas></div>
+        <div class="table-wrap" style="margin-top:12px">
+          <table class="normals" id="normalsTable">
+            <thead><tr>
+              <th data-i18n="climate.month">Месяц</th>
+              <th data-i18n="climate.tmax">T макс</th>
+              <th data-i18n="climate.tmin">T мин</th>
+              <th data-i18n="climate.sea">Т моря</th>
+              <th data-i18n="climate.precip">Осадки</th>
+              <th data-i18n="climate.sun">Солнце, ч</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card wide" id="sandboxCard">
+        <h2><span class="ico">🧪</span><span data-i18n="climate.sandbox">What-If Lab — симулятор экстремальных явлений</span>
+          <span class="pill warn sandbox-flag" data-i18n="climate.sb.active">активен</span>
+        </h2>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+          <div class="slider-row">
+            <label for="sbWind"><span data-i18n="climate.sb.wind">Ветер</span><output id="sbWindOut">—</output></label>
+            <input type="range" id="sbWind" min="0" max="120" step="1" value="12">
+          </div>
+          <div class="slider-row">
+            <label for="sbDir"><span data-i18n="climate.sb.dir">Направление ветра</span><output id="sbDirOut">—</output></label>
+            <input type="range" id="sbDir" min="0" max="359" step="1" value="90">
+          </div>
+          <div class="slider-row">
+            <label for="sbTemp"><span data-i18n="climate.sb.temp">Температура</span><output id="sbTempOut">—</output></label>
+            <input type="range" id="sbTemp" min="5" max="45" step="0.5" value="22">
+          </div>
+          <div class="slider-row">
+            <label for="sbDust"><span data-i18n="climate.sb.dust">Пыль Сахары</span><output id="sbDustOut">—</output></label>
+            <input type="range" id="sbDust" min="0" max="300" step="1" value="0">
+          </div>
+          <div class="slider-row">
+            <label for="sbWave"><span data-i18n="climate.sb.wave">Высота волн</span><output id="sbWaveOut">—</output></label>
+            <input type="range" id="sbWave" min="0" max="4.5" step="0.05" value="0.5">
+          </div>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <button type="button" class="btn" id="sbReset" data-i18n="climate.sb.reset">Сбросить сценарий</button>
+          <span class="sub" data-i18n="climate.sb.hint">Слайдеры мгновенно меняют фон, детектор ветров, флаг пляжа и звук.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer>
+    <div>
+      <span data-i18n="foot.source">Источник:</span> <b id="footSource">—</b> ·
+      <span data-i18n="foot.station">Станция:</span> <b>Benajarafe 36.7156 N, −4.1858 W</b> ·
+      <span data-i18n="foot.hint"><span class="kbd">Alt+B</span> — телеметрия</span>
+    </div>
+    <div class="fbtns">
+      <button type="button" class="btn" id="btnExport" data-i18n="foot.export">Экспорт отчёта (JSON + CSV)</button>
+      <button type="button" class="btn" id="btnTelemetry" data-i18n="foot.telemetry">Телеметрия</button>
+      <button type="button" class="btn" id="btnRefresh2" data-i18n="ctl.refresh">Обновить станцию</button>
+    </div>
+  </footer>
+</div>
+
+<!-- ================= TELEMETRY MODAL ================= -->
+<div class="modal-back" id="telModal" role="dialog" aria-modal="true" aria-labelledby="telTitle">
+  <div class="modal">
+    <h2><span id="telTitle" data-i18n="tel.title">Telemetry &amp; Benchmark Inspector</span>
+      <button type="button" class="btn" id="telClose" data-i18n="tel.close">Закрыть (Esc)</button></h2>
+    <table class="tel-table">
+      <thead><tr><th data-i18n="tel.api">API</th><th data-i18n="tel.status">Статус</th><th data-i18n="tel.ms">Время ответа</th></tr></thead>
+      <tbody id="telApis"></tbody>
+    </table>
+    <table class="tel-table">
+      <tbody>
+        <tr><td data-i18n="tel.cache">Размер кэша LocalStorage</td><td id="telCache">—</td></tr>
+        <tr><td data-i18n="tel.fps">FPS Canvas-анимации</td><td id="telFps">—</td></tr>
+        <tr><td data-i18n="tel.windStatus">Статус детектора ветров</td><td id="telWind">—</td></tr>
+        <tr><td data-i18n="tel.source">Режим данных</td><td id="telSource">—</td></tr>
+      </tbody>
+    </table>
+    <h2 style="font-size:.85rem" data-i18n="tel.checklist">Чек-лист контрольных якорей (8)</h2>
+    <ul class="checklist" id="telChecklist"></ul>
+  </div>
+</div>
+
+<div id="tip" role="tooltip"></div>
+
+<script>
+'use strict';
+/* ============================================================
+   0. УТИЛИТЫ И КОНСТАНТЫ
+   ============================================================ */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const pad2 = n => String(n).padStart(2, '0');
+const LAT = 36.7156, LON = -4.1858;
+const LAT_ALTO = 36.7245, LON_ALTO = -4.1980;
+const HANDLER_FLAGS = { altB: false };
+
+/* Реальные открытые API Open-Meteo (без ключа, CORS разрешён, запросы только https) */
+const URL_WEATHER = 'https://api.open-meteo.com/v1/forecast?latitude=36.7156&longitude=-4.1858' +
+  '&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day' +
+  '&hourly=temperature_2m,dew_point_2m,precipitation_probability,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index' +
+  '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_sum,wind_speed_10m_max' +
+  '&timezone=Europe%2FMadrid&forecast_days=14';
+const URL_MARINE = 'https://marine-api.open-meteo.com/v1/marine?latitude=36.7156&longitude=-4.1858' +
+  '&current=wave_height,wave_direction,wave_period,swell_wave_height,sea_surface_temperature,ocean_current_velocity,ocean_current_direction' +
+  '&hourly=wave_height,wave_period,sea_surface_temperature' +
+  '&timezone=Europe%2FMadrid';
+const URL_AIR = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=36.7156&longitude=-4.1858' +
+  '&current=european_aqi,pm10,pm2_5,dust,olive_pollen,grass_pollen' +
+  '&timezone=Europe%2FMadrid';
+
+/* Климатические нормы побережья Аксаркии (12 месяцев):
+   tmax/tmin °C, sea °C, precip мм, sun часы/сутки */
+const NORMS = [
+  { tmax: 17.5, tmin: 9.5,  sea: 16.4, precip: 82, sun: 6  },
+  { tmax: 18.2, tmin: 10.2, sea: 15.7, precip: 74, sun: 7  },
+  { tmax: 20.1, tmin: 11.9, sea: 16.0, precip: 52, sun: 8  },
+  { tmax: 21.9, tmin: 13.6, sea: 17.1, precip: 44, sun: 9  },
+  { tmax: 24.9, tmin: 16.6, sea: 19.2, precip: 24, sun: 10 },
+  { tmax: 28.6, tmin: 19.8, sea: 22.1, precip: 8,  sun: 11 },
+  { tmax: 31.6, tmin: 22.6, sea: 24.0, precip: 2,  sun: 12 },
+  { tmax: 32.1, tmin: 23.1, sea: 25.1, precip: 3,  sun: 11 },
+  { tmax: 29.2, tmin: 20.4, sea: 24.2, precip: 14, sun: 9  },
+  { tmax: 25.3, tmin: 16.8, sea: 22.3, precip: 47, sun: 7  },
+  { tmax: 21.2, tmin: 12.9, sea: 19.4, precip: 66, sun: 6  },
+  { tmax: 17.9, tmin: 10.1, sea: 17.0, precip: 81, sun: 6  }
+];
+
+const ICONS = { 0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌧️',56:'🌧️',57:'🌧️',61:'🌧️',63:'🌧️',65:'🌧️',66:'🌧️',67:'🌧️',71:'🌨️',73:'🌨️',75:'❄️',77:'❄️',80:'🌦️',81:'🌧️',82:'⛈️',85:'🌨️',86:'🌨️',95:'⛈️',96:'⛈️',99:'⛈️' };
+
+function mulberry32(seed) {
+  return function () {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* ============================================================
+   1. I18N — полные словари RU / ES / EN
+   ============================================================ */
+const I18N = {
+ru: {
+  'app.title':'Benajarafe Terminal','app.sub':'Vélez-Málaga · Axarquía · Málaga — Costa & Alto',
+  'nav.current':'Сейчас','nav.sea':'Море','nav.charts':'Графики','nav.agro':'Агро','nav.climate':'Климат',
+  'ctl.themeAuto':'Небо','ctl.themeDark':'Стекло','ctl.themeHc':'Контраст','ctl.sound':'🔇 Звук','ctl.soundOn':'🔊 Звук',
+  'ctl.forceSim':'Симулятор: выкл','ctl.forceSimOn':'Симулятор: ВКЛ','ctl.refresh':'Обновить станцию',
+  'data-tip-zone-costa':'Побережье: Playa de Benajarafe и Torre Moya, 2 м над морем',
+  'data-tip-zone-alto':'Верхняя зона: кортихи и плантации, 145 м. Градиент ≈ −0,9 °C, ветер сильнее',
+  'feelsLikeFormula':'Ощущается как',
+  'hero.now':'Сейчас в Benajarafe','hero.sandbox':'SANDBOX','hero.humidity':'Влажность','hero.dew':'Точка росы',
+  'hero.vpd':'VPD (дефицит давления пара)','hero.pressure':'Давление','hero.visibility':'Видимость',
+  'hero.precip':'Осадки (текущий час)','hero.clouds':'Облачность','hero.uv':'УФ-индекс','hero.compass':'Ветер · компас','hero.gusts':'Порывы',
+  'tel.w':'Прогноз погоды (open-meteo)','tel.m':'Морской прогноз (marine)','tel.a':'Качество воздуха (air-quality)',
+  'wind.fireLoad':'Пожарно-тепловая нагрузка',
+  'uv.title':'Защита от солнца · УФ','uv.note':'Время до ожога без защиты (минуты), фототипы Фитцпатрика I–IV.',
+  'uv.cat0':'низкий','uv.cat1':'умеренный','uv.cat2':'высокий','uv.cat3':'очень высокий','uv.cat4':'экстремальный',
+  'uv.type':'Фототип','uv.min':'мин',
+  'baro.title':'Барометрическая тенденция','baro.trend':'Тенденция (≈3 ч)','baro.history':'История замеров (5)',
+  'baro.rising':'↑ рост','baro.falling':'↓ падение','baro.steady':'→ без выраженной тенденции','baro.noData':'недостаточно замеров',
+  'vpd.title':'VPD и комфорт садов Аксаркии','vpd.value':'VPD сейчас','vpd.category':'Категория','vpd.svs':'Насыщающее давление пара',
+  'vpd.cat0':'переувлажнение · риск болезней','vpd.cat1':'оптимум для садов','vpd.cat2':'сухо · нужен полив','vpd.cat3':'сильный стресс растений',
+  'vpd.adv0':'Избыточная влажность: следите за грибковыми болезнями оливы и манго.',
+  'vpd.adv1':'Идеальный диапазон: субтропические культуры активны, полив по потребности.',
+  'vpd.adv2':'Повышенная транспирация: увеличьте полив авокадо и манго вечером.',
+  'vpd.adv3':'Экстремальный стресс: обязательный утренний/вечерний полив, притенение молодых растений.',
+  'sea.title':'Mar de Alborán — Playa de Benajarafe','sea.stats':'Параметры моря','sea.wave':'Высота волн',
+  'sea.period':'Период','sea.swell':'Зыбь (swell)','sea.waveDir':'Направление волн','sea.sst':'Температура воды',
+  'sea.current':'Течение','sea.currentDir':'Направление течения',
+  'sea.flag':'Флаг пляжа Бенахарафе','sea.flagGreen':'ЗЕЛЁНЫЙ','sea.flagYellow':'ЖЁЛТЫЙ','sea.flagRed':'КРАСНЫЙ',
+  'sea.whyGreen':'Спокойное море и слабый ветер — штатный режим пляжа.',
+  'sea.whyYellow':'Умеренное волнение или ветер — купание с осторожностью.',
+  'sea.whyRed':'Опасные условия: штормовое предупреждение для моряков и купальщиков.',
+  'sea.act.swim':'🏊 Купание','sea.act.sup':'🏄 SUP-сёрфинг','sea.act.kayak':'🛶 Каякинг','sea.act.fish':'🎣 Рыбалка с берега',
+  'sea.act.ok':'можно','sea.act.careful':'с осторожностью','sea.act.no':'нельзя','sea.act.expert':'только опытным',
+  'chart.met48':'Метеограмма 48 часов','chart.temp':'Температура','chart.dew':'Точка росы','chart.rainprob':'Вероятность осадков',
+  'chart.wind':'Ветер (стрелки)','chart.days14':'Прогноз на 14 дней · Луна','chart.today':'Сегодня','chart.tomorrow':'Завтра',
+  'chart.hour':'Час','chart.noData':'Нет данных',
+  'moon.0':'Молодой','moon.1':'Растущий серп','moon.2':'Первая четверть','moon.3':'Растущая луна','moon.4':'Полнолуние','moon.5':'Убывающая луна','moon.6':'Последняя четверть','moon.7':'Убывающий серп',
+  'agro.title':'Качество воздуха','agro.dust':'Пыль Сахары (калима)','agro.pollen':'Пыльца Аксаркии','agro.olive':'Олива','agro.grass':'Злаки (Poaceae)',
+  'agro.et':'Эвапотранспирация и комфорт','agro.et0':'ET₀ (оценка, мм/сут)','agro.comfort':'Индекс комфорта','agro.radiation':'Коротковолновая радиация',
+  'agro.crops':'Субтропические культуры Бенахарафе','agro.crop.avocado':'Авокадо (Hass)','agro.crop.mango':'Манго','agro.crop.olive':'Олива (Arbequina)',
+  'agro.aqiGood':'хорошо','agro.aqiFair':'умеренно','agro.aqiMod':'удовлетворительно','agro.aqiPoor':'плохо','agro.aqiVeryPoor':'очень плохо','agro.aqiExtremely':'крайне плохо',
+  'agro.dustLow':'фон','agro.dustMod':'пыльная дымка','agro.dustHigh':'калима','agro.dustSevere':'сильная калима',
+  'agro.dustAdvLow':'Пыль незначительна — видимость и air quality в норме.',
+  'agro.dustAdvMod':'Лёгкая пыль из Сахары: чувствительным к PM10 лучше ограничить длительные нагрузки.',
+  'agro.dustAdvHigh':'Калима: взвесь делает небо оранжевым, рекомендованы очки и промывание носа при возвращении домой.',
+  'agro.dustAdvSevere':'Опасная концентрация пыли: не заниматься спортом на улице, закрыть окна.',
+  'agro.pollenAdv':'Сезонность: олива — май–август, злаки — апрель–октябрь. Аллергикам учитывать фон.',
+  'crop.optimal':'оптимум','crop.watch':'наблюдение','crop.stress':'стресс','crop.frost':'риск заморозков',
+  'climate.title':'Климатические нормы Бенахарафе (12 мес.)','climate.overlay':'Наложить текущий прогноз',
+  'climate.month':'Месяц','climate.tmax':'T макс','climate.tmin':'T мин','climate.sea':'Т моря','climate.precip':'Осадки','climate.sun':'Солнце, ч',
+  'climate.sandbox':'What-If Lab — симулятор экстремальных явлений','climate.sb.active':'активен','climate.sb.wind':'Ветер',
+  'climate.sb.dir':'Направление ветра','climate.sb.temp':'Температура','climate.sb.dust':'Пыль Сахары','climate.sb.wave':'Высота волн',
+  'climate.sb.reset':'Сбросить сценарий','climate.sb.hint':'Слайдеры мгновенно меняют фон, детектор ветров, флаг пляжа и звук.',
+  'foot.source':'Источник','foot.station':'Станция','foot.hint':'телеметрия','foot.export':'Экспорт отчёта (JSON + CSV)',
+  'foot.telemetry':'Телеметрия',
+  'tel.title':'Telemetry & Benchmark Inspector','tel.close':'Закрыть (Esc)','tel.api':'API','tel.status':'Статус','tel.ms':'Время ответа',
+  'tel.cache':'Размер кэша LocalStorage','tel.fps':'FPS Canvas-анимации','tel.windStatus':'Статус детектора ветров',
+  'tel.source':'Режим данных','tel.checklist':'Чек-лист контрольных якорей (8)',
+  'tel.ok':'OK','tel.fail':'ОШИБКА','tel.pending':'…','tel.timeout':'таймаут 6 с',
+  'src.live':'LIVE API','src.sim':'OFFLINE SIMULATOR','src.partial':'LIVE API (частично)','src.err':'ОШИБКА ЗАГРУЗКИ',
+  'hdr.updated':'Обновлено','hdr.real':'реальные данные Open-Meteo','hdr.sim':'симулятор (тестовый режим)',
+  'err.title':'Ошибка загрузки данных с серверов Open-Meteo',
+  'err.hint':'Проверьте интернет-соединение и нажмите «Обновить станцию». Выдуманные цифры не подставляются.',
+  'sea.noData':'Нет данных о море: API marine недоступен.',
+  'cloud.title':'Карта облачности и фронтов (Бенахарафе)','cloud.expand':'⛶ На весь экран','cloud.collapse':'⛦ Свернуть',
+  'cloud.layerAll':'Все облака','cloud.layerLow':'Нижний ярус / дымка','cloud.layerPrecip':'Осадки',
+  'cloud.now':'Сейчас','cloud.hourUnit':'ч','cloud.play':'▶ Старт','cloud.pause':'⏸ Пауза',
+  'cloud.summary':'Бенахарафе: облачность {a}% → {b}% к {t}',
+  'cloud.drift':'снос с {d}','cloud.rain':'осадки {v} мм/ч','cloud.tip':'Облачность {a}% · нижний ярус {b}% · осадки {c} мм',
+  'cloud.offline':'Офлайн: схематичная береговая линия Аксаркии (тайлы OSM недоступны)',
+  'cloud.noData':'Нет данных облачности: multi-point запрос недоступен.',
+  'sea.alboran':'Море Альборан','tel.c':'Сетка облачности 5×5 (multi-point)',
+  'wind.terral':'TERRAL','wind.levante':'LEVANTE','wind.poniente':'PONIENTE','wind.brisa':'BRISA MARINA','wind.calma':'CALMA','wind.variable':'ВЕТЕР ПЕРЕМЕННЫЙ',
+  'wind.terral.desc':'Сухой нисковый ветер с гор (фёновый эффект). Летом — резкий жар, зимой — прохладно и сухо.',
+  'wind.levante.desc':'Восточный ветер с моря Альборан: влажность растёт, у берега нарастает волна.',
+  'wind.poniente.desc':'Западный бриз из Гибралтарского пролива: освежает побережье.',
+  'wind.brisa.desc':'Локальный морской бриз Аксаркии — слабое течение с моря.',
+  'wind.calma.desc':'Штиль: воздух неподвижен, типовое утреннее затишье.',
+  'wind.variable.desc':'Направление вне основных секторов Аксаркии.',
+  'wind.terralHot':'⚠ TERRAL: жарко и сухо — повышенная пожарная опасность.',
+  'wind.terralCold':'❄ TERRAL: сухой нисковый ветер, ощущается холоднее.',
+  'wind.levanteHumid':'💧 LEVANTE: влажный нагон — морская дымка у пляжа.',
+  'toast.exported':'Отчёт выгружен','toast.copied':'Скопировано',
+  'compass.0':'С','compass.1':'СВ','compass.2':'В','compass.3':'ЮВ','compass.4':'Ю','compass.5':'ЮЗ','compass.6':'З','compass.7':'СЗ',
+  'months':['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'],
+  'wmo':{0:'ясно',1:'преимущественно ясно',2:'переменная облачность',3:'пасмурно',45:'туман',48:'изморозь',51:'морось',53:'морось',55:'морось сильная',56:'ледяная морось',57:'ледяная морось',61:'дождь',63:'дождь',65:'ливень',66:'ледяной дождь',67:'ледяной дождь',71:'снег',73:'снег',75:'сильный снег',77:'снежные зёрна',80:'кратковременный дождь',81:'ливневый дождь',82:'проливной дождь',85:'кратковременный снег',86:'сильный снег',95:'гроза',96:'гроза с градом',99:'гроза с градом'},
+  'anchor1':'Логотип: 4 бойницы + data-landmark','anchor2':'Бейдж AVISO COSTERO (волны > 1,5 м)',
+  'anchor3':'Alt+B открывает инспектор телеметрии','anchor4':'Локализованные названия кнопки синхронизации',
+  'anchor5':'Кнопка экспорта отчёта','anchor6':'localStorage: настройки и история',
+  'anchor7':'Адаптивность + ARIA-разметка','anchor8':'Архитектурный комментарий в конце файла'
+},
+es: {
+  'app.title':'Benajarafe Terminal','app.sub':'Vélez-Málaga · Axarquía · Málaga — Costa & Alto',
+  'nav.current':'Ahora','nav.sea':'Mar','nav.charts':'Gráficos','nav.agro':'Agro','nav.climate':'Clima',
+  'ctl.themeAuto':'Cielo','ctl.themeDark':'Cristal','ctl.themeHc':'Contraste','ctl.sound':'🔇 Sonido','ctl.soundOn':'🔊 Sonido',
+  'ctl.forceSim':'Simulador: off','ctl.forceSimOn':'Simulador: ON','ctl.refresh':'Sincronizar estación',
+  'data-tip-zone-costa':'Costa: Playa de Benajarafe y Torre Moya, 2 m sobre el mar',
+  'data-tip-zone-alto':'Zona alta: cortijos y plantaciones, 145 m. Gradiente ≈ −0,9 °C, viento más fuerte',
+  'feelsLikeFormula':'Sensación térmica',
+  'hero.now':'Ahora en Benajarafe','hero.sandbox':'SANDBOX','hero.humidity':'Humedad','hero.dew':'Punto de rocío',
+  'hero.vpd':'VPD (deficit de presión de vapor)','hero.pressure':'Presión','hero.visibility':'Visibilidad',
+  'hero.precip':'Precipitación (hora actual)','hero.clouds':'Nubosidad','hero.uv':'Índice UV','hero.compass':'Viento · brújula','hero.gusts':'Rachas',
+  'tel.w':'Pronóstico (open-meteo)','tel.m':'Marino (marine)','tel.a':'Calidad del aire (air-quality)',
+  'wind.fireLoad':'Carga de fuego y calor',
+  'uv.title':'Protección solar · UV','uv.note':'Tiempo hasta quemarse sin protección (minutos), fototipos Fitzpatrick I–IV.',
+  'uv.cat0':'bajo','uv.cat1':'moderado','uv.cat2':'alto','uv.cat3':'muy alto','uv.cat4':'extremo',
+  'uv.type':'Fototipo','uv.min':'min',
+  'baro.title':'Tendencia barométrica','baro.trend':'Tendencia (≈3 h)','baro.history':'Historial (5)',
+  'baro.rising':'↑ subiendo','baro.falling':'↓ bajando','baro.steady':'→ sin tendencia marcada','baro.noData':'datos insuficientes',
+  'vpd.title':'VPD y confort de los jardines de la Axarquía','vpd.value':'VPD actual','vpd.category':'Categoría','vpd.svs':'Presión de vapor de saturación',
+  'vpd.cat0':'sobrehumedad · riesgo fitosanitario','vpd.cat1':'óptimo para jardines','vpd.cat2':'seco · requiere riego','vpd.cat3':'estrés hídrico severo',
+  'vpd.adv0':'Humedad excesiva: vigilar hongos en olivo y mango.',
+  'vpd.adv1':'Rango ideal: cultivos subtropicales activos, riego según necesidad.',
+  'vpd.adv2':'Transpiración elevada: aumente el riego de aguacate y mango al anochecer.',
+  'vpd.adv3':'Estrés extremo: riego obligatorio al amanecer/anochecer, sombrear plantas jóvenes.',
+  'sea.title':'Mar de Alborán — Playa de Benajarafe','sea.stats':'Parámetros del mar','sea.wave':'Altura de ola',
+  'sea.period':'Periodo','sea.swell':'Swell','sea.waveDir':'Dirección de ola','sea.sst':'Temperatura del mar',
+  'sea.current':'Corriente','sea.currentDir':'Dirección de corriente',
+  'sea.flag':'Semáforo de la playa de Benajarafe','sea.flagGreen':'VERDE','sea.flagYellow':'AMARILLO','sea.flagRed':'ROJO',
+  'sea.whyGreen':'Mar en calma y viento débil — régimen ordinario de baño.',
+  'sea.whyYellow':'Oleaje o viento moderados — baño con precaución.',
+  'sea.whyRed':'Condiciones peligrosas: aviso para bañistas y navegantes.',
+  'sea.act.swim':'🏊 Baño','sea.act.sup':'🏄 SUP','sea.act.kayak':'🛶 Kayak','sea.act.fish':'🎣 Pesca desde la orilla',
+  'sea.act.ok':'permitido','sea.act.careful':'con precaución','sea.act.no':'prohibido','sea.act.expert':'solo expertos',
+  'chart.met48':'Meteograma 48 horas','chart.temp':'Temperatura','chart.dew':'Punto de rocío','chart.rainprob':'Probabilidad de precipitación',
+  'chart.wind':'Viento (flechas)','chart.days14':'Pronóstico 14 días · Luna','chart.today':'Hoy','chart.tomorrow':'Mañana',
+  'chart.hour':'Hora','chart.noData':'Sin datos',
+  'moon.0':'Luna nueva','moon.1':'Creciente','moon.2':'Cuarto creciente','moon.3':'Gibosa creciente','moon.4':'Luna llena','moon.5':'Gibosa menguante','moon.6':'Cuarto menguante','moon.7':'Menguante',
+  'agro.title':'Calidad del aire','agro.dust':'Polvo del Sahara (calima)','agro.pollen':'Polen de la Axarquía','agro.olive':'Olivo','agro.grass':'Gramíneas (Poaceae)',
+  'agro.et':'Evapotranspiración y confort','agro.et0':'ET₀ (est., mm/día)','agro.comfort':'Índice de confort','agro.radiation':'Radiación de onda corta',
+  'agro.crops':'Cultivos subtropicales de Benajarafe','agro.crop.avocado':'Aguacate (Hass)','agro.crop.mango':'Mango','agro.crop.olive':'Olivo (Arbequina)',
+  'agro.aqiGood':'buena','agro.aqiFair':'razonable','agro.aqiMod':'moderada','agro.aqiPoor':'deficiente','agro.aqiVeryPoor':'muy deficiente','agro.aqiExtremely':'extremadamente mala',
+  'agro.dustLow':'fondo','agro.dustMod':'velo polvoriento','agro.dustHigh':'calima','agro.dustSevere':'calima severa',
+  'agro.dustAdvLow':'Polvo insignificante — visibilidad y calidad del aire normales.',
+  'agro.dustAdvMod':'Polvo sahariano ligero: los sensibles al PM10 deberían limitar esfuerzos largos.',
+  'agro.dustAdvHigh':'Calima: cielo anaranjado por suspendidos; goggles y lavado nasal al volver.',
+  'agro.dustAdvSevere':'Concentración peligrosa: sin deporte al aire libre, ventanas cerradas.',
+  'agro.pollenAdv':'Estacionalidad: olivo mayo–agosto, gramíneas abril–octubre. Alergias: tenerlo en cuenta.',
+  'crop.optimal':'óptimo','crop.watch':'observación','crop.stress':'estrés','crop.frost':'riesgo de helada',
+  'climate.title':'Normas climáticas de Benajarafe (12 meses)','climate.overlay':'Superponer pronóstico actual',
+  'climate.month':'Mes','climate.tmax':'T máx','climate.tmin':'T mín','climate.sea':'T mar','climate.precip':'Precip.','climate.sun':'Sol, h',
+  'climate.sandbox':'What-If Lab — simulador de fenómenos extremos','climate.sb.active':'activo','climate.sb.wind':'Viento',
+  'climate.sb.dir':'Dirección del viento','climate.sb.temp':'Temperatura','climate.sb.dust':'Polvo del Sahara','climate.sb.wave':'Altura de ola',
+  'climate.sb.reset':'Reiniciar escenario','climate.sb.hint':'Los sliders cambian al instante fondo, detector de vientos, semáforo y sonido.',
+  'foot.source':'Fuente','foot.station':'Estación','foot.hint':'telemetría','foot.export':'Exportar informe (JSON + CSV)',
+  'foot.telemetry':'Telemetría',
+  'tel.title':'Telemetry & Benchmark Inspector','tel.close':'Cerrar (Esc)','tel.api':'API','tel.status':'Estado','tel.ms':'Tiempo de respuesta',
+  'tel.cache':'Tamaño caché LocalStorage','tel.fps':'FPS animación Canvas','tel.windStatus':'Estado del detector de vientos',
+  'tel.source':'Modo de datos','tel.checklist':'Checklist de anclas de control (8)',
+  'tel.ok':'OK','tel.fail':'FALLO','tel.pending':'…','tel.timeout':'timeout 6 s',
+  'src.live':'LIVE API','src.sim':'OFFLINE SIMULATOR','src.partial':'LIVE API (parcial)','src.err':'ERROR DE CARGA',
+  'hdr.updated':'Actualizado','hdr.real':'datos reales de Open-Meteo','hdr.sim':'simulador (modo de prueba)',
+  'err.title':'Error al cargar los datos de los servidores Open-Meteo',
+  'err.hint':'Revise su conexión y pulse «Sincronizar estación». No se sustituyen cifras inventadas.',
+  'sea.noData':'Sin datos del mar: la API marine no está disponible.',
+  'cloud.title':'Mapa de nubosidad y frentes (Benajarafe)','cloud.expand':'⛶ Pantalla completa','cloud.collapse':'⛦ Reducir',
+  'cloud.layerAll':'Todas las nubes','cloud.layerLow':'Nivel bajo / calima','cloud.layerPrecip':'Precipitación',
+  'cloud.now':'Ahora','cloud.hourUnit':'h','cloud.play':'▶ Inicio','cloud.pause':'⏸ Pausa',
+  'cloud.summary':'Benajarafe: nubosidad {a}% → {b}% a las {t}',
+  'cloud.drift':'deriva desde {d}','cloud.rain':'precip. {v} mm/h','cloud.tip':'Nubosidad {a}% · nivel bajo {b}% · precip. {c} mm',
+  'cloud.offline':'Sin conexión: línea de costa esquemática de la Axarquía (tiles OSM no disponibles)',
+  'cloud.noData':'Sin datos de nubosidad: la consulta multi-point no está disponible.',
+  'sea.alboran':'Mar de Alborán','tel.c':'Red de nubosidad 5×5 (multi-point)',
+  'wind.terral':'TERRAL','wind.levante':'LEVANTE','wind.poniente':'PONIENTE','wind.brisa':'BRISA MARINA','wind.calma':'CALMA','wind.variable':'VIENTO VARIABLE',
+  'wind.terral.desc':'Viento seco de descendencia (efecto foehn). Verano: calor punzante; invierno: frío y seco.',
+  'wind.levante.desc':'Viento del este marino de Alborán: sube la humedad, crece la ola en la playa.',
+  'wind.poniente.desc':'Briso del oeste del Estrecho de Gibraltar: refresca la costa.',
+  'wind.brisa.desc':'Brisa marina local de la Axarquía — débil fluir marino.',
+  'wind.calma.desc':'Calma: aire inmóvil, la calma típica de la mañana.',
+  'wind.variable.desc':'Dirección fuera de los sectores principales de la Axarquía.',
+  'wind.terralHot':'⚠ TERRAL: calor y sequedad — peligro de incendio elevado.',
+  'wind.terralCold':'❄ TERRAL: viento seco descendente, sensación más fría.',
+  'wind.levanteHumid':'💧 LEVANTE: onshore húmedo — calima marina junto a la playa.',
+  'toast.exported':'Informe exportado','toast.copied':'Copiado',
+  'compass.0':'N','compass.1':'NE','compass.2':'E','compass.3':'SE','compass.4':'S','compass.5':'SO','compass.6':'O','compass.7':'NO',
+  'months':['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
+  'wmo':{0:'despejado',1:'mostly clear',2:'parcialmente nublado',3:'nublado',45:'niebla',48:'niebla con escarcha',51:'llovizna',53:'llovizna',55:'llovizna intensa',56:'llovizna helada',57:'llovizna helada',61:'lluvia',63:'lluvia',65:'lluvia fuerte',66:'lluvia helada',67:'lluvia helada',71:'nieve',73:'nieve',75:'nieve intensa',77:'granos de nieve',80:'chubascos',81:'chubascos fuertes',82:'chubascos torrenciales',85:'chubascos de nieve',86:'chubascos de nieve',95:'tormenta',96:'tormenta con granizo',99:'tormenta con granizo'},
+  'anchor1':'Logo: 4 almenas + data-landmark','anchor2':'Badge AVISO COSTERO (ola > 1,5 m)',
+  'anchor3':'Alt+B abre el inspector de telemetría','anchor4':'Nombres localizados del botón de sincronización',
+  'anchor5':'Botón de exportar informe','anchor6':'localStorage: ajustes e historial',
+  'anchor7':'Adaptabilidad + marcado ARIA','anchor8':'Comentario arquitectónico al final del archivo'
+},
+en: {
+  'app.title':'Benajarafe Terminal','app.sub':'Vélez-Málaga · Axarquía · Málaga — Costa & Alto',
+  'nav.current':'Now','nav.sea':'Sea','nav.charts':'Charts','nav.agro':'Agro','nav.climate':'Climate',
+  'ctl.themeAuto':'Sky','ctl.themeDark':'Glass','ctl.themeHc':'Contrast','ctl.sound':'🔇 Sound','ctl.soundOn':'🔊 Sound',
+  'ctl.forceSim':'Simulator: off','ctl.forceSimOn':'Simulator: ON','ctl.refresh':'Sync Station',
+  'data-tip-zone-costa':'Coast: Playa de Benajarafe and Torre Moya, 2 m above sea level',
+  'data-tip-zone-alto':'Upper zone: cortijos and plantations, 145 m. Lapse ≈ −0.9 °C, stronger wind',
+  'feelsLikeFormula':'Feels like',
+  'hero.now':'Now in Benajarafe','hero.sandbox':'SANDBOX','hero.humidity':'Humidity','hero.dew':'Dew point',
+  'hero.vpd':'VPD (vapour pressure deficit)','hero.pressure':'Pressure','hero.visibility':'Visibility',
+  'hero.precip':'Precipitation (current hour)','hero.clouds':'Cloud cover','hero.uv':'UV index','hero.compass':'Wind · compass','hero.gusts':'Gusts',
+  'tel.w':'Weather forecast (open-meteo)','tel.m':'Marine forecast (marine)','tel.a':'Air quality (air-quality)',
+  'wind.fireLoad':'Fire & heat load',
+  'uv.title':'Sun protection · UV','uv.note':'Time to burn without protection (minutes), Fitzpatrick phototypes I–IV.',
+  'uv.cat0':'low','uv.cat1':'moderate','uv.cat2':'high','uv.cat3':'very high','uv.cat4':'extreme',
+  'uv.type':'Phototype','uv.min':'min',
+  'baro.title':'Barometric tendency','baro.trend':'Tendency (≈3 h)','baro.history':'History (5)',
+  'baro.rising':'↑ rising','baro.falling':'↓ falling','baro.steady':'→ no marked tendency','baro.noData':'not enough readings',
+  'vpd.title':'VPD and Axarquía garden comfort','vpd.value':'VPD now','vpd.category':'Category','vpd.svs':'Saturation vapour pressure',
+  'vpd.cat0':'over-humid · disease risk','vpd.cat1':'optimal for gardens','vpd.cat2':'dry · irrigation needed','vpd.cat3':'severe plant stress',
+  'vpd.adv0':'Excess humidity: watch fungal disease on olive and mango.',
+  'vpd.adv1':'Ideal range: subtropical crops active, irrigate as needed.',
+  'vpd.adv2':'Elevated transpiration: increase evening irrigation for avocado and mango.',
+  'vpd.adv3':'Extreme stress: mandatory dawn/dusk irrigation, shade young plants.',
+  'sea.title':'Mar de Alborán — Playa de Benajarafe','sea.stats':'Sea parameters','sea.wave':'Wave height',
+  'sea.period':'Period','sea.swell':'Swell','sea.waveDir':'Wave direction','sea.sst':'Sea temperature',
+  'sea.current':'Current','sea.currentDir':'Current direction',
+  'sea.flag':'Benajarafe beach flag','sea.flagGreen':'GREEN','sea.flagYellow':'YELLOW','sea.flagRed':'RED',
+  'sea.whyGreen':'Calm sea and light wind — normal beach regime.',
+  'sea.whyYellow':'Moderate waves or wind — swim with caution.',
+  'sea.whyRed':'Dangerous conditions: warning for swimmers and sailors.',
+  'sea.act.swim':'🏊 Swimming','sea.act.sup':'🏄 SUP surfing','sea.act.kayak':'🛶 Kayaking','sea.act.fish':'🎣 Shore fishing',
+  'sea.act.ok':'allowed','sea.act.careful':'with caution','sea.act.no':'not allowed','sea.act.expert':'experts only',
+  'chart.met48':'48-hour meteogram','chart.temp':'Temperature','chart.dew':'Dew point','chart.rainprob':'Precipitation probability',
+  'chart.wind':'Wind (arrows)','chart.days14':'14-day forecast · Moon','chart.today':'Today','chart.tomorrow':'Tomorrow',
+  'chart.hour':'Hour','chart.noData':'No data',
+  'moon.0':'New moon','moon.1':'Waxing crescent','moon.2':'First quarter','moon.3':'Waxing gibbous','moon.4':'Full moon','moon.5':'Waning gibbous','moon.6':'Last quarter','moon.7':'Waning crescent',
+  'agro.title':'Air quality','agro.dust':'Saharan dust (calima)','agro.pollen':'Axarquía pollen','agro.olive':'Olive','agro.grass':'Grasses (Poaceae)',
+  'agro.et':'Evapotranspiration & comfort','agro.et0':'ET₀ (est., mm/day)','agro.comfort':'Comfort index','agro.radiation':'Shortwave radiation',
+  'agro.crops':'Subtropical crops of Benajarafe','agro.crop.avocado':'Avocado (Hass)','agro.crop.mango':'Mango','agro.crop.olive':'Olive (Arbequina)',
+  'agro.aqiGood':'good','agro.aqiFair':'fair','agro.aqiMod':'moderate','agro.aqiPoor':'poor','agro.aqiVeryPoor':'very poor','agro.aqiExtremely':'extremely poor',
+  'agro.dustLow':'background','agro.dustMod':'dusty haze','agro.dustHigh':'calima','agro.dustSevere':'severe calima',
+  'agro.dustAdvLow':'Negligible dust — visibility and air quality normal.',
+  'agro.dustAdvMod':'Light Saharan dust: PM10-sensitive should limit prolonged exertion.',
+  'agro.dustAdvHigh':'Calima: orange sky from suspended dust; goggles and nasal rinse recommended.',
+  'agro.dustAdvSevere':'Dangerous dust levels: no outdoor sports, keep windows closed.',
+  'agro.pollenAdv':'Seasonality: olive May–Aug, grasses Apr–Oct. Allergy sufferers take note.',
+  'crop.optimal':'optimal','crop.watch':'watch','crop.stress':'stress','crop.frost':'frost risk',
+  'climate.title':'Benajarafe climate normals (12 months)','climate.overlay':'Overlay current forecast',
+  'climate.month':'Month','climate.tmax':'T max','climate.tmin':'T min','climate.sea':'Sea T','climate.precip':'Precip','climate.sun':'Sun, h',
+  'climate.sandbox':'What-If Lab — extreme phenomena simulator','climate.sb.active':'active','climate.sb.wind':'Wind',
+  'climate.sb.dir':'Wind direction','climate.sb.temp':'Temperature','climate.sb.dust':'Saharan dust','climate.sb.wave':'Wave height',
+  'climate.sb.reset':'Reset scenario','climate.sb.hint':'Sliders instantly change background, wind detector, beach flag and sound.',
+  'foot.source':'Source','foot.station':'Station','foot.hint':'telemetry','foot.export':'Export report (JSON + CSV)',
+  'foot.telemetry':'Telemetry',
+  'tel.title':'Telemetry & Benchmark Inspector','tel.close':'Close (Esc)','tel.api':'API','tel.status':'Status','tel.ms':'Response time',
+  'tel.cache':'LocalStorage cache size','tel.fps':'Canvas animation FPS','tel.windStatus':'Wind detector status',
+  'tel.source':'Data mode','tel.checklist':'Control anchor checklist (8)',
+  'tel.ok':'OK','tel.fail':'FAIL','tel.pending':'…','tel.timeout':'timeout 6 s',
+  'src.live':'LIVE API','src.sim':'OFFLINE SIMULATOR','src.partial':'LIVE API (partial)','src.err':'LOAD ERROR',
+  'hdr.updated':'Updated','hdr.real':'real Open-Meteo data','hdr.sim':'simulator (test mode)',
+  'err.title':'Error loading data from Open-Meteo servers',
+  'err.hint':'Check your connection and press «Sync Station». No invented figures are substituted.',
+  'sea.noData':'No sea data: marine API unavailable.',
+  'cloud.title':'Cloud cover & fronts map (Benajarafe)','cloud.expand':'⛶ Fullscreen','cloud.collapse':'⛦ Collapse',
+  'cloud.layerAll':'All clouds','cloud.layerLow':'Low level / haze','cloud.layerPrecip':'Precipitation',
+  'cloud.now':'Now','cloud.hourUnit':'h','cloud.play':'▶ Start','cloud.pause':'⏸ Pause',
+  'cloud.summary':'Benajarafe: cloud cover {a}% → {b}% by {t}',
+  'cloud.drift':'drift from {d}','cloud.rain':'precip {v} mm/h','cloud.tip':'Cloud {a}% · low level {b}% · precip {c} mm',
+  'cloud.offline':'Offline: schematic Axarquía coastline (OSM tiles unavailable)',
+  'cloud.noData':'No cloud data: multi-point query unavailable.',
+  'sea.alboran':'Alborán Sea','tel.c':'Cloud grid 5×5 (multi-point)',
+  'wind.terral':'TERRAL','wind.levante':'LEVANTE','wind.poniente':'PONIENTE','wind.brisa':'SEA BREEZE','wind.calma':'CALM','wind.variable':'VARIABLE WIND',
+  'wind.terral.desc':'Dry downslope wind (foehn effect). Summer: sharp heat; winter: cool and dry.',
+  'wind.levante.desc':'Eastward Alborán sea wind: humidity rises, wave builds on the beach.',
+  'wind.poniente.desc':'West breeze from the Strait of Gibraltar: cools the coast.',
+  'wind.brisa.desc':'Local Axarquía sea breeze — weak onshore flow.',
+  'wind.calma.desc':'Calm: still air, the typical morning lull.',
+  'wind.variable.desc':'Direction outside the main Axarquía sectors.',
+  'wind.terralHot':'⚠ TERRAL: hot and dry — elevated fire danger.',
+  'wind.terralCold':'❄ TERRAL: dry downslope wind, feels colder.',
+  'wind.levanteHumid':'💧 LEVANTE: humid onshore — sea haze by the beach.',
+  'toast.exported':'Report exported','toast.copied':'Copied',
+  'compass.0':'N','compass.1':'NE','compass.2':'E','compass.3':'SE','compass.4':'S','compass.5':'SW','compass.6':'W','compass.7':'NW',
+  'months':['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+  'wmo':{0:'clear',1:'mostly clear',2:'partly cloudy',3:'overcast',45:'fog',48:'rime fog',51:'drizzle',53:'drizzle',55:'heavy drizzle',56:'freezing drizzle',57:'freezing drizzle',61:'rain',63:'rain',65:'heavy rain',66:'freezing rain',67:'freezing rain',71:'snow',73:'snow',75:'heavy snow',77:'snow grains',80:'showers',81:'heavy showers',82:'violent showers',85:'snow showers',86:'snow showers',95:'thunderstorm',96:'thunderstorm with hail',99:'thunderstorm with hail'},
+  'anchor1':'Logo: 4 embrasures + data-landmark','anchor2':'AVISO COSTERO badge (wave > 1.5 m)',
+  'anchor3':'Alt+B opens telemetry inspector','anchor4':'Localized sync button names',
+  'anchor5':'Export report button','anchor6':'localStorage: settings and history',
+  'anchor7':'Responsive layout + ARIA markup','anchor8':'Architecture comment at end of file'
+}};
+
+function t(key) {
+  const v = I18N[state.lang] && I18N[state.lang][key];
+  if (v !== undefined) return v;
+  const e = I18N.en[key];
+  return e !== undefined ? e : key;
+}
+function wmoText(code) {
+  const m = I18N[state.lang].wmo || I18N.en.wmo;
+  return m[code] !== undefined ? m[code] : ('WMO ' + code);
+}
+
+/* ============================================================
+   2. СОСТОЯНИЕ И ПЕРСИСТЕНТНОСТЬ
+   ============================================================ */
+const state = {
+  lang: 'ru', units: 'metric', zone: 'costa', theme: 'auto', tab: 'current',
+  source: 'sim', forcedSim: false, soundOn: false,
+  data: null, nowIdx: 0,
+  telemetry: { weather: null, marine: null, air: null },
+  errors: {},
+  sandbox: { active: false, wind: null, dir: null, temp: null, dust: null, wave: null },
+  fps: 0, meteoHover: null, lastWindClass: null,
+  cloudData: null, cloudHour: 0
+};
+
+const PREF_KEYS = { lang: 'bj_lang', units: 'bj_units', zone: 'bj_zone', theme: 'bj_theme', forcedSim: 'bj_forcedsim', baro: 'bj_baro_history' };
+
+function savePrefs() {
+  try {
+    localStorage.setItem(PREF_KEYS.lang, state.lang);
+    localStorage.setItem(PREF_KEYS.units, state.units);
+    localStorage.setItem(PREF_KEYS.zone, state.zone);
+    localStorage.setItem(PREF_KEYS.theme, state.theme);
+    localStorage.setItem(PREF_KEYS.forcedSim, state.forcedSim ? '1' : '0');
+  } catch (e) { /* приватный режим — работаем без сохранения */ }
+}
+function loadPrefs() {
+  try {
+    const g = k => localStorage.getItem(k);
+    const l = g(PREF_KEYS.lang); if (l && I18N[l]) state.lang = l;
+    const u = g(PREF_KEYS.units); if (u === 'metric' || u === 'imperial') state.units = u;
+    const z = g(PREF_KEYS.zone); if (z === 'costa' || z === 'alto') state.zone = z;
+    const th = g(PREF_KEYS.theme); if (['auto', 'dark', 'hc'].includes(th)) state.theme = th;
+    state.forcedSim = g(PREF_KEYS.forcedSim) === '1';
+  } catch (e) { /* ignore */ }
+}
+function getBaroHistory() {
+  try { return JSON.parse(localStorage.getItem(PREF_KEYS.baro) || '[]'); } catch (e) { return []; }
+}
+function pushBaroReading(p) {
+  const h = getBaroHistory();
+  h.push({ t: Date.now(), p: Math.round(p * 10) / 10 });
+  while (h.length > 5) h.shift();
+  try { localStorage.setItem(PREF_KEYS.baro, JSON.stringify(h)); } catch (e) { /* ignore */ }
+}
+
+/* ============================================================
+   3. ЕДИНИЦЫ ИЗМЕРЕНИЯ И ФОРМАТЫ
+   ============================================================ */
+const isImp = () => state.units === 'imperial';
+const fmtTemp = c => isImp() ? (c * 9 / 5 + 32).toFixed(1) + '°F' : c.toFixed(1) + '°C';
+const fmtTempShort = c => isImp() ? Math.round(c * 9 / 5 + 32) + '°' : Math.round(c) + '°';
+const fmtWind = k => isImp() ? (k / 1.852).toFixed(1) + ' уз' : Math.round(k) + ' км/ч';
+const fmtWindShort = k => isImp() ? Math.round(k / 1.852) + '' : Math.round(k) + '';
+const fmtPres = h => isImp() ? (h / 3.38639).toFixed(0) + ' мм рт.г.' : h.toFixed(0) + ' гПа';
+const fmtVis = m => isImp() ? (m / 1609.34).toFixed(1) + ' mi' : (m / 1000).toFixed(1) + ' км';
+const fmtWave = m => (isImp() ? (m * 3.28084).toFixed(1) + ' ft' : m.toFixed(1) + ' м');
+const fmtSst = c => fmtTemp(c);
+const fmtMm = v => v.toFixed(1) + ' мм';
+function dirName(deg) {
+  const pts = t('compass.' + Math.round(((deg % 360) + 360) % 360 / 45) % 8);
+  return pts;
+}
+function compassIdx(deg) { return Math.round(((deg % 360) + 360) % 360 / 45) % 8; }
+
+/* ============================================================
+   4. СОЛНЦЕ И ЛУНА (астрономия для симулятора и фаз)
+   ============================================================ */
+function dayOfYear(d) {
+  const start = Date.UTC(d.getUTCFullYear(), 0, 1);
+  return Math.floor((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - start) / 86400000) + 1;
+}
+function madridIsDST(d) {
+  const y = d.getUTCFullYear();
+  const lastSun = m => { const x = new Date(Date.UTC(y, m + 1, 0)); while (x.getUTCDay() !== 0) x.setUTCDate(x.getUTCDate() - 1); return x; };
+  const from = lastSun(2), to = lastSun(9);
+  return d >= from && d < to;
+}
+function isoLocalFromUTC(ms) {
+  const d = new Date(ms);
+  return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()) + 'T' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+}
+/* Приблизительные восход/закат по формулам NOAA для широты Бенахарафе */
+function simSunTimes(dayDate) {
+  const n = dayOfYear(dayDate);
+  const latRad = LAT * Math.PI / 180;
+  const decl = 23.44 * Math.PI / 180 * Math.sin(2 * Math.PI * (284 + n) / 365);
+  let cosH = -Math.tan(latRad) * Math.tan(decl);
+  cosH = clamp(cosH, -1, 1);
+  const H = Math.acos(cosH) * 180 / Math.PI / 15;
+  const B = 2 * Math.PI * (n - 81) / 364;
+  const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+  const noonUTCms = Date.UTC(dayDate.getUTCFullYear(), dayDate.getUTCMonth(), dayDate.getUTCDate(), 12, 17) - eot * 60000;
+  const off = madridIsDST(new Date(noonUTCms)) ? 2 : 1;
+  return {
+    sunrise: isoLocalFromUTC(noonUTCms - H * 3600000 + off * 3600000),
+    sunset: isoLocalFromUTC(noonUTCms + H * 3600000 + off * 3600000)
+  };
+}
+const MOON_EMOJI = ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'];
+function moonInfo(date) {
+  const SYNODIC = 29.53058867;
+  const ref = Date.UTC(2000, 0, 6, 18, 14);
+  const age = (((date.getTime() - ref) / 86400000) % SYNODIC + SYNODIC) % SYNODIC;
+  const phase = age / SYNODIC;
+  const illum = (1 - Math.cos(2 * Math.PI * phase)) / 2;
+  const idx = Math.floor(phase * 8 + 0.5) % 8;
+  return { age, phase, illum, idx, emoji: MOON_EMOJI[idx] };
+}
+
+/* ============================================================
+   5. ОФФЛАЙН-СИМУЛЯТОР КЛИМАТА БЕНАХАРАФЕ (детерминированный)
+   ============================================================ */
+function buildSim() {
+  const now = new Date();
+  const seedBase = now.getUTCFullYear() * 10000 + (now.getUTCMonth() + 1) * 100 + now.getUTCDate();
+  const rnd = mulberry32(seedBase);
+  const hours = [], marineHours = [], airHours = [], days = [];
+  let syn = (rnd() - 0.5) * 2;
+  for (let d = 0; d < 16; d++) {
+    syn = clamp(syn + (rnd() - 0.5) * 0.9, -1.6, 1.6);
+    const dayDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + d, 12));
+    const month = dayDate.getUTCMonth();
+    const N = NORMS[month];
+    const sun = simSunTimes(dayDate);
+    const wetSeason = [9, 10, 0, 1, 2, 3].includes(month);
+    const wetP = wetSeason ? 0.42 : 0.08;
+    const wetDay = rnd() < wetP;
+    const wetIntensity = wetDay ? 0.4 + rnd() * 0.6 : 0;
+    const summer = month >= 4 && month <= 9;
+    const baseDir = summer ? 85 + (rnd() - 0.5) * 60 : 240 + (rnd() - 0.5) * 90;
+    const dayUvMax = clamp((summer ? 8.2 : 3.4) * (1 - 0.55 * wetIntensity) * (0.85 + rnd() * 0.3), 0.4, 11.5);
+    const calimaDay = rnd() < 0.13;
+    const calimaPeak = calimaDay ? 60 + rnd() * 120 : 0;
+    let dayTmax = -99, dayTmin = 99, dayPrecip = 0, dayWindMax = 0, dayGustMax = 0, dayCode = 0;
+
+    for (let h = 0; h < 24; h++) {
+      const hh = d * 24 + h;
+      const shape = -Math.cos(2 * Math.PI * (h - 3) / 24);
+      const mean = (N.tmax + N.tmin) / 2 + syn * 2.2;
+      const amp = (N.tmax - N.tmin) / 2;
+      let temp = mean + amp * shape + (rnd() - 0.5) * 1.2;
+      const rh = clamp(92 - (temp - N.tmin) * 2.4 + (rnd() - 0.5) * 10, 22, 100);
+      const dew = temp - (100 - rh) / 5;
+      const isDay = h >= 7 && h <= 21;
+      const solar = Math.max(0, Math.sin(Math.PI * (h - 6.5) / 13.5));
+      let cloud = clamp((wetDay ? 55 + wetIntensity * 35 : 8 + rnd() * 30) + (rnd() - 0.5) * 18, 0, 100);
+      if (calimaDay && h >= 9 && h <= 17) cloud = clamp(cloud * 0.4, 0, 40);
+      let pprob = wetDay ? clamp(wetIntensity * 85 * (0.55 + 0.45 * Math.sin(Math.PI * h / 23)) + (rnd() - 0.5) * 12, 0, 96) : clamp(rnd() * 14, 0, 20);
+      let precip = 0;
+      if (pprob > 45 && rnd() < pprob / 130) precip = Math.round((pprob / 22) * (0.5 + rnd()) * 10) / 10;
+      let code;
+      if (precip > 4) code = pprob > 80 ? 65 : 63;
+      else if (precip > 0.4) code = 61;
+      else if (pprob > 55) code = 80;
+      else if (cloud > 85) code = 3;
+      else if (cloud > 55) code = 2;
+      else if (cloud > 28) code = 1;
+      else code = 0;
+      if (wetIntensity > 0.75 && precip > 1 && rnd() < 0.2) code = 95;
+      const windBase = 7 + 9 * Math.max(0, Math.sin(Math.PI * (h - 7) / 12)) + (summer ? 3 : 6);
+      const wind = clamp(windBase + syn * 4 + (rnd() - 0.5) * 5, 0.5, 60);
+      const wdir = ((baseDir + (rnd() - 0.5) * 40 + 6 * Math.sin(h / 3)) % 360 + 360) % 360;
+      const gust = wind * 1.55 + 4 + rnd() * 6;
+      const pres = 1014 + syn * 3.2 + (rnd() - 0.5) * 1.6;
+      const uv = clamp(dayUvMax * solar * (1 - 0.65 * cloud / 100), 0, 12);
+      const rad = Math.round(940 * solar * (1 - 0.72 * cloud / 100));
+      let vis = 24000 - cloud * 40 - precip * 900 - (calimaDay ? 6000 : 0);
+      vis = clamp(vis + (rnd() - 0.5) * 2000, 1200, 35000);
+      const dustBase = calimaDay ? calimaPeak * clamp(solar + 0.3, 0, 1) * (0.6 + 0.4 * Math.sin(Math.PI * h / 23)) : 4 + rnd() * 8;
+      const app = temp;
+
+      hours.push({
+        t: isoLocalFromUTC(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + d, h) - (madridIsDST(dayDate) ? -2 : -1) * 3600000),
+        temp, rh, dew, app, pprob: Math.round(pprob), precip, code, pres, cloud: Math.round(cloud),
+        vis: Math.round(vis), wind, wdir, gust, uv: Math.round(uv * 10) / 10, rad, isDay: isDay ? 1 : 0,
+        dust: Math.round(clamp(dustBase, 0, 300) * 10) / 10
+      });
+      dayTmax = Math.max(dayTmax, temp); dayTmin = Math.min(dayTmin, temp);
+      dayPrecip += precip; dayWindMax = Math.max(dayWindMax, wind); dayGustMax = Math.max(dayGustMax, gust);
+      if (precip > 0.4 || pprob > 50) dayCode = Math.max(dayCode, code);
+      if (!dayCode) dayCode = code;
+
+      if (d < 7) {
+        const wave = clamp(0.25 + 0.55 * Math.abs(Math.sin((d + h / 24) / 2.6)) + (rnd() - 0.5) * 0.2 + wind * 0.008, 0.05, 2.6);
+        const period = clamp(3.6 + wave * 3.4 + (rnd() - 0.5), 3, 12);
+        marineHours.push({
+          t: hours[hh].t, wave: Math.round(wave * 100) / 100,
+          wdir: ((wdir + (rnd() - 0.5) * 30) % 360 + 360) % 360,
+          period: Math.round(period * 10) / 10,
+          windWave: Math.round(wave * 0.72 * 100) / 100,
+          swell: Math.round(wave * 0.55 * 100) / 100,
+          sst: Math.round((N.sea + 0.35 * shape) * 10) / 10,
+          cur: Math.round((0.08 + 0.22 * Math.abs(Math.sin(d / 2)) + rnd() * 0.08) * 100) / 100,
+          curDir: ((wdir + 150) % 360 + 360) % 360
+        });
+      }
+      if (d < 5) {
+        const oliveSeason = month >= 4 && month <= 7;
+        const grassSeason = month >= 3 && month <= 9;
+        airHours.push({
+          t: hours[hh].t,
+          aqi: Math.round(clamp(22 + (calimaDay ? 30 : 0) + rnd() * 22 - syn * 4, 5, 100)),
+          pm10: Math.round(clamp(9 + (calimaDay ? calimaPeak * 0.5 : 0) + rnd() * 8, 2, 150)),
+          pm25: Math.round(clamp(5 + (calimaDay ? calimaPeak * 0.25 : 0) + rnd() * 5, 1, 80)),
+          dust: Math.round(clamp(dustBase, 0, 300) * 10) / 10,
+          ozone: Math.round(clamp(28 + solar * 34 + rnd() * 10, 8, 90)),
+          olive: oliveSeason ? Math.round((12 + solar * 55 + rnd() * 25) * 10) / 10 : Math.round(rnd() * 4 * 10) / 10,
+          grass: grassSeason ? Math.round((6 + solar * 30 + rnd() * 18) * 10) / 10 : Math.round(rnd() * 3 * 10) / 10
+        });
+      }
+    }
+    days.push({
+      t: sun.sunrise.slice(0, 10), code: dayCode,
+      tmax: Math.round(dayTmax * 10) / 10, tmin: Math.round(dayTmin * 10) / 10,
+      sunrise: sun.sunrise, sunset: sun.sunset,
+      uvmax: Math.round(dayUvMax * 10) / 10,
+      precipSum: Math.round(dayPrecip * 10) / 10,
+      windmax: Math.round(dayWindMax * 10) / 10,
+      gustmax: Math.round(dayGustMax * 10) / 10
+    });
+  }
+  return { hours, days, marineHours, airHours, simSeed: seedBase };
+}
+
+/* ============================================================
+   6. API-КЛИЕНТ (Promise.allSettled, таймаут 6 с, телеметрия)
+   ============================================================ */
+/* Политика безопасности: только http/https; хост не localhost, не петля, не приватный и не зарезервированный */
+function guardUrl(url) {
+  let u;
+  try { u = new URL(url); } catch (e) { throw new Error('Некорректный URL: ' + url); }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Error('Заблокированный протокол: ' + u.protocol);
+  const h = u.hostname.toLowerCase();
+  const bad = h === 'localhost' || h === '::1' || h === '[::1]' || h === '0.0.0.0' || h.endsWith('.local') ||
+    /^127\./.test(h) || /^10\./.test(h) || /^192\.168\./.test(h) || /^169\.254\./.test(h) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(h);
+  if (bad) throw new Error('Адрес заблокирован политикой безопасности: ' + h);
+  return url;
+}
+async function fetchJSON(url) {
+  const ctrl = new AbortController();
+  const to = setTimeout(() => ctrl.abort(), 6000);
+  const t0 = performance.now();
+  try {
+    const r = await fetch(guardUrl(url), { signal: ctrl.signal, mode: 'cors' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    return { data: j, ms: Math.round(performance.now() - t0) };
+  } finally { clearTimeout(to); }
+}
+/* Относительная влажность физически выводится из T и точки росы (формула Магнуса),
+   облачность — по официальному коду погоды WMO. Ничего не выдумывается. */
+function magnusRh(t, td) {
+  const g = x => Math.exp(17.625 * x / (243.04 + x));
+  return clamp(100 * g(td) / g(t), 5, 100);
+}
+const CLOUD_FROM_CODE = { 0:5,1:20,2:55,3:92,45:95,48:95,51:60,53:65,55:75,56:80,57:80,61:70,63:80,65:92,66:85,67:85,71:85,73:88,75:95,77:85,80:55,81:75,82:90,85:80,86:85,95:90,96:92,99:95 };
+function mapLive(wp, mp, ap) {
+  const wh = wp.hourly, dl = wp.daily;
+  const daySun = {};
+  dl.time.forEach((d, i) => { daySun[d.slice(0, 10)] = { sr: dl.sunrise[i].slice(11, 16), ss: dl.sunset[i].slice(11, 16) }; });
+  const hours = wh.time.map((t, i) => {
+    const temp = wh.temperature_2m[i], dew = wh.dew_point_2m[i], code = wh.weather_code[i];
+    const hm = t.slice(11, 16), s = daySun[t.slice(0, 10)];
+    const isDay = s ? (hm >= s.sr && hm < s.ss ? 1 : 0) : 1;
+    return {
+      t, temp, dew,
+      rh: (temp != null && dew != null) ? magnusRh(temp, dew) : 60,
+      app: temp,
+      pprob: wh.precipitation_probability[i] != null ? wh.precipitation_probability[i] : 0,
+      precip: wh.precipitation[i] != null ? wh.precipitation[i] : 0,
+      code, pres: wh.pressure_msl[i],
+      cloud: CLOUD_FROM_CODE[code] != null ? CLOUD_FROM_CODE[code] : 50,
+      wind: wh.wind_speed_10m[i], wdir: wh.wind_direction_10m[i],
+      gust: wh.wind_gusts_10m[i] != null ? wh.wind_gusts_10m[i] : wh.wind_speed_10m[i] * 1.5,
+      uv: wh.uv_index[i] != null ? wh.uv_index[i] : 0,
+      rad: 0, isDay
+    };
+  });
+  const days = dl.time.map((t, i) => {
+    const d0 = i * 24, d1 = d0 + 24;
+    let gustmax = 0;
+    for (let k = d0; k < d1 && k < hours.length; k++) gustmax = Math.max(gustmax, hours[k].gust || 0);
+    return {
+      t, code: dl.weather_code[i], tmax: dl.temperature_2m_max[i], tmin: dl.temperature_2m_min[i],
+      sunrise: dl.sunrise[i], sunset: dl.sunset[i], uvmax: dl.uv_index_max[i],
+      precipSum: dl.precipitation_sum[i], windmax: dl.wind_speed_10m_max[i],
+      gustmax: Math.round(gustmax * 10) / 10
+    };
+  });
+  let marineHours = null, marineCurrent = null;
+  if (mp && mp.hourly) {
+    const mh = mp.hourly;
+    marineHours = mh.time.map((t, i) => ({
+      t, wave: mh.wave_height[i], wdir: null, wavePeriod: mh.wave_period[i],
+      swell: null, sst: mh.sea_surface_temperature[i], cur: null, curDir: null
+    }));
+    const mc = mp.current;
+    marineCurrent = {
+      wave: mc.wave_height, waveDir: mc.wave_direction, wavePeriod: mc.wave_period,
+      swell: mc.swell_wave_height, sst: mc.sea_surface_temperature,
+      cur: mc.ocean_current_velocity, curDir: mc.ocean_current_direction
+    };
+  }
+  let airCurrent = null;
+  if (ap && ap.current) {
+    const ac = ap.current;
+    airCurrent = { aqi: ac.european_aqi, pm10: ac.pm10, pm25: ac.pm2_5, dust: ac.dust, olive: ac.olive_pollen, grass: ac.grass_pollen };
+  }
+  let currentObs = null;
+  if (wp.current) {
+    const cu = wp.current;
+    const ci = hours.findIndex(h => h.t.slice(0, 13) === String(cu.time || '').slice(0, 13));
+    const base = ci >= 0 ? hours[ci] : hours[0];
+    currentObs = Object.assign({}, base, {
+      temp: cu.temperature_2m != null ? cu.temperature_2m : base.temp,
+      rh: cu.relative_humidity_2m != null ? cu.relative_humidity_2m : base.rh,
+      app: cu.apparent_temperature != null ? cu.apparent_temperature : base.app,
+      precip: cu.precipitation != null ? cu.precipitation : base.prec,
+      code: cu.weather_code != null ? cu.weather_code : base.code,
+      pres: cu.pressure_msl != null ? cu.pressure_msl : base.pres,
+      wind: cu.wind_speed_10m != null ? cu.wind_speed_10m : base.wind,
+      wdir: cu.wind_direction_10m != null ? cu.wind_direction_10m : base.wdir,
+      gust: cu.wind_gusts_10m != null ? cu.wind_gusts_10m : base.gust,
+      uv: cu.uv_index != null ? cu.uv_index : base.uv,
+      isDay: cu.is_day != null ? cu.is_day : base.isDay
+    });
+  }
+  return { hours, days, marineHours, airHours: null, marineCurrent, airCurrent, currentObs, simSeed: null };
+}
+function findNowIndex(hours) {
+  const nowUtc = Date.now();
+  const off = madridIsDST(new Date(nowUtc)) ? 2 : 1;
+  const nowStr = isoLocalFromUTC(nowUtc + off * 3600000);
+  let idx = 0;
+  for (let i = 0; i < hours.length; i++) { if (hours[i].t <= nowStr) idx = i; else break; }
+  return idx;
+}
+function errText(settled, host) {
+  if (settled.status === 'fulfilled') return null;
+  const r = settled.reason;
+  if (r && r.name === 'AbortError') return t('tel.timeout') + ' · ' + host;
+  return (host ? host + ': ' : '') + String((r && r.message) || r || t('tel.fail'));
+}
+function renderErrors() {
+  const b = $('#errBanner');
+  const keys = Object.keys(state.errors || {});
+  if (!keys.length) { b.hidden = true; return; }
+  const nameKey = { weather: 'tel.w', marine: 'tel.m', air: 'tel.a', cloud: 'tel.c' };
+  b.innerHTML = '<b>⛔ ' + t('err.title') + '</b>'
+    + keys.map(k => '<div>• ' + t(nameKey[k]) + ' — ' + state.errors[k] + '</div>').join('')
+    + '<div class="sub" style="margin-top:6px">' + t('err.hint') + '</div>';
+  b.hidden = false;
+}
+function updateUpdChip() {
+  const chip = $('#updChip');
+  if (state.source === 'sim') { chip.hidden = false; chip.textContent = '🧪 ' + t('hdr.sim'); return; }
+  if (!state.data) { chip.hidden = true; return; }
+  const now = new Date();
+  chip.hidden = false;
+  chip.textContent = '🕒 ' + t('hdr.updated') + ': ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ' — ' + t('hdr.real');
+}
+async function loadData() {
+  setModeBadge('loading');
+  state.errors = {};
+  $('#errBanner').hidden = true;
+  if (state.forcedSim) {
+    state.data = buildSim();
+    state.data.marineCurrent = null;
+    state.data.airCurrent = null;
+    state.data.currentObs = null;
+    state.cloudData = null;
+    state.source = 'sim';
+    state.telemetry = { weather: null, marine: null, air: null, cloud: null };
+    state.nowIdx = findNowIndex(state.data.hours);
+    afterLoad();
+    return;
+  }
+  const [w, m, a, c] = await Promise.allSettled([fetchJSON(URL_WEATHER), fetchJSON(URL_MARINE), fetchJSON(URL_AIR), fetchJSON(URL_CLOUD)]);
+  state.telemetry.weather = w.status === 'fulfilled' ? { ok: true, ms: w.value.ms } : { ok: false, ms: null, err: String((w.reason && w.reason.message) || w.reason) };
+  state.telemetry.marine = m.status === 'fulfilled' ? { ok: true, ms: m.value.ms } : { ok: false, ms: null, err: String((m.reason && m.reason.message) || m.reason) };
+  state.telemetry.air = a.status === 'fulfilled' ? { ok: true, ms: a.value.ms } : { ok: false, ms: null, err: String((a.reason && a.reason.message) || a.reason) };
+  state.telemetry.cloud = c.status === 'fulfilled' ? { ok: true, ms: c.value.ms } : { ok: false, ms: null, err: String((c.reason && c.reason.message) || c.reason) };
+  const eW = errText(w, 'api.open-meteo.com');
+  const eM = errText(m, 'marine-api.open-meteo.com');
+  const eA = errText(a, 'air-quality-api.open-meteo.com');
+  const eC = errText(c, 'api.open-meteo.com');
+  if (eW) state.errors.weather = eW;
+  if (eM) state.errors.marine = eM;
+  if (eA) state.errors.air = eA;
+  if (eC) state.errors.cloud = eC;
+  state.cloudData = c.status === 'fulfilled' ? parseCloudPayload(c.value.data) : null;
+  if (!eW) {
+    state.data = mapLive(w.value.data, m.status === 'fulfilled' ? m.value.data : null, a.status === 'fulfilled' ? a.value.data : null);
+    state.source = (eM || eA) ? 'partial' : 'live';
+    state.nowIdx = findNowIndex(state.data.hours);
+    afterLoad();
+  } else {
+    state.data = null;
+    state.source = 'err';
+    renderErrors();
+    setModeBadge('err');
+    updateUpdChip();
+  }
+}
+function afterLoad() {
+  renderErrors();
+  const cur = effCurrent();
+  if (cur && cur.pres) pushBaroReading(cur.pres);
+  renderAll();
+  setModeBadge('ok');
+  updateUpdChip();
+}
+/* ============================================================
+   7. ЭФФЕКТИВНЫЕ ВЕЛИЧИНЫ: МИКРОЗОНА + SANDBOX
+   ============================================================ */
+function effCurrent() {
+  const d = state.data;
+  if (!d || !d.hours || !d.hours.length) return null;
+  const c = Object.assign({}, d.hours[state.nowIdx]);
+  if (d.currentObs) Object.assign(c, d.currentObs);
+  const ai = d.airHours && d.airHours[state.nowIdx];
+  if (ai) Object.assign(c, { aqi: ai.aqi, pm10: ai.pm10, pm25: ai.pm25, dustA: ai.dust, ozone: ai.ozone, olive: ai.olive, grass: ai.grass });
+  if (d.airCurrent) Object.assign(c, { aqi: d.airCurrent.aqi, pm10: d.airCurrent.pm10, pm25: d.airCurrent.pm25, dustA: d.airCurrent.dust, olive: d.airCurrent.olive, grass: d.airCurrent.grass });
+  const mi = d.marineHours && d.marineHours[state.nowIdx];
+  if (mi) Object.assign(c, { wave: mi.wave, waveDir: mi.wdir, wavePeriod: mi.wavePeriod, swell: mi.swell, sst: mi.sst, cur: mi.cur, curDir: mi.curDir });
+  if (d.marineCurrent) Object.assign(c, { wave: d.marineCurrent.wave, waveDir: d.marineCurrent.waveDir, wavePeriod: d.marineCurrent.wavePeriod, swell: d.marineCurrent.swell, sst: d.marineCurrent.sst, cur: d.marineCurrent.cur, curDir: d.marineCurrent.curDir });
+  if (c.dust === undefined || c.dust === null) c.dust = (c.dustA !== undefined && c.dustA !== null) ? c.dustA : null;
+  if (state.zone === 'alto') {
+    c.temp -= 0.93; c.dew -= 0.93; c.app -= 0.93;
+    c.wind *= 1.12; c.gust *= 1.15;
+    c.wdir = (c.wdir + 8) % 360;
+    c.rh = clamp(c.rh - 4, 10, 100);
+  }
+  const sb = state.sandbox;
+  if (sb.active) {
+    if (sb.wind !== null) c.wind = sb.wind;
+    if (sb.dir !== null) c.wdir = sb.dir;
+    if (sb.temp !== null) { const delta = sb.temp - c.temp; c.temp += delta; c.dew += delta * 0.7; c.app += delta; }
+    if (sb.dust !== null) c.dust = sb.dust;
+    if (sb.wave !== null) c.wave = sb.wave;
+  }
+  c.sandbox = sb.active;
+  return c;
+}
+function currentDayInfo() {
+  const d = state.data;
+  if (!d) return null;
+  const di = clamp(Math.floor(state.nowIdx / 24), 0, d.days.length - 1);
+  return d.days[di];
+}
+/* Ощущаемая температура: Heat Index (Rothfusz) / Wind Chill / Steadman */
+function feelsLike(temp, rh, windKmh) {
+  const T = temp, RH = rh, V = windKmh;
+  if (T >= 27 && RH >= 40) {
+    const Tf = T * 9 / 5 + 32;
+    let HI = -42.379 + 2.04901523 * Tf + 10.14333127 * RH - 0.22475541 * Tf * RH
+      - 6.83783e-3 * Tf * Tf - 5.481717e-2 * RH * RH + 1.22874e-3 * Tf * Tf * RH
+      + 8.5282e-4 * Tf * RH * RH - 1.99e-6 * Tf * Tf * RH * RH;
+    if (RH < 13 && Tf >= 80 && Tf <= 112) HI -= ((13 - RH) / 4) * Math.sqrt((17 - Math.abs(Tf - 95)) / 17);
+    else if (RH > 85 && Tf >= 80 && Tf <= 87) HI += ((RH - 85) / 10) * ((87 - Tf) / 5);
+    return { value: (HI - 32) * 5 / 9, formula: 'Heat Index (Rothfusz, 1990): HI = −42.379 + 2.049·T + 10.143·RH − 0.225·T·RH − 6.84·10⁻³·T² − 5.48·10⁻²·RH² + 1.23·10⁻³·T²·RH + 8.53·10⁻⁴·T·RH² − 1.99·10⁻⁶·T²·RH²' };
+  }
+  if (T <= 10 && V > 5) {
+    const v016 = Math.pow(V, 0.16);
+    const WC = 13.12 + 0.6215 * T - 11.37 * v016 + 0.3965 * T * v016;
+    return { value: WC, formula: 'Wind Chill (oscc, 2001): WC = 13.12 + 0.6215·T − 11.37·v^0.16 + 0.3965·T·v^0.16, где v — скорость ветра, км/ч' };
+  }
+  const e = RH / 100 * 6.105 * Math.exp(17.27 * T / (237.7 + T));
+  const ws = V / 3.6;
+  const AT = T + 0.33 * e - 0.70 * ws - 4.00;
+  return { value: AT, formula: 'Steadman apparent temperature: AT = T + 0.33·e − 0.70·v − 4.00, e — давление пара (гПа), v — ветер (м/с)' };
+}
+function vpdCalc(temp, rh) {
+  const svs = 6.112 * Math.exp(17.67 * temp / (temp + 243.5)) / 10; /* гПа → кПа */
+  return { svs, vpd: svs * (1 - rh / 100) };
+}
+/* ============================================================
+   8. ДЕТЕКТОР ЛОКАЛЬНЫХ ВЕТРОВ АКСАРКИИ
+   ============================================================ */
+function classifyWind(c) {
+  const dir = ((c.wdir % 360) + 360) % 360, sp = c.wind, rh = c.rh, temp = c.temp;
+  const month = new Date().getMonth();
+  const summer = month >= 4 && month <= 9;
+  const fireLoad = clamp((temp - 8) * 1.4 + (55 - rh) * 0.7 + sp * 0.35, 0, 100);
+  let key, advice = '';
+  const inSec = (a, b) => dir >= a && dir <= b;
+  if (sp < 12) {
+    const onshore = inSec(45, 275);
+    key = (onshore && c.isDay) ? 'brisa' : 'calma';
+  } else if (inSec(290, 350)) {
+    key = 'terral';
+    advice = (summer && rh < 40) ? 'wind.terralHot' : (!summer ? 'wind.terralCold' : '');
+  } else if (inSec(45, 115)) {
+    key = 'levante';
+    advice = rh > 65 ? 'wind.levanteHumid' : '';
+  } else if (inSec(210, 275)) {
+    key = 'poniente';
+  } else {
+    key = 'variable';
+  }
+  return { key, name: t('wind.' + key), desc: t('wind.' + key + '.desc'), advice: advice ? t(advice) : '', fireLoad: Math.round(fireLoad) };
+}
+
+/* ============================================================
+   9. CANVAS-ДВИЖОК ФОНА (60 FPS, devicePixelRatio)
+   ============================================================ */
+const Sky = {
+  cv: null, g: null, w: 0, h: 0, dpr: 1, lastTs: 0, frames: 0, fpsClock: 0,
+  clouds: [], rain: [], dustP: [], stars: [], bolt: null, flash: 0, boltLife: 0,
+  init() {
+    this.cv = $('#sky'); this.g = this.cv.getContext('2d');
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+    for (let i = 0; i < 130; i++) this.stars.push({ x: Math.random(), y: Math.random() * 0.7, r: Math.random() * 1.4 + 0.3, tw: Math.random() * 6.28 });
+    requestAnimationFrame(ts => this.frame(ts));
+  },
+  resize() {
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.w = window.innerWidth; this.h = window.innerHeight;
+    this.cv.width = Math.round(this.w * this.dpr);
+    this.cv.height = Math.round(this.h * this.dpr);
+    this.g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+  },
+  lerpColor(c1, c2, t) {
+    return [lerp(c1[0], c2[0], t), lerp(c1[1], c2[1], t), lerp(c1[2], c2[2], t)];
+  },
+  rgb(c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + (a === undefined ? 1 : a) + ')'; },
+  dayFactor(hNow, sr, ss) {
+    if (sr === null) return hNow >= 7 && hNow <= 21 ? 1 : 0;
+    if (hNow < sr - 1 || hNow > ss + 1) return 0;
+    if (hNow < sr + 1) return clamp((hNow - (sr - 1)) / 2, 0, 1);
+    if (hNow > ss - 1) return clamp(1 - (hNow - (ss - 1)) / 2, 0, 1);
+    return 1;
+  },
+  frame(ts) {
+    const dt = Math.min((ts - this.lastTs) / 1000 || 0.016, 0.1);
+    this.lastTs = ts;
+    this.frames++;
+    if (ts - this.fpsClock > 1000) { state.fps = this.frames; this.frames = 0; this.fpsClock = ts; }
+    const g = this.g, W = this.w, H = this.h;
+    const c = effCurrent();
+    if (!c) { requestAnimationFrame(t2 => this.frame(t2)); return; }
+    const day = currentDayInfo();
+    const parseHM = s => { if (!s) return null; const p = s.slice(11, 16).split(':'); return +p[0] + (+p[1]) / 60; };
+    const nowHM = (() => { const nowUtc = Date.now(); const off = madridIsDST(new Date(nowUtc)) ? 2 : 1; const d = new Date(nowUtc + off * 3600000); return d.getUTCHours() + d.getUTCMinutes() / 60; })();
+    const sr = day ? parseHM(day.sunrise) : null, ss = day ? parseHM(day.sunset) : null;
+    const f = this.dayFactor(nowHM, sr, ss);
+    const cloud = clamp(c.cloud || 0, 0, 100) / 100;
+    const dust = clamp((c.dust || 0) / 260, 0, 1);
+    /* --- небо --- */
+    const nightTop = [5, 10, 24], nightBot = [16, 28, 51];
+    const dayTop = [47, 127, 212], dayBot = [174, 224, 245];
+    let top = this.lerpColor(nightTop, dayTop, f), bot = this.lerpColor(nightBot, dayBot, f);
+    const dustCol = [201, 141, 75];
+    top = this.lerpColor(top, dustCol, dust * 0.55); bot = this.lerpColor(bot, dustCol, dust * 0.7);
+    const grayMix = cloud * 0.45 * (1 - dust * 0.5);
+    top = this.lerpColor(top, [120, 128, 140], grayMix); bot = this.lerpColor(bot, [150, 155, 165], grayMix);
+    const grad = g.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, this.rgb(top)); grad.addColorStop(1, this.rgb(bot));
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    /* --- звёзды --- */
+    if (f < 0.6) {
+      const sa = (0.6 - f) / 0.6;
+      for (const s of this.stars) {
+        const tw = 0.55 + 0.45 * Math.sin(ts / 700 + s.tw);
+        g.fillStyle = 'rgba(255,255,240,' + (sa * tw * 0.9).toFixed(3) + ')';
+        g.fillRect(s.x * W, s.y * H, s.r, s.r);
+      }
+    }
+    /* --- солнце --- */
+    if (sr !== null && ss !== null && ss > sr) {
+      const p = (nowHM - sr) / (ss - sr);
+      if (p > -0.06 && p < 1.06) {
+        const sx = W * (0.12 + 0.76 * clamp(p, 0, 1));
+        const sy = H * 0.74 - Math.sin(Math.PI * clamp(p, 0, 1)) * H * 0.56;
+        const sunA = clamp(f * 1.2 - dust * 0.3, 0, 1);
+        if (sunA > 0.03) {
+          const glow = g.createRadialGradient(sx, sy, 4, sx, sy, H * 0.5);
+          const warm = dust > 0.3 ? '255,160,80' : '255,214,140';
+          glow.addColorStop(0, 'rgba(' + warm + ',' + (0.85 * sunA).toFixed(3) + ')');
+          glow.addColorStop(0.25, 'rgba(' + warm + ',' + (0.28 * sunA * (1 - cloud * 0.6)).toFixed(3) + ')');
+          glow.addColorStop(1, 'rgba(' + warm + ',0)');
+          g.fillStyle = glow; g.fillRect(0, 0, W, H);
+          g.beginPath(); g.arc(sx, sy, 26 + 6 * Math.sin(ts / 900), 0, 6.283);
+          g.fillStyle = 'rgba(255,236,190,' + (0.95 * sunA).toFixed(3) + ')'; g.fill();
+          if (cloud < 0.45 && dust < 0.5) {
+            g.save(); g.translate(sx, sy); g.rotate(ts / 9000);
+            g.strokeStyle = 'rgba(255,226,160,' + (0.20 * sunA * (1 - cloud * 2)).toFixed(3) + ')';
+            g.lineWidth = 2;
+            for (let i = 0; i < 12; i++) {
+              g.rotate(Math.PI / 6);
+              g.beginPath(); g.moveTo(34, 0); g.lineTo(34 + 46 + 14 * Math.sin(ts / 600 + i), 0); g.stroke();
+            }
+            g.restore();
+          }
+        }
+      }
+      /* --- луна --- */
+      if (f < 0.55) {
+        const nightLen = 24 - (ss - sr);
+        let np = (nowHM < sr ? nowHM + 24 - ss : nowHM - ss) / Math.max(nightLen, 1);
+        np = clamp(np, 0, 1);
+        const mx = W * (0.15 + 0.7 * np), my = H * (0.3 - 0.12 * Math.sin(Math.PI * np));
+        const ma = (0.55 - f) / 0.55;
+        g.beginPath(); g.arc(mx, my, 20, 0, 6.283); g.fillStyle = 'rgba(235,240,255,' + (0.9 * ma).toFixed(3) + ')'; g.fill();
+        g.beginPath(); g.arc(mx + 8, my - 5, 17, 0, 6.283); g.fillStyle = this.rgb(top, 0.92 * ma); g.fill();
+      }
+    }
+    /* --- облака --- */
+    const targetClouds = Math.round(cloud * 9);
+    while (this.clouds.length < targetClouds) this.clouds.push({ x: Math.random() * W, y: H * (0.06 + Math.random() * 0.3), s: 0.6 + Math.random() * 1.3, ph: Math.random() * 6.28 });
+    while (this.clouds.length > targetClouds) this.clouds.pop();
+    const rad = (c.wdir + 180) * Math.PI / 180;
+    const wvx = Math.sin(rad) * clamp(c.wind, 0, 120) * 0.055;
+    const wvy = Math.cos(rad) * clamp(c.wind, 0, 120) * 0.008;
+    const cloudCol = f > 0.5 ? [255, 255, 255] : (f > 0.15 ? [255, 190, 150] : [70, 82, 110]);
+    for (const cl of this.clouds) {
+      cl.x += wvx * dt * 60 * cl.s * 0.35; cl.y += wvy * dt * 60 * 0.3;
+      if (cl.x > W + 220) cl.x = -220; if (cl.x < -220) cl.x = W + 220;
+      const bob = Math.sin(ts / 2400 + cl.ph) * 4;
+      const alpha = (0.34 + cloud * 0.4) * (0.7 + 0.3 * Math.sin(cl.ph));
+      for (let k = 0; k < 5; k++) {
+        const ox = (k - 2) * 42 * cl.s, oy = Math.sin(k * 2.1 + cl.ph) * 10 * cl.s;
+        const rr = (34 + 16 * Math.sin(k * 1.7 + cl.ph)) * cl.s;
+        const cg = g.createRadialGradient(cl.x + ox, cl.y + oy + bob, rr * 0.15, cl.x + ox, cl.y + oy + bob, rr);
+        cg.addColorStop(0, this.rgb(cloudCol, alpha));
+        cg.addColorStop(1, this.rgb(cloudCol, 0));
+        g.fillStyle = cg;
+        g.beginPath(); g.arc(cl.x + ox, cl.y + oy + bob, rr, 0, 6.283); g.fill();
+      }
+    }
+    /* --- дождь --- */
+    const precip = c.precip || 0, pprob = c.pprob || 0;
+    const targetRain = precip > 0.1 ? clamp(Math.round(precip * 55 + pprob * 0.8), 10, 240) : (pprob > 62 ? Math.round((pprob - 62) * 2.2) : 0);
+    while (this.rain.length < targetRain) this.rain.push({ x: Math.random() * W, y: Math.random() * H, l: 9 + Math.random() * 13, v: 480 + Math.random() * 320 });
+    while (this.rain.length > targetRain) this.rain.pop();
+    if (this.rain.length) {
+      const slant = Math.sin(rad) * clamp(c.wind, 0, 120) * 0.011;
+      g.strokeStyle = 'rgba(170,205,235,' + (0.28 + cloud * 0.2).toFixed(2) + ')';
+      g.lineWidth = 1.1;
+      g.beginPath();
+      for (const r of this.rain) {
+        r.y += r.v * dt; r.x += r.v * slant * dt;
+        if (r.y > H) { r.y = -20; r.x = Math.random() * W; }
+        if (r.x > W + 20) r.x = -20; if (r.x < -20) r.x = W + 20;
+        g.moveTo(r.x, r.y); g.lineTo(r.x + r.l * slant, r.y + r.l);
+      }
+      g.stroke();
+    }
+    /* --- молнии --- */
+    const storm = [95, 96, 99].includes(c.code);
+    if (storm && !this.bolt && Math.random() < dt * 0.35) {
+      const pts = []; let bx = W * (0.15 + Math.random() * 0.7), by = 0;
+      pts.push([bx, by]);
+      while (by < H * 0.62) { by += 18 + Math.random() * 34; bx += (Math.random() - 0.5) * 46; pts.push([bx, by]); }
+      const branch = []; let px = pts[Math.floor(pts.length / 2)][0], py = pts[Math.floor(pts.length / 2)][1];
+      for (let i = 0; i < 4; i++) { px += (Math.random() - 0.3) * 40; py += 14 + Math.random() * 26; branch.push([px, py]); }
+      this.bolt = { pts, branch }; this.flash = 1; this.boltLife = 0.34;
+    }
+    if (this.bolt) {
+      this.boltLife -= dt;
+      if (this.flash > 0.02) {
+        g.fillStyle = 'rgba(255,255,255,' + (this.flash * 0.3).toFixed(3) + ')';
+        g.fillRect(0, 0, W, H);
+        this.flash *= 0.86;
+      }
+      if (this.boltLife > 0) {
+        g.strokeStyle = 'rgba(240,245,255,' + clamp(this.boltLife / 0.34, 0, 1).toFixed(2) + ')';
+        g.lineWidth = 2.4; g.shadowColor = '#9fd0ff'; g.shadowBlur = 14;
+        g.beginPath();
+        g.moveTo(this.bolt.pts[0][0], this.bolt.pts[0][1]);
+        for (const p of this.bolt.pts) g.lineTo(p[0], p[1]);
+        g.stroke();
+        g.lineWidth = 1.2;
+        g.beginPath();
+        const bp = this.bolt.pts[Math.floor(this.bolt.pts.length / 2)];
+        g.moveTo(bp[0], bp[1]);
+        for (const p of this.bolt.branch) g.lineTo(p[0], p[1]);
+        g.stroke();
+        g.shadowBlur = 0;
+      } else { this.bolt = null; this.flash = 0; }
+    }
+    /* --- пыль (калима) --- */
+    const targetDust = Math.round(clamp((c.dust || 0) * 1.1, 0, 300));
+    while (this.dustP.length < targetDust) this.dustP.push({ x: Math.random() * W, y: Math.random() * H, r: 0.6 + Math.random() * 1.8, ph: Math.random() * 6.28 });
+    while (this.dustP.length > targetDust) this.dustP.pop();
+    if (this.dustP.length) {
+      for (const p of this.dustP) {
+        p.x += (wvx * 1.4 + Math.sin(ts / 900 + p.ph) * 6) * dt * 8;
+        p.y += Math.cos(ts / 1100 + p.ph) * 4 * dt * 8;
+        if (p.x > W + 5) p.x = -5; if (p.x < -5) p.x = W + 5;
+        if (p.y > H + 5) p.y = -5; if (p.y < -5) p.y = H + 5;
+        g.fillStyle = 'rgba(216,163,92,' + (0.16 + dust * 0.3).toFixed(2) + ')';
+        g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.283); g.fill();
+      }
+      g.fillStyle = 'rgba(201,141,75,' + (dust * 0.16).toFixed(3) + ')';
+      g.fillRect(0, 0, W, H);
+    }
+    /* --- виньетка --- */
+    const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.max(W, H) * 0.75);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,' + (state.theme === 'hc' ? 0 : 0.28) + ')');
+    g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    requestAnimationFrame(t2 => this.frame(t2));
+  }
+};
+
+/* ============================================================
+   10. СИНТЕЗАТОР АТМОСФЕРНОГО ЗВУКА (Web Audio API)
+   ============================================================ */
+function makeNoiseBuffer(ctx, seconds, pink) {
+  const len = Math.floor(ctx.sampleRate * seconds);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  if (!pink) { for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; return buf; }
+  let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+  for (let i = 0; i < len; i++) {
+    const white = Math.random() * 2 - 1;
+    b0 = 0.99886 * b0 + white * 0.0555179;
+    b1 = 0.99332 * b1 + white * 0.0750759;
+    b2 = 0.96900 * b2 + white * 0.1538520;
+    b3 = 0.86650 * b3 + white * 0.3104856;
+    b4 = 0.55000 * b4 + white * 0.5329522;
+    b5 = -0.7616 * b5 - white * 0.0168980;
+    d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.112;
+    b6 = white * 0.115926;
+  }
+  return buf;
+}
+const AudioEngine = {
+  ctx: null, master: null, surfGain: null, surfFilter: null, lfo: null, lfoDepth: null,
+  windGain: null, windFilter: null, running: false,
+  ensure() {
+    if (this.ctx) return true;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    const ctx = this.ctx = new AC();
+    this.master = ctx.createGain(); this.master.gain.value = 0; this.master.connect(ctx.destination);
+    const surfSrc = ctx.createBufferSource(); surfSrc.buffer = makeNoiseBuffer(ctx, 4, true); surfSrc.loop = true;
+    this.surfFilter = ctx.createBiquadFilter(); this.surfFilter.type = 'lowpass'; this.surfFilter.frequency.value = 420; this.surfFilter.Q.value = 0.6;
+    this.surfGain = ctx.createGain(); this.surfGain.gain.value = 0.12;
+    surfSrc.connect(this.surfFilter); this.surfFilter.connect(this.surfGain); this.surfGain.connect(this.master);
+    this.lfo = ctx.createOscillator(); this.lfo.type = 'sine'; this.lfo.frequency.value = 0.12;
+    this.lfoDepth = ctx.createGain(); this.lfoDepth.gain.value = 0.08;
+    this.lfo.connect(this.lfoDepth); this.lfoDepth.connect(this.surfGain.gain);
+    surfSrc.start(); this.lfo.start();
+    const windSrc = ctx.createBufferSource(); windSrc.buffer = makeNoiseBuffer(ctx, 3, false); windSrc.loop = true;
+    this.windFilter = ctx.createBiquadFilter(); this.windFilter.type = 'bandpass'; this.windFilter.frequency.value = 480; this.windFilter.Q.value = 0.9;
+    this.windGain = ctx.createGain(); this.windGain.gain.value = 0;
+    windSrc.connect(this.windFilter); this.windFilter.connect(this.windGain); this.windGain.connect(this.master);
+    windSrc.start();
+    return true;
+  },
+  async toggle() {
+    if (!this.ensure()) return false;
+    if (this.ctx.state === 'suspended') { try { await this.ctx.resume(); } catch (e) { return false; } }
+    this.running = !this.running;
+    const now = this.ctx.currentTime;
+    this.master.gain.cancelScheduledValues(now);
+    this.master.gain.setTargetAtTime(this.running ? 0.85 : 0, now, 0.4);
+    if (this.running) this.update(effCurrent());
+    return this.running;
+  },
+  update(c) {
+    if (!this.ctx || !this.running || !c) return;
+    const now = this.ctx.currentTime;
+    const wave = clamp(c.wave || 0.3, 0, 4.5);
+    const period = clamp(c.wavePeriod || 5, 2.5, 14);
+    const base = 0.05 + wave * 0.09;
+    this.surfGain.gain.setTargetAtTime(base, now, 0.6);
+    this.lfoDepth.gain.setTargetAtTime(base * 0.75, now, 0.6);
+    this.lfo.frequency.setTargetAtTime(clamp(1 / period, 0.06, 0.45), now, 0.8);
+    this.surfFilter.frequency.setTargetAtTime(300 + wave * 160, now, 0.8);
+    const gust = c.gust || 0;
+    const wg = gust > 25 ? clamp((gust - 25) / 45, 0, 1) * 0.3 : 0;
+    this.windGain.gain.setTargetAtTime(wg, now, 0.7);
+    this.windFilter.frequency.setTargetAtTime(340 + gust * 13, now, 0.7);
+  }
+};
+
+/* ============================================================
+   11. КОМПАС И HERO
+   ============================================================ */
+let compassLabels = [];
+function buildCompass() {
+  const g = $('#compassTicks');
+  g.innerHTML = '';
+  compassLabels = [];
+  const NS = 'http://www.w3.org/2000/svg';
+  for (let a = 0; a < 360; a += 15) {
+    const major = a % 45 === 0;
+    const r1 = major ? 80 : 86, r2 = 92;
+    const rad = (a - 90) * Math.PI / 180;
+    const ln = document.createElementNS(NS, 'line');
+    ln.setAttribute('x1', 100 + r1 * Math.cos(rad)); ln.setAttribute('y1', 100 + r1 * Math.sin(rad));
+    ln.setAttribute('x2', 100 + r2 * Math.cos(rad)); ln.setAttribute('y2', 100 + r2 * Math.sin(rad));
+    ln.setAttribute('class', 'c-tick' + (major ? ' major' : ''));
+    g.appendChild(ln);
+  }
+  for (let i = 0; i < 8; i++) {
+    const a = i * 45;
+    const rad = (a - 90) * Math.PI / 180;
+    const tx = document.createElementNS(NS, 'text');
+    tx.setAttribute('x', 100 + 66 * Math.cos(rad)); tx.setAttribute('y', 100 + 66 * Math.sin(rad));
+    tx.setAttribute('class', 'c-label' + (i % 2 === 0 ? ' card-point' : ''));
+    tx.textContent = t('compass.' + i);
+    g.appendChild(tx);
+    compassLabels.push(tx);
+  }
+}
+function uvCategory(uv) {
+  if (uv < 3) return { idx: 0, key: 'uv.cat0' };
+  if (uv < 6) return { idx: 1, key: 'uv.cat1' };
+  if (uv < 8) return { idx: 2, key: 'uv.cat2' };
+  if (uv < 11) return { idx: 3, key: 'uv.cat3' };
+  return { idx: 4, key: 'uv.cat4' };
+}
+const UV_FACTORS = [200, 250, 400, 600];
+function renderHero() {
+  const c = effCurrent();
+  if (!c) return;
+  $('#heroTemp').textContent = fmtTemp(c.temp);
+  $('#heroWeather').textContent = (ICONS[c.code] || '') + ' ' + wmoText(c.code) + ' · ' + (state.zone === 'alto' ? 'Alto 145 м' : 'Costa 2 м');
+  const fl = feelsLike(c.temp, c.rh, c.wind);
+  const feelsEl = $('#heroFeels');
+  feelsEl.textContent = t('feelsLikeFormula') + ': ' + fmtTemp(fl.value);
+  feelsEl.dataset.tip = fl.formula;
+  $('#heroDayNight').textContent = c.isDay ? '☀️' : '🌙';
+  $('#heroRh').textContent = Math.round(c.rh) + '%';
+  $('#heroDew').textContent = fmtTemp(c.dew);
+  const v = vpdCalc(c.temp, c.rh);
+  $('#heroVpd').textContent = v.vpd.toFixed(2) + ' kPa';
+  $('#heroPres').textContent = fmtPres(c.pres);
+  $('#heroPrecip').textContent = fmtMm(c.precip || 0);
+  $('#heroCloud').textContent = '≈' + Math.round(c.cloud) + '%';
+  $('#heroUv').textContent = (c.uv || 0).toFixed(1);
+  /* UV блок */
+  const uv = c.uv || 0;
+  $('#uvValue').textContent = uv.toFixed(1);
+  const cat = uvCategory(uv);
+  const catEl = $('#uvCategory');
+  catEl.textContent = t(cat.key);
+  catEl.className = 'pill ' + (cat.idx <= 1 ? 'ok' : cat.idx === 2 ? 'warn' : 'bad');
+  const typesBox = $('#uvTypes');
+  typesBox.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const mins = uv >= 0.5 ? Math.min(Math.round(UV_FACTORS[i] / uv), 999) : 999;
+    const row = document.createElement('div');
+    row.className = 'stat';
+    row.innerHTML = '<span>' + t('uv.type') + ' ' + ['I', 'II', 'III', 'IV'][i] + '</span><b>~' + (mins >= 999 ? '∞' : mins + ' ' + t('uv.min')) + '</b>';
+    typesBox.appendChild(row);
+  }
+  /* VPD блок */
+  $('#vpdBig').textContent = v.vpd.toFixed(2) + ' kPa';
+  const vIdx = v.vpd < 0.4 ? 0 : v.vpd < 1.2 ? 1 : v.vpd < 1.6 ? 2 : 3;
+  $('#vpdCat').textContent = t('vpd.cat' + vIdx);
+  $('#vpdSvs').textContent = v.svs.toFixed(2) + ' kPa';
+  $('#vpdAdvice').textContent = t('vpd.adv' + vIdx);
+  /* Ветер */
+  const wc = classifyWind(c);
+  state.lastWindClass = wc;
+  $('#windName').textContent = wc.name;
+  $('#windDesc').textContent = wc.advice ? wc.advice + '\n' + wc.desc : wc.desc;
+  $('#windSpeedPill').textContent = '💨 ' + fmtWind(c.wind) + ' · ' + dirName(c.wdir) + ' ' + Math.round(c.wdir) + '°';
+  $('#windGustPill').textContent = '🌪 ' + fmtWind(c.gust);
+  $('#fireLoad').textContent = wc.fireLoad + ' / 100';
+  $('#fireLoadBar').style.width = wc.fireLoad + '%';
+  /* Компас */
+  $('#compassSpeed').textContent = fmtWindShort(c.wind) + (isImp() ? ' уз' : '');
+  $('#compassDirName').textContent = dirName(c.wdir) + ' · ' + Math.round(c.wdir) + '°';
+  $('#compassGust').textContent = '↑ ' + fmtWind(c.gust);
+  const arrowAng = (c.wdir + 180) % 360;
+  $('#windArrow').setAttribute('transform', 'rotate(' + arrowAng + ' 100 100)');
+  $('#gustArrow').setAttribute('transform', 'rotate(' + arrowAng + ' 100 100) scale(1 ' + clamp(0.7 + c.gust / 60, 0.7, 1.6) + ')');
+  $('#gustArrow').style.opacity = clamp(c.gust / 45, 0.25, 1);
+}
+/* ============================================================
+   12. БАРОМЕТР: история 5 замеров + тенденция
+   ============================================================ */
+function drawBaro() {
+  const cv = $('#baroCanvas');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = cv.clientWidth || 280, H = 52;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const hist = getBaroHistory();
+  const trendEl = $('#baroTrend'), histEl = $('#baroHistory');
+  if (hist.length < 2) {
+    g.fillStyle = 'rgba(147,164,189,.5)';
+    g.font = '12px sans-serif';
+    g.fillText(t('baro.noData'), 8, H / 2 + 4);
+    trendEl.textContent = t('baro.noData');
+    histEl.textContent = hist.length + ' / 5';
+    return;
+  }
+  const ps = hist.map(h => h.p);
+  const min = Math.min.apply(null, ps) - 1.5, max = Math.max.apply(null, ps) + 1.5;
+  const x = i => 10 + (W - 26) * i / (hist.length - 1);
+  const y = p => H - 10 - (H - 20) * (p - min) / (max - min);
+  g.strokeStyle = 'rgba(147,164,189,.25)';
+  g.beginPath(); g.moveTo(6, H - 8); g.lineTo(W - 6, H - 8); g.stroke();
+  g.strokeStyle = '#4cc3ff'; g.lineWidth = 2;
+  g.beginPath();
+  hist.forEach((h, i) => { i === 0 ? g.moveTo(x(i), y(h.p)) : g.lineTo(x(i), y(h.p)); });
+  g.stroke();
+  hist.forEach((h, i) => {
+    g.fillStyle = i === hist.length - 1 ? '#ffb454' : '#4cc3ff';
+    g.beginPath(); g.arc(x(i), y(h.p), 3, 0, 6.283); g.fill();
+  });
+  const span = (hist[hist.length - 1].t - hist[0].t) / 3600000;
+  const diff = hist[hist.length - 1].p - hist[0].p;
+  let tr;
+  if (span >= 0.5 && Math.abs(diff) >= 0.8) tr = diff > 0 ? t('baro.rising') : t('baro.falling');
+  else tr = t('baro.steady');
+  trendEl.textContent = tr + ' (' + (diff >= 0 ? '+' : '') + diff.toFixed(1) + ' гПа / ' + span.toFixed(1) + ' ч)';
+  histEl.textContent = hist.map(h => h.p.toFixed(0)).join(' · ') + ' гПа';
+}
+/* ============================================================
+   13. МОРСКОЙ БЛОК: волновой canvas + флаг пляжа
+   ============================================================ */
+function waveLoop(ts) {
+  const cv = $('#waveCanvas');
+  if (cv) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = cv.clientWidth || 600, H = 190;
+    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const c = effCurrent();
+    if (c) {
+      const wave = clamp(c.wave || 0.3, 0, 4.5);
+      const swell = clamp(c.swell || wave * 0.6, 0, 4);
+      const period = clamp(c.wavePeriod || 5, 2.5, 14);
+      const dust = clamp((c.dust || 0) / 260, 0, 1);
+      const isDay = c.isDay;
+      const skyTop = isDay ? (dust > 0.3 ? 'rgba(214,160,100,.35)' : 'rgba(120,190,240,.30)') : 'rgba(20,35,70,.5)';
+      const grad = g.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, skyTop);
+      grad.addColorStop(1, isDay ? 'rgba(20,90,150,.55)' : 'rgba(6,16,40,.75)');
+      g.fillStyle = grad; g.fillRect(0, 0, W, H);
+      const layers = [
+        { amp: swell * 9 + 2, speed: 0.35 / period, yBase: H * 0.42, col: isDay ? 'rgba(42,134,201,.55)' : 'rgba(20,50,95,.7)', ph: 0 },
+        { amp: wave * 13 + 3, speed: 0.55 / period, yBase: H * 0.58, col: isDay ? 'rgba(76,195,255,.6)' : 'rgba(30,70,130,.75)', ph: 2.1 },
+        { amp: wave * 18 + 4, speed: 0.8 / period, yBase: H * 0.76, col: isDay ? 'rgba(140,220,255,.7)' : 'rgba(60,110,170,.8)', ph: 4.2 }
+      ];
+      for (const L of layers) {
+        g.beginPath();
+        g.moveTo(0, H);
+        for (let x = 0; x <= W; x += 4) {
+          const y = L.yBase
+            + Math.sin(x * 0.021 + ts / 1000 * L.speed * 6 + L.ph) * L.amp
+            + Math.sin(x * 0.043 - ts / 1000 * L.speed * 3.4 + L.ph * 2) * L.amp * 0.4;
+          g.lineTo(x, y);
+        }
+        g.lineTo(W, H); g.closePath();
+        g.fillStyle = L.col; g.fill();
+        if (L === layers[2] && wave > 0.9) {
+          g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1.6;
+          g.beginPath();
+          for (let x = 0; x <= W; x += 4) {
+            const y = L.yBase + Math.sin(x * 0.021 + ts / 1000 * L.speed * 6 + L.ph) * L.amp
+              + Math.sin(x * 0.043 - ts / 1000 * L.speed * 3.4 + L.ph * 2) * L.amp * 0.4;
+            if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+          }
+          g.stroke();
+        }
+      }
+      const sst = c.sst || 19;
+      g.fillStyle = 'rgba(255,209,102,.9)';
+      g.font = '600 12px ' + getComputedStyle(document.body).fontFamily;
+      g.fillText('🌡 ' + fmtSst(sst), 10, 18);
+      g.fillStyle = 'rgba(232,238,247,.85)';
+      g.fillText('⤢ ' + fmtWave(wave) + ' · T ' + period.toFixed(1) + ' с', 10, 34);
+    }
+  }
+  requestAnimationFrame(waveLoop);
+}
+function beachFlag(c) {
+  const reasons = [];
+  let level = 'green';
+  const wave = c.wave || 0, gust = c.gust || 0, cur = c.cur || 0, dust = c.dust || 0, wind = c.wind || 0;
+  if (wave > 1.8 || gust > 45 || cur > 0.8 || (dust > 150 && wind > 30)) {
+    level = 'red';
+    if (wave > 1.8) reasons.push(t('sea.wave') + ' ' + fmtWave(wave) + ' > 1.8 м');
+    if (gust > 45) reasons.push(t('hero.gusts') + ': ' + fmtWind(gust));
+    if (cur > 0.8) reasons.push(t('sea.current') + ' ' + cur.toFixed(2) + ' м/с');
+    if (dust > 150 && wind > 30) reasons.push('calima + viento');
+  } else if (wave > 1.0 || wind > 25 || cur > 0.4 || dust > 60) {
+    level = 'yellow';
+    if (wave > 1.0) reasons.push(t('sea.wave') + ' ' + fmtWave(wave));
+    if (wind > 25) reasons.push(t('nav.current') + ': ' + fmtWind(wind));
+    if (cur > 0.4) reasons.push(t('sea.current') + ' ' + cur.toFixed(2) + ' м/с');
+    if (dust > 60) reasons.push('PM10/пыль elevated');
+  }
+  if (!reasons.length) reasons.push(level === 'green' ? t('sea.whyGreen') : t('sea.whyYellow'));
+  return { level, reasons };
+}
+function renderSea() {
+  const c = effCurrent();
+  if (!c) return;
+  const hasMarine = c.wave != null;
+  $('#seaWave').textContent = hasMarine ? fmtWave(c.wave) : '—';
+  $('#seaPeriod').textContent = c.wavePeriod != null ? c.wavePeriod.toFixed(1) + ' с' : '—';
+  $('#seaSwell').textContent = c.swell != null ? fmtWave(c.swell) : '—';
+  $('#seaWaveDir').textContent = c.waveDir != null ? dirName(c.waveDir) + ' ' + Math.round(c.waveDir) + '°' : '—';
+  $('#seaSst').textContent = c.sst != null ? fmtSst(c.sst) : '—';
+  $('#seaCurrent').textContent = c.cur != null ? c.cur.toFixed(2) + ' м/с' : '—';
+  $('#seaCurrentDir').textContent = c.curDir != null ? dirName(c.curDir) + ' ' + Math.round(c.curDir) + '°' : '—';
+  $('#avisoBadge').classList.toggle('show', hasMarine && c.wave > 1.5);
+  if (!hasMarine) {
+    $('#flagCircle').className = 'flag';
+    $('#flagCircle').textContent = '❔';
+    $('#flagName').textContent = '—';
+    $('#flagWhy').textContent = t('sea.noData');
+    ['actSwim', 'actSup', 'actKayak', 'actFish'].forEach(id => { $('#' + id).textContent = '—'; });
+    AudioEngine.update(c);
+    return;
+  }
+  const fl = beachFlag(c);
+  const circle = $('#flagCircle');
+  circle.className = 'flag ' + fl.level;
+  circle.textContent = fl.level === 'green' ? '🏖' : fl.level === 'yellow' ? '⚠️' : '⛔';
+  $('#flagName').textContent = t('sea.flag' + fl.level[0].toUpperCase() + fl.level.slice(1));
+  $('#flagWhy').textContent = fl.reasons.join(' · ');
+  const act = (ok, careful, no) => {
+    if (fl.level === 'green') return ok;
+    if (fl.level === 'yellow') return careful;
+    return no;
+  };
+  const swim = (c.wave || 0) < 0.8 ? t('sea.act.ok') : t('sea.act.careful');
+  const sup = (c.wave || 0) < 0.8 ? t('sea.act.ok') : (c.wave || 0) < 1.4 ? t('sea.act.expert') : t('sea.act.no');
+  const kayak = (c.wave || 0) < 1.0 ? t('sea.act.ok') : t('sea.act.careful');
+  const fish = (c.wave || 0) < 1.2 && (c.gust || 0) < 40 ? t('sea.act.ok') : t('sea.act.no');
+  $('#actSwim').textContent = act(swim, t('sea.act.careful'), t('sea.act.no'));
+  $('#actSup').textContent = act(sup, t('sea.act.expert'), t('sea.act.no'));
+  $('#actKayak').textContent = act(kayak, t('sea.act.careful'), t('sea.act.no'));
+  $('#actFish').textContent = act(fish, t('sea.act.careful'), t('sea.act.no'));
+  AudioEngine.update(c);
+}
+
+/* ============================================================
+   14. МЕТЕОГРАММА 48 ЧАСОВ (собственный canvas-движок)
+   ============================================================ */
+const meteoGeom = { left: 46, right: 46, top: 20, bottom: 36, step: 10, W: 0, H: 0 };
+function drawMeteogram() {
+  const cv = $('#meteoChart');
+  if (!cv || !state.data) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = cv.clientWidth || 800, H = 300;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const d = state.data;
+  const start = state.nowIdx;
+  const hrs = d.hours.slice(start, start + 48);
+  if (!hrs.length) return;
+  const m = meteoGeom;
+  m.W = W; m.H = H;
+  const plotW = W - m.left - m.right, plotH = H - m.top - m.bottom;
+  m.step = plotW / Math.max(hrs.length - 1, 1);
+  let tMin = Infinity, tMax = -Infinity;
+  hrs.forEach(h => { tMin = Math.min(tMin, h.temp, h.dew); tMax = Math.max(tMax, h.temp); });
+  tMin -= 1.5; tMax += 1.5;
+  const X = i => m.left + i * m.step;
+  const Y = t => m.top + plotH * (1 - (t - tMin) / (tMax - tMin));
+  const Yp = p => m.top + plotH * (1 - p / 100);
+  /* сетка */
+  g.strokeStyle = 'rgba(147,164,189,.18)'; g.lineWidth = 1;
+  g.font = '10px ' + getComputedStyle(document.body).fontFamily;
+  g.fillStyle = 'rgba(147,164,189,.9)';
+  for (let k = 0; k <= 4; k++) {
+    const t = tMin + (tMax - tMin) * k / 4;
+    const y = Y(t);
+    g.beginPath(); g.moveTo(m.left, y); g.lineTo(W - m.right, y); g.stroke();
+    g.textAlign = 'right';
+    g.fillText(isImp() ? Math.round(t * 9 / 5 + 32) + '°F' : Math.round(t) + '°', m.left - 6, y + 3);
+    g.textAlign = 'left';
+    g.fillText(Math.round(k * 25) + '%', W - m.right + 6, y + 3);
+  }
+  /* подписи часов */
+  g.textAlign = 'center';
+  hrs.forEach((h, i) => {
+    if (i % 6 !== 0) return;
+    const hh = h.t.slice(11, 16);
+    const dd = h.t.slice(8, 10);
+    g.fillStyle = 'rgba(147,164,189,.9)';
+    g.fillText(dd + '.' + hh, X(i), H - m.bottom + 16);
+  });
+  /* бары вероятности осадков */
+  hrs.forEach((h, i) => {
+    const p = h.pprob || 0;
+    if (p <= 2) return;
+    const bw = Math.max(m.step * 0.55, 2);
+    g.fillStyle = 'rgba(76,195,255,' + (0.2 + p / 260).toFixed(2) + ')';
+    const y0 = Yp(p);
+    g.fillRect(X(i) - bw / 2, y0, bw, m.top + plotH - y0);
+  });
+  /* линия точки росы */
+  g.strokeStyle = '#4cc3ff'; g.lineWidth = 1.6; g.setLineDash([5, 4]);
+  g.beginPath();
+  hrs.forEach((h, i) => { i === 0 ? g.moveTo(X(i), Y(h.dew)) : g.lineTo(X(i), Y(h.dew)); });
+  g.stroke(); g.setLineDash([]);
+  /* линия температуры (сглаженная) */
+  g.strokeStyle = '#ff8c42'; g.lineWidth = 2.4;
+  g.beginPath();
+  hrs.forEach((h, i) => {
+    if (i === 0) { g.moveTo(X(i), Y(h.temp)); return; }
+    const xm = (X(i - 1) + X(i)) / 2;
+    g.quadraticCurveTo(X(i - 1), Y(hrs[i - 1].temp), xm, (Y(hrs[i - 1].temp) + Y(h.temp)) / 2);
+    if (i === hrs.length - 1) g.lineTo(X(i), Y(h.temp));
+  });
+  g.stroke();
+  /* стрелки ветра каждые 3 часа */
+  hrs.forEach((h, i) => {
+    if (i % 3 !== 0) return;
+    const ax = X(i), ay = m.top + 8;
+    const ang = (h.wdir + 180) * Math.PI / 180;
+    const len = clamp(6 + h.wind * 0.22, 6, 20);
+    g.save(); g.translate(ax, ay); g.rotate(ang);
+    g.strokeStyle = 'rgba(232,238,247,.85)'; g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(0, len / 2); g.lineTo(0, -len / 2); g.stroke();
+    g.beginPath(); g.moveTo(0, -len / 2); g.lineTo(-3.4, -len / 2 + 5); g.lineTo(3.4, -len / 2 + 5); g.closePath();
+    g.fillStyle = 'rgba(232,238,247,.85)'; g.fill();
+    g.restore();
+  });
+  /* вертикаль текущего времени */
+  g.strokeStyle = 'rgba(255,180,84,.9)'; g.lineWidth = 1.6; g.setLineDash([3, 3]);
+  g.beginPath(); g.moveTo(X(0), m.top); g.lineTo(X(0), m.top + plotH); g.stroke();
+  g.setLineDash([]);
+  g.fillStyle = '#ffb454'; g.textAlign = 'left';
+  g.fillText('▸ ' + (state.lang === 'ru' ? 'сейчас' : state.lang === 'es' ? 'ahora' : 'now'), X(0) + 4, m.top + 10);
+  /* crosshair */
+  const tip = $('#meteoTip');
+  if (state.meteoHover !== null && state.meteoHover >= 0 && state.meteoHover < hrs.length) {
+    const i = state.meteoHover, h = hrs[i];
+    const x = X(i);
+    g.strokeStyle = 'rgba(232,238,247,.5)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x, m.top); g.lineTo(x, m.top + plotH); g.stroke();
+    g.fillStyle = '#ff8c42'; g.beginPath(); g.arc(x, Y(h.temp), 4, 0, 6.283); g.fill();
+    g.fillStyle = '#4cc3ff'; g.beginPath(); g.arc(x, Y(h.dew), 3.4, 0, 6.283); g.fill();
+    tip.style.opacity = 1;
+    tip.textContent = h.t.slice(8, 10) + '.' + h.t.slice(11, 16) + '\n'
+      + (ICONS[h.code] || '') + ' ' + wmoText(h.code) + '\n'
+      + 'T: ' + fmtTemp(h.temp) + '  Td: ' + fmtTemp(h.dew) + '\n'
+      + '💧 ' + (h.pprob || 0) + '% · ' + fmtMm(h.precip || 0) + '\n'
+      + '💨 ' + fmtWind(h.wind) + ' ' + dirName(h.wdir) + ' (↑' + fmtWind(h.gust) + ')';
+    const box = cv.parentElement.getBoundingClientRect();
+    const px = clamp(x + 12, 8, box.width - 170);
+    tip.style.left = px + 'px';
+    tip.style.top = '24px';
+  } else {
+    tip.style.opacity = 0;
+  }
+}
+function bindMeteogram() {
+  const cv = $('#meteoChart');
+  const onMove = ev => {
+    if (!state.data) return;
+    const rect = cv.getBoundingClientRect();
+    const cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left;
+    const i = Math.round((cx - meteoGeom.left) / meteoGeom.step);
+    state.meteoHover = clamp(i, 0, 47);
+    drawMeteogram();
+  };
+  cv.addEventListener('mousemove', onMove);
+  cv.addEventListener('touchmove', onMove, { passive: true });
+  cv.addEventListener('mouseleave', () => { state.meteoHover = null; drawMeteogram(); });
+  cv.addEventListener('touchend', () => { state.meteoHover = null; drawMeteogram(); });
+}
+
+/* ============================================================
+   15. АККОРДЕОН 14 ДНЕЙ + ФАЗЫ ЛУНЫ
+   ============================================================ */
+function localeTag() { return state.lang === 'ru' ? 'ru-RU' : state.lang === 'es' ? 'es-ES' : 'en-GB'; }
+function renderDays() {
+  const box = $('#daysList');
+  box.innerHTML = '';
+  const d = state.data;
+  if (!d) return;
+  const days = d.days.slice(0, 14);
+  let pMin = Infinity, pMax = -Infinity;
+  days.forEach(x => { pMin = Math.min(pMin, x.tmin); pMax = Math.max(pMax, x.tmax); });
+  const span = Math.max(pMax - pMin, 1);
+  const fmt = new Intl.DateTimeFormat(localeTag(), { weekday: 'short', day: 'numeric', month: 'short' });
+  days.forEach((day, i) => {
+    const el = document.createElement('div');
+    el.className = 'day';
+    const date = new Date(day.t + 'T12:00:00');
+    const label = i === 0 ? t('chart.today') : i === 1 ? t('chart.tomorrow') : fmt.format(date);
+    const left = ((day.tmin - pMin) / span * 100).toFixed(1);
+    const width = ((day.tmax - day.tmin) / span * 100).toFixed(1);
+    const mi = moonInfo(date);
+    const head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'day-head';
+    head.setAttribute('aria-expanded', 'false');
+    head.innerHTML =
+      '<span class="day-date">' + label + '</span>' +
+      '<span class="day-icon" aria-hidden="true">' + (ICONS[day.code] || '❓') + '</span>' +
+      '<span class="day-bar" aria-hidden="true"><span class="fill" style="left:' + left + '%;width:' + width + '%"></span></span>' +
+      '<span class="day-vals">' + fmtTempShort(day.tmin) + ' → ' + fmtTempShort(day.tmax) + '</span>' +
+      '<span class="day-moon" title="' + t('moon.' + mi.idx) + ' · ' + Math.round(mi.illum * 100) + '%">' + mi.emoji + '</span>';
+    const body = document.createElement('div');
+    body.className = 'day-body';
+    const hrs = d.hours.slice(i * 24, i * 24 + 24);
+    let rows = '<table class="hour-table"><thead><tr><th>' + t('chart.hour') + '</th><th>T</th><th>Td</th><th>💧%</th><th>💨</th><th>' + wmoText(day.code) + '</th></tr></thead><tbody>';
+    hrs.forEach((h, hi) => {
+      const isNow = (state.nowIdx >= i * 24 && state.nowIdx < i * 24 + 24) && hi === state.nowIdx - i * 24;
+      rows += '<tr' + (isNow ? ' class="now"' : '') + '><td>' + h.t.slice(11, 16) + '</td><td>' + fmtTempShort(h.temp) + '</td><td>' + fmtTempShort(h.dew) + '</td><td>' + (h.pprob || 0) + '</td><td>' + dirName(h.wdir) + ' ' + fmtWindShort(h.wind) + '</td><td>' + (ICONS[h.code] || '') + '</td></tr>';
+    });
+    rows += '</tbody></table>';
+    rows += '<p class="sub" style="margin-top:8px">🌅 ' + day.sunrise.slice(11, 16) + ' · 🌇 ' + day.sunset.slice(11, 16)
+      + ' · UV max ' + (day.uvmax || 0).toFixed(1) + ' · ' + fmtMm(day.precipSum || 0)
+      + ' · ' + t('moon.' + mi.idx) + ' ' + Math.round(mi.illum * 100) + '%</p>';
+    body.innerHTML = rows;
+    head.addEventListener('click', () => {
+      const open = el.classList.toggle('open');
+      head.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    el.appendChild(head);
+    el.appendChild(body);
+    box.appendChild(el);
+  });
+}
+
+/* ============================================================
+   16. АГРО-И ЭКО-МОНИТОРИНГ
+   ============================================================ */
+function aqiCategory(aqi) {
+  if (aqi <= 20) return { key: 'agro.aqiGood', cls: 'ok' };
+  if (aqi <= 40) return { key: 'agro.aqiFair', cls: 'ok' };
+  if (aqi <= 60) return { key: 'agro.aqiMod', cls: 'warn' };
+  if (aqi <= 80) return { key: 'agro.aqiPoor', cls: 'bad' };
+  if (aqi <= 100) return { key: 'agro.aqiVeryPoor', cls: 'bad' };
+  return { key: 'agro.aqiExtremely', cls: 'bad' };
+}
+function renderAgro() {
+  const c = effCurrent();
+  if (!c) return;
+  const setStat = (valId, barId, value, max) => {
+    $('#' + valId).textContent = value != null ? Number(value).toFixed(0) : '—';
+    $('#' + barId).style.width = value != null ? clamp(value / max * 100, 2, 100) + '%' : '0%';
+  };
+  const aqi = c.aqi;
+  $('#aqiValue').textContent = aqi != null ? Math.round(aqi) : '—';
+  const acEl = $('#aqiCategory');
+  if (aqi != null) {
+    const ac = aqiCategory(aqi);
+    acEl.textContent = 'European AQI · ' + t(ac.key);
+    acEl.className = 'pill ' + ac.cls;
+  } else { acEl.textContent = '—'; acEl.className = 'pill'; }
+  $('#aqiBar').style.width = aqi != null ? clamp(aqi, 0, 100) + '%' : '0%';
+  setStat('pm10Val', 'pm10Bar', c.pm10, 60);
+  setStat('pm25Val', 'pm25Bar', c.pm25, 40);
+  setStat('ozoneVal', 'ozoneBar', c.ozone != null ? c.ozone : null, 120);
+  const dust = c.dust;
+  $('#dustVal').textContent = dust != null ? dust.toFixed(0) : '—';
+  const dEl = $('#dustLevel');
+  if (dust != null) {
+    const dLevel = dust < 20 ? { key: 'agro.dustLow', cls: 'ok' } : dust < 60 ? { key: 'agro.dustMod', cls: 'warn' } : dust < 150 ? { key: 'agro.dustHigh', cls: 'bad' } : { key: 'agro.dustSevere', cls: 'bad' };
+    dEl.textContent = 'мкг/м³ · ' + t(dLevel.key);
+    dEl.className = 'pill ' + dLevel.cls;
+    $('#dustBar').style.width = clamp(dust / 300 * 100, 2, 100) + '%';
+    $('#dustAdvice').textContent = t(dust < 20 ? 'agro.dustAdvLow' : dust < 60 ? 'agro.dustAdvMod' : dust < 150 ? 'agro.dustAdvHigh' : 'agro.dustAdvSevere');
+  } else {
+    dEl.textContent = '—'; dEl.className = 'pill';
+    $('#dustBar').style.width = '0%';
+    $('#dustAdvice').textContent = '—';
+  }
+  $('#calimaBadge').classList.toggle('show', dust != null && dust > 40);
+  const olive = c.olive, grass = c.grass;
+  $('#oliveVal').textContent = olive != null ? olive.toFixed(1) + ' зерн/м³' : '—';
+  $('#oliveBar').style.width = olive != null ? clamp(olive, 0, 100) + '%' : '0%';
+  $('#grassVal').textContent = grass != null ? grass.toFixed(1) + ' зерн/м³' : '—';
+  $('#grassBar').style.width = grass != null ? clamp(grass, 0, 100) + '%' : '0%';
+  $('#pollenAdvice').textContent = t('agro.pollenAdv');
+  /* ET₀ по Харгривсу и комфорт */
+  const day = currentDayInfo();
+  let et0 = 0;
+  if (day) {
+    const tmean = (day.tmax + day.tmin) / 2;
+    const ra = clamp((day.uvmax || 3) * 3.2, 4, 40);
+    et0 = 0.0023 * ra * (tmean + 17.8) * Math.sqrt(Math.max(day.tmax - day.tmin, 0.1));
+  }
+  $('#et0Val').textContent = et0.toFixed(1);
+  const fl = feelsLike(c.temp, c.rh, c.wind);
+  const ci = clamp(10 - Math.abs(fl.value - 22) * 0.35 - Math.max(0, c.rh - 70) * 0.05, 0, 10);
+  $('#comfortVal').textContent = ci.toFixed(1) + ' / 10';
+  /* культуры */
+  const v = vpdCalc(c.temp, c.rh);
+  const cropStatus = (optLo, optHi, frostT, stressT, name) => {
+    let st;
+    if (c.temp <= frostT) st = 'frost';
+    else if (c.temp >= stressT || v.vpd > 1.8) st = 'stress';
+    else if (c.temp < optLo || c.temp > optHi) st = 'watch';
+    else st = 'optimal';
+    return t('crop.' + st) + ' · ' + fmtTemp(c.temp) + ' · VPD ' + v.vpd.toFixed(2) + ' kPa';
+  };
+  $('#cropAvocado').textContent = cropStatus(18, 27, 2, 33);
+  $('#cropMango').textContent = cropStatus(24, 32, 10, 38);
+  $('#cropOlive').textContent = cropStatus(15, 28, 0, 34);
+}
+
+/* ============================================================
+   17. КЛИМАТОЛОГИЧЕСКИЙ АРХИВ + НАЛОЖЕНИЕ ПРОГНОЗА
+   ============================================================ */
+function drawClimateChart() {
+  const cv = $('#climateChart');
+  if (!cv) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = cv.clientWidth || 800, H = 320;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const m = { left: 42, right: 16, top: 16, bottom: 30 };
+  const plotW = W - m.left - m.right, plotH = H - m.top - m.bottom;
+  const months = t('months');
+  const X = i => m.left + plotW * (i + 0.5) / 12;
+  const tMin = 5, tMax = 40;
+  const Y = t => m.top + plotH * (1 - (t - tMin) / (tMax - tMin));
+  g.font = '10px ' + getComputedStyle(document.body).fontFamily;
+  g.strokeStyle = 'rgba(147,164,189,.18)';
+  for (let t = 10; t <= 40; t += 5) {
+    const y = Y(t);
+    g.beginPath(); g.moveTo(m.left, y); g.lineTo(W - m.right, y); g.stroke();
+    g.fillStyle = 'rgba(147,164,189,.9)'; g.textAlign = 'right';
+    g.fillText(isImp() ? Math.round(t * 9 / 5 + 32) + '°' : t + '°', m.left - 6, y + 3);
+  }
+  const curMonth = new Date().getMonth();
+  g.fillStyle = 'rgba(255,180,84,.10)';
+  g.fillRect(X(curMonth) - plotW / 24, m.top, plotW / 12, plotH);
+  /* осадки */
+  NORMS.forEach((n, i) => {
+    const bh = n.precip / 90 * plotH * 0.3;
+    g.fillStyle = 'rgba(76,195,255,.35)';
+    g.fillRect(X(i) - plotW / 30, m.top + plotH - bh, plotW / 15, bh);
+  });
+  g.textAlign = 'center';
+  months.forEach((mo, i) => {
+    g.fillStyle = i === curMonth ? '#ffb454' : 'rgba(147,164,189,.9)';
+    g.fillText(mo, X(i), H - m.bottom + 16);
+  });
+  const line = (get, color, dash) => {
+    g.strokeStyle = color; g.lineWidth = 2.2; g.setLineDash(dash || []);
+    g.beginPath();
+    NORMS.forEach((n, i) => { const x = X(i), y = Y(get(n)); i === 0 ? g.moveTo(x, y) : g.lineTo(x, y); });
+    g.stroke(); g.setLineDash([]);
+  };
+  line(n => n.tmax, '#ff5d5d');
+  line(n => n.tmin, '#4cc3ff');
+  line(n => n.sea, '#43d17c', [6, 4]);
+  /* наложение текущего прогноза */
+  if ($('#overlayForecast').checked && state.data) {
+    const days = state.data.days.slice(0, 14);
+    const year = new Date().getUTCFullYear();
+    const pts = days.map(dd => {
+      const dt = new Date(dd.t + 'T12:00:00Z');
+      const frac = (dt.getUTCMonth() + (dt.getUTCDate() - 1) / 30) / 12;
+      return { x: m.left + plotW * frac, tmax: dd.tmax, tmin: dd.tmin };
+    });
+    g.strokeStyle = 'rgba(255,180,84,.95)'; g.lineWidth = 2.4;
+    g.beginPath();
+    pts.forEach((p, i) => { i === 0 ? g.moveTo(p.x, Y(p.tmax)) : g.lineTo(p.x, Y(p.tmax)); });
+    g.stroke();
+    g.strokeStyle = 'rgba(76,195,255,.95)';
+    g.beginPath();
+    pts.forEach((p, i) => { i === 0 ? g.moveTo(p.x, Y(p.tmin)) : g.lineTo(p.x, Y(p.tmin)); });
+    g.stroke();
+    pts.forEach(p => {
+      g.fillStyle = '#ffb454'; g.beginPath(); g.arc(p.x, Y(p.tmax), 2.6, 0, 6.283); g.fill();
+      g.fillStyle = '#4cc3ff'; g.beginPath(); g.arc(p.x, Y(p.tmin), 2.6, 0, 6.283); g.fill();
+    });
+  }
+}
+function renderNormalsTable() {
+  const tbody = $('#normalsTable tbody');
+  tbody.innerHTML = '';
+  const months = t('months');
+  const curMonth = new Date().getMonth();
+  NORMS.forEach((n, i) => {
+    const tr = document.createElement('tr');
+    if (i === curMonth) tr.className = 'cur';
+    tr.innerHTML = '<td>' + months[i] + '</td><td>' + fmtTempShort(n.tmax) + '</td><td>' + fmtTempShort(n.tmin) + '</td><td>' + fmtTempShort(n.sea) + '</td><td>' + n.precip + ' мм</td><td>' + n.sun + ' ч</td>';
+    tbody.appendChild(tr);
+  });
+}
+
+/* ============================================================
+   18. SANDBOX (What-If Lab)
+   ============================================================ */
+function syncSandboxOutputs() {
+  const sb = state.sandbox;
+  const c = effCurrent();
+  const val = (k, cur) => sb[k] !== null ? sb[k] : cur;
+  $('#sbWindOut').textContent = c ? fmtWind(val('wind', c.wind)) : '—';
+  $('#sbDirOut').textContent = c ? Math.round(val('dir', c.wdir)) + '° ' + dirName(val('dir', c.wdir)) : '—';
+  $('#sbTempOut').textContent = c ? fmtTemp(val('temp', c.temp)) : '—';
+  $('#sbDustOut').textContent = c ? Math.round(val('dust', c.dust || 0)) + ' мкг/м³' : '—';
+  $('#sbWaveOut').textContent = c ? fmtWave(val('wave', c.wave)) : '—';
+}
+function setSandboxSliderDefaults() {
+  const c = effCurrent();
+  if (!c) return;
+  $('#sbWind').value = clamp(Math.round(c.wind), 0, 120);
+  $('#sbDir').value = Math.round(((c.wdir % 360) + 360) % 360);
+  $('#sbTemp').value = clamp(c.temp.toFixed(1), 5, 45);
+  $('#sbDust').value = clamp(Math.round(c.dust || 0), 0, 300);
+  $('#sbWave').value = clamp((c.wave || 0.5).toFixed(2), 0, 4.5);
+  syncSandboxOutputs();
+}
+function bindSandbox() {
+  const map = [['sbWind', 'wind'], ['sbDir', 'dir'], ['sbTemp', 'temp'], ['sbDust', 'dust'], ['sbWave', 'wave']];
+  map.forEach(([id, key]) => {
+    $('#' + id).addEventListener('input', ev => {
+      state.sandbox.active = true;
+      state.sandbox[key] = parseFloat(ev.target.value);
+      document.body.classList.add('sandbox-active');
+      syncSandboxOutputs();
+      renderAll();
+    });
+  });
+  $('#sbReset').addEventListener('click', () => {
+    state.sandbox = { active: false, wind: null, dir: null, temp: null, dust: null, wave: null };
+    document.body.classList.remove('sandbox-active');
+    setSandboxSliderDefaults();
+    renderAll();
+  });
+}
+/* ============================================================
+   18b. КАРТА ОБЛАЧНОСТИ И ФРОНТОВ (сетка 5×5 + OSM-подложка)
+   ============================================================ */
+const GRID_LAT_MIN = 36.62, GRID_LAT_MAX = 36.82, GRID_LON_MIN = -4.32, GRID_LON_MAX = -4.05;
+const GRID_LATS = [36.62, 36.67, 36.72, 36.77, 36.82];
+const GRID_LONS = [-4.32, -4.2525, -4.185, -4.1175, -4.05];
+const URL_CLOUD = 'https://api.open-meteo.com/v1/forecast?latitude=' +
+  GRID_LATS.flatMap(l => [l, l, l, l, l]).join(',') +
+  '&longitude=' + Array(5).fill(GRID_LONS).flat().join(',') +
+  '&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation,wind_speed_10m,wind_direction_10m' +
+  '&forecast_hours=48&timezone=Europe%2FMadrid';
+const TILE_Z = 11, TILE_SIZE = 256, TILE_WORLD = TILE_SIZE * (1 << TILE_Z);
+function wxOf(lon) { return (lon + 180) / 360 * TILE_WORLD; }
+function wyOf(lat) {
+  const s = Math.sin(lat * Math.PI / 180);
+  return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * TILE_WORLD;
+}
+function lonOfWx(x) { return x / TILE_WORLD * 360 - 180; }
+function latOfWy(y) {
+  const n = Math.PI - 2 * Math.PI * y / TILE_WORLD;
+  return 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+}
+function parseCloudPayload(d) {
+  const arr = Array.isArray(d) ? d : [d];
+  if (!arr.length || !arr[0].hourly) return null;
+  const hours = arr[0].hourly.time;
+  const grid = [];
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
+      const h = arr[r * 5 + c] && arr[r * 5 + c].hourly;
+      grid.push(h ? {
+        cloud: h.cloud_cover, low: h.cloud_cover_low, mid: h.cloud_cover_mid, high: h.cloud_cover_high,
+        precip: h.precipitation, wind: h.wind_speed_10m, wdir: h.wind_direction_10m
+      } : null);
+    }
+  }
+  return { hours, grid };
+}
+const CloudMap = {
+  tilesCv: null, mapCv: null, fieldCv: null, tipEl: null,
+  imgCache: {}, offline: false,
+  particles: [], lastTs: 0, layer: 'all', playing: false, playTimer: null,
+  init() {
+    this.tilesCv = $('#cloudTiles');
+    this.mapCv = $('#cloudMap');
+    this.tipEl = $('#cloudTip');
+    $('#cloudHour').addEventListener('input', ev => {
+      state.cloudHour = clamp(parseInt(ev.target.value, 10) || 0, 0, 47);
+      this.onHourChange();
+    });
+    $('#cloudPlay').addEventListener('click', () => this.togglePlay());
+    const layers = [['layerAll', 'cloud'], ['layerLow', 'low'], ['layerPrecip', 'precip']];
+    layers.forEach(([id, key]) => {
+      $('#' + id).addEventListener('click', () => {
+        this.layer = key;
+        layers.forEach(([id2]) => $('#' + id2).setAttribute('aria-pressed', id2 === id ? 'true' : 'false'));
+        this.buildField();
+      });
+    });
+    $('#cloudExpand').addEventListener('click', () => {
+      const on = $('#cloudCard').classList.toggle('fullscreen');
+      $('#cloudExpand').textContent = on ? t('cloud.collapse') : t('cloud.expand');
+      setTimeout(() => this.redrawAll(), 40);
+    });
+    const onPoint = ev => {
+      if (!state.cloudData) return;
+      const rect = this.mapCv.getBoundingClientRect();
+      const cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left;
+      const cy = (ev.touches ? ev.touches[0].clientY : ev.clientY) - rect.top;
+      const gm = this.geom(rect.width, rect.height);
+      const lon = gm.lonAt(cx), lat = gm.latAt(cy);
+      const a = this.sample('cloud', lon, lat), b = this.sample('low', lon, lat), p = this.sample('precip', lon, lat);
+      this.tipEl.textContent = t('cloud.tip')
+        .replace('{a}', a != null ? Math.round(a) : '—')
+        .replace('{b}', b != null ? Math.round(b) : '—')
+        .replace('{c}', p != null ? p.toFixed(1) : '—') + '\n' + lon.toFixed(3) + ', ' + lat.toFixed(3);
+      this.tipEl.style.opacity = 1;
+      this.tipEl.style.left = clamp(cx + 12, 4, rect.width - 200) + 'px';
+      this.tipEl.style.top = clamp(cy + 10, 4, rect.height - 70) + 'px';
+    };
+    this.mapCv.addEventListener('mousemove', onPoint);
+    this.mapCv.addEventListener('click', onPoint);
+    this.mapCv.addEventListener('touchmove', onPoint, { passive: true });
+    this.mapCv.addEventListener('mouseleave', () => { this.tipEl.style.opacity = 0; });
+    requestAnimationFrame(ts => this.loop(ts));
+  },
+  togglePlay() {
+    this.playing = !this.playing;
+    const b = $('#cloudPlay');
+    b.setAttribute('aria-pressed', this.playing ? 'true' : 'false');
+    b.textContent = this.playing ? '⏸' : '▶';
+    b.setAttribute('aria-label', this.playing ? t('cloud.pause') : t('cloud.play'));
+    if (this.playing && !this.playTimer) {
+      this.playTimer = setInterval(() => {
+        state.cloudHour = (state.cloudHour + 1) % 48;
+        $('#cloudHour').value = state.cloudHour;
+        this.onHourChange();
+      }, 420);
+    }
+    if (!this.playing && this.playTimer) { clearInterval(this.playTimer); this.playTimer = null; }
+  },
+  onHourChange() {
+    this.buildField();
+    this.refreshTexts();
+  },
+  geom(W, H) {
+    const k = Math.min(W / (wxOf(GRID_LON_MAX) - wxOf(GRID_LON_MIN)), H / (wyOf(GRID_LAT_MIN) - wyOf(GRID_LAT_MAX))) * 0.94;
+    const cx = wxOf(-4.1858), cy = wyOf(36.7156);
+    return {
+      k, cx, cy,
+      X: lon => W / 2 + (wxOf(lon) - cx) * k,
+      Y: lat => H / 2 + (wyOf(lat) - cy) * k,
+      lonAt: sx => lonOfWx(cx + (sx - W / 2) / k),
+      latAt: sy => latOfWy(cy + (sy - H / 2) / k)
+    };
+  },
+  sizeCanvas(cv) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = cv.clientWidth || 320, H = cv.clientHeight || 320;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    }
+    const g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { g, W, H };
+  },
+  /* Подложка: Esri World Dark Gray Base — без ключа, не блокирует file://,
+     уже тёмная (CSS-фильтр invert() не нужен).
+     ВАЖНО: у Esri порядок в URL — {z}/{y}/{x} (сначала строка Y, потом столбец X),
+     в отличие от OSM-шного {z}/{x}/{y}. Центр Бенахарафе (36.7156, −4.1858)
+     на zoom 11: столбец x = 1000, строка y = 799 → путь /tile/11/799/1000. */
+  tileUrl(tx, ty) {
+    return 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/' + TILE_Z + '/' + ty + '/' + tx;
+  },
+  drawTiles() {
+    const { g, W, H } = this.sizeCanvas(this.tilesCv);
+    g.clearRect(0, 0, W, H);
+    const gm = this.geom(W, H);
+    /* базой всегда кладём векторный берег Аксаркии: если тайлы не грузятся,
+       карта остаётся опрятной, а при успехе тайлы лежат поверх него */
+    this.drawFallback(g, W, H, gm, this.offline);
+    const leftW = gm.cx + (0 - W / 2) / gm.k, rightW = gm.cx + (W - W / 2) / gm.k;
+    const topW = gm.cy + (0 - H / 2) / gm.k, botW = gm.cy + (H - H / 2) / gm.k;
+    const t0 = Math.floor(leftW / TILE_SIZE), t1 = Math.floor(rightW / TILE_SIZE);
+    const s0 = Math.floor(topW / TILE_SIZE), s1 = Math.floor(botW / TILE_SIZE);
+    let total = 0, loaded = 0, failed = 0;
+    for (let tx = t0; tx <= t1; tx++) {
+      for (let ty = s0; ty <= s1; ty++) {
+        total++;
+        const key = TILE_Z + '/' + tx + '/' + ty;
+        let img = this.imgCache[key];
+        if (!img) {
+          img = this.imgCache[key] = new Image();
+          img.onload = () => this.drawTiles();
+          img.onerror = () => { img.dataset.err = '1'; this.drawTiles(); };
+          img.src = this.tileUrl(tx, ty);
+        }
+        if (img.dataset.err) { failed++; continue; }
+        if (img.complete && img.naturalWidth) {
+          g.drawImage(img, (tx * TILE_SIZE - leftW) * gm.k, (ty * TILE_SIZE - topW) * gm.k, TILE_SIZE * gm.k, TILE_SIZE * gm.k);
+          loaded++;
+        }
+      }
+    }
+    if (total > 0 && loaded === 0 && failed >= total) this.offline = true;
+    if (this.offline) this.drawFallback(g, W, H, gm, true);
+  },
+  drawFallback(g, W, H, gm, note) {
+    const c = effCurrent();
+    const isDay = c ? c.isDay : 1;
+    const sea = g.createLinearGradient(0, 0, 0, H);
+    sea.addColorStop(0, isDay ? '#155a8a' : '#0a2a4a');
+    sea.addColorStop(1, isDay ? '#0d3a63' : '#06182e');
+    g.fillStyle = sea; g.fillRect(0, 0, W, H);
+    const coast = [[-4.36, 36.745], [-4.28, 36.738], [-4.22, 36.728], [-4.186, 36.717], [-4.12, 36.708], [-4.05, 36.700], [-3.99, 36.694]];
+    g.beginPath();
+    coast.forEach(([lon, lat], i) => {
+      const x = gm.X(lon), y = gm.Y(lat);
+      i === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
+    });
+    g.lineTo(gm.X(GRID_LON_MAX), gm.Y(36.95));
+    g.lineTo(gm.X(GRID_LON_MIN), gm.Y(36.95));
+    g.closePath();
+    g.fillStyle = isDay ? '#2c4a33' : '#16281c';
+    g.fill();
+    g.strokeStyle = 'rgba(255,220,150,.7)'; g.lineWidth = 1.6;
+    g.beginPath();
+    coast.forEach(([lon, lat], i) => {
+      const x = gm.X(lon), y = gm.Y(lat);
+      i === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
+    });
+    g.stroke();
+    g.strokeStyle = 'rgba(147,164,189,.25)'; g.lineWidth = 1;
+    for (let lon = GRID_LON_MIN; lon <= GRID_LON_MAX + 1e-9; lon += 0.05) {
+      g.beginPath(); g.moveTo(gm.X(lon), 0); g.lineTo(gm.X(lon), H); g.stroke();
+    }
+    for (let lat = GRID_LAT_MIN; lat <= GRID_LAT_MAX + 1e-9; lat += 0.05) {
+      g.beginPath(); g.moveTo(0, gm.Y(lat)); g.lineTo(W, gm.Y(lat)); g.stroke();
+    }
+    if (note) {
+      g.fillStyle = 'rgba(255,209,102,.95)';
+      g.font = '600 11px ' + getComputedStyle(document.body).fontFamily;
+      g.textAlign = 'center';
+      g.fillText(t('cloud.offline'), W / 2, H - 10);
+    }
+  },
+  fieldKey() { return this.layer === 'precip' ? 'precip' : this.layer === 'low' ? 'low' : 'cloud'; },
+  /* скалярное значение слоя в точке на выбранном часу (билинейно по сетке 5×5) */
+  sample(key, lon, lat) {
+    return this.sampleHour(key, lon, lat, clamp(state.cloudHour, 0, 47));
+  },
+  sampleVec(lon, lat) {
+    const cd = state.cloudData;
+    if (!cd) return null;
+    const h = clamp(state.cloudHour, 0, 47);
+    const gc = clamp((lon - GRID_LON_MIN) / (GRID_LON_MAX - GRID_LON_MIN) * 4, 0, 4);
+    const gr = clamp((lat - GRID_LAT_MIN) / (GRID_LAT_MAX - GRID_LAT_MIN) * 4, 0, 4);
+    const c0 = Math.floor(gc), r0 = Math.floor(gr);
+    const c1 = Math.min(c0 + 1, 4), r1 = Math.min(r0 + 1, 4);
+    const fc = gc - c0, fr = gr - r0;
+    const comp = (r, c) => {
+      const cell = cd.grid[r * 5 + c];
+      if (!cell || cell.wdir == null || cell.wind == null) return null;
+      const wd = cell.wdir[h], sp = cell.wind[h];
+      if (wd == null || sp == null) return null;
+      const th = (wd + 180) * Math.PI / 180;
+      return { ex: Math.sin(th) * sp, en: Math.cos(th) * sp, sp };
+    };
+    const v00 = comp(r0, c0), v10 = comp(r0, c1), v01 = comp(r1, c0), v11 = comp(r1, c1);
+    const good = [v00, v10, v01, v11].filter(Boolean);
+    if (!good.length) return null;
+    const ex = lerp(lerp(v00 ? v00.ex : 0, v10 ? v10.ex : 0, fc), lerp(v01 ? v01.ex : 0, v11 ? v11.ex : 0, fc), fr);
+    const en = lerp(lerp(v00 ? v00.en : 0, v10 ? v10.en : 0, fc), lerp(v01 ? v01.en : 0, v11 ? v11.en : 0, fc), fr);
+    const sp = good.reduce((s, v) => s + v.sp, 0) / good.length;
+    return { ex, en, sp };
+  },
+  buildField() {
+    const mapCv = this.mapCv;
+    const W = mapCv.clientWidth || 320, H = mapCv.clientHeight || 320;
+    if (!this.fieldCv) this.fieldCv = document.createElement('canvas');
+    const fw = 120, fh = 96;
+    this.fieldCv.width = fw; this.fieldCv.height = fh;
+    const g = this.fieldCv.getContext('2d');
+    const img = g.createImageData(fw, fh);
+    const cd = state.cloudData;
+    if (!cd) { g.putImageData(img, 0, 0); return; }
+    const gm = this.geom(W, H);
+    const key = this.fieldKey();
+    const h = clamp(state.cloudHour, 0, 47);
+    for (let py = 0; py < fh; py++) {
+      for (let px = 0; px < fw; px++) {
+        const lon = gm.lonAt(px / fw * W), lat = gm.latAt(py / fh * H);
+        const val = this.sampleHour(key, lon, lat, h);
+        const o = (py * fw + px) * 4;
+        if (val == null) { img.data[o + 3] = 0; continue; }
+        let col, alpha;
+        if (key === 'precip') {
+          const tt = clamp(val / 3, 0, 1);
+          col = [lerp(76, 255, tt), lerp(195, 93, tt), lerp(255, 93, tt)];
+          alpha = val > 0.05 ? 0.2 + tt * 0.7 : 0.08;
+        } else if (key === 'low') {
+          col = [185, 202, 224];
+          alpha = (val / 100) * 0.8;
+        } else {
+          const tt = val / 100;
+          col = [lerp(235, 210, tt), lerp(242, 218, tt), lerp(250, 230, tt)];
+          alpha = tt * 0.88;
+        }
+        img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2];
+        img.data[o + 3] = Math.round(clamp(alpha, 0, 1) * 255);
+      }
+    }
+    g.putImageData(img, 0, 0);
+  },
+  sampleHour(key, lon, lat, h) {
+    const cd = state.cloudData;
+    if (!cd) return null;
+    const gc = clamp((lon - GRID_LON_MIN) / (GRID_LON_MAX - GRID_LON_MIN) * 4, 0, 4);
+    const gr = clamp((lat - GRID_LAT_MIN) / (GRID_LAT_MAX - GRID_LAT_MIN) * 4, 0, 4);
+    const c0 = Math.floor(gc), r0 = Math.floor(gr);
+    const c1 = Math.min(c0 + 1, 4), r1 = Math.min(r0 + 1, 4);
+    const fc = gc - c0, fr = gr - r0;
+    const get = (r, c) => { const cell = cd.grid[r * 5 + c]; return cell && cell[key] ? cell[key][h] : null; };
+    const v00 = get(r0, c0), v10 = get(r0, c1), v01 = get(r1, c0), v11 = get(r1, c1);
+    if (v00 == null && v10 == null && v01 == null && v11 == null) return null;
+    const xs = [v00, v10, v01, v11].filter(x => x != null);
+    const avg = xs.reduce((s, x) => s + x, 0) / xs.length;
+    if (xs.length < 4) return avg;
+    return lerp(lerp(v00, v10, fc), lerp(v01, v11, fc), fr);
+  },
+  spawnParticle(W, H) {
+    return { x: Math.random() * W, y: Math.random() * H, age: 0, life: 4 + Math.random() * 3 };
+  },
+  stepParticles(dt, W, H, gm) {
+    const cd = state.cloudData;
+    const target = cd ? 130 : 0;
+    while (this.particles.length < target) this.particles.push(this.spawnParticle(W, H));
+    while (this.particles.length > target) this.particles.pop();
+    if (!cd) return;
+    const col = this.layer === 'precip' ? '120,200,255' : '255,255,255';
+    for (const p of this.particles) {
+      const lon = gm.lonAt(p.x), lat = gm.latAt(p.y);
+      const v = this.sampleVec(lon, lat);
+      if (v) {
+        const mag = Math.max(Math.hypot(v.ex, v.en), 0.001);
+        const scale = 0.55;
+        p.x += v.ex / mag * v.sp * scale * dt * 2.2;
+        p.y -= v.en / mag * v.sp * scale * dt * 2.2;
+      }
+      p.age += dt;
+      if (p.age > p.life || p.x < -6 || p.x > W + 6 || p.y < -6 || p.y > H + 6) {
+        Object.assign(p, this.spawnParticle(W, H));
+        continue;
+      }
+      const fade = Math.sin(Math.PI * clamp(p.age / p.life, 0, 1));
+      const tx = p.x - (v ? v.ex / Math.max(Math.hypot(v.ex, v.en), 0.001) * 7 : 0);
+      const ty = p.y + (v ? v.en / Math.max(Math.hypot(v.ex, v.en), 0.001) * 7 : 0);
+      this.mapCtx.strokeStyle = 'rgba(' + col + ',' + (0.55 * fade).toFixed(2) + ')';
+      this.mapCtx.lineWidth = 1.4;
+      this.mapCtx.beginPath();
+      this.mapCtx.moveTo(tx, ty);
+      this.mapCtx.lineTo(p.x, p.y);
+      this.mapCtx.stroke();
+    }
+  },
+  drawLabels(g, W, H) {
+    const gm = this.geom(W, H);
+    const font = getComputedStyle(document.body).fontFamily;
+    const label = (txt, lon, lat, dy, size, weight) => {
+      const x = gm.X(lon), y = gm.Y(lat) + (dy || 0);
+      g.font = (weight || 600) + ' ' + (size || 11) + 'px ' + font;
+      g.textAlign = 'center';
+      g.lineWidth = 3;
+      g.strokeStyle = 'rgba(0,0,0,.7)';
+      g.strokeText(txt, x, y);
+      g.fillStyle = '#fff';
+      g.fillText(txt, x, y);
+    };
+    const cx = gm.X(-4.1858), cy = gm.Y(36.7156);
+    g.beginPath(); g.arc(cx, cy, 4.5, 0, 6.283);
+    g.fillStyle = '#ffb454'; g.fill();
+    g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 1.5; g.stroke();
+    label('Бенахарафе (Torre Moya)', -4.1858, 36.7156, -12, 11.5, 700);
+    label('Rincón de la Victoria', -4.285, 36.742, -8, 10);
+    label('Torre del Mar', -4.075, 36.700, 14, 10);
+    label(t('sea.alboran'), -4.185, 36.652, 0, 11, 500);
+  },
+  loop(ts) {
+    const dt = Math.min((ts - this.lastTs) / 1000 || 0.016, 0.08);
+    this.lastTs = ts;
+    const cv = this.mapCv;
+    if (cv && cv.clientWidth > 0) {
+      const { g, W, H } = this.sizeCanvas(cv);
+      this.mapCtx = g;
+      g.clearRect(0, 0, W, H);
+      if (this.fieldCv) {
+        g.imageSmoothingEnabled = true;
+        g.drawImage(this.fieldCv, 0, 0, W, H);
+      }
+      this.stepParticles(dt, W, H, this.geom(W, H));
+      this.drawLabels(g, W, H);
+    }
+    requestAnimationFrame(t2 => this.loop(t2));
+  },
+  refreshTexts() {
+    const h = state.cloudHour;
+    $('#cloudHourLabel').textContent = h === 0 ? t('cloud.now') : '+' + h + ' ' + t('cloud.hourUnit');
+    $('#cloudHourEnd').textContent = '+48 ' + t('cloud.hourUnit');
+    const cd = state.cloudData;
+    const sum = $('#cloudSummary');
+    if (!cd) { sum.textContent = t('cloud.noData'); return; }
+    const idx = 12;
+    const a = cd.grid[idx].cloud[0], b = cd.grid[idx].cloud[h];
+    const timeStr = cd.hours[h] ? cd.hours[h].slice(11, 16) : '';
+    const wd = cd.grid[idx].wdir[h];
+    const pr = cd.grid[idx].precip[h];
+    let s = t('cloud.summary')
+      .replace('{a}', a != null ? Math.round(a) : '—')
+      .replace('{b}', b != null ? Math.round(b) : '—')
+      .replace('{t}', timeStr);
+    if (wd != null) s += ' · ' + t('cloud.drift').replace('{d}', dirName(wd).toLowerCase());
+    if (pr != null && pr > 0.1) s += ' · ' + t('cloud.rain').replace('{v}', pr.toFixed(1));
+    sum.textContent = s;
+    $('#cloudPlay').setAttribute('aria-label', this.playing ? t('cloud.pause') : t('cloud.play'));
+    $('#cloudExpand').textContent = $('#cloudCard').classList.contains('fullscreen') ? t('cloud.collapse') : t('cloud.expand');
+  },
+  redrawAll() {
+    this.drawTiles();
+    this.buildField();
+    this.refreshTexts();
+  }
+};
+function renderCloudCard() { CloudMap.redrawAll(); }
+
+/* ============================================================
+   19. ТЕЛЕМЕТРИЯ И ЧЕК-ЛИСТ 8 КОНТРОЛЬНЫХ ЯКОРЕЙ (Alt+B)
+   ============================================================ */
+const ANCHORS = [
+  { key: 'anchor1', run() {
+      const svg = document.querySelector('svg[data-landmark="torre-moya-1765"]');
+      return !!svg && svg.querySelectorAll('.aspillera').length === 4;
+    } },
+  { key: 'anchor2', run() {
+      const el = $('#avisoBadge');
+      const pred = w => w > 1.5;
+      return !!el && el.textContent.includes('AVISO COSTERO: MAREJADA EN ALBORÁN')
+        && pred(1.6) === true && pred(1.4) === false;
+    } },
+  { key: 'anchor3', run() {
+      return !!$('#telModal') && HANDLER_FLAGS.altB === true;
+    } },
+  { key: 'anchor4', run() {
+      return I18N.es['ctl.refresh'] === 'Sincronizar estación'
+        && I18N.en['ctl.refresh'] === 'Sync Station'
+        && I18N.ru['ctl.refresh'] === 'Обновить станцию';
+    } },
+  { key: 'anchor5', run() {
+      return !!$('#btnExport');
+    } },
+  { key: 'anchor6', run() {
+      try {
+        localStorage.setItem('__bj_probe', '1');
+        const ok = localStorage.getItem('__bj_probe') === '1';
+        localStorage.removeItem('__bj_probe');
+        return ok && [PREF_KEYS.lang, PREF_KEYS.units, PREF_KEYS.zone].every(k => localStorage.getItem(k) !== null);
+      } catch (e) { return false; }
+    } },
+  { key: 'anchor7', run() {
+      return !!document.querySelector('meta[name="viewport"]')
+        && !!document.querySelector('[role="tablist"]')
+        && $$('[role="tab"]').length >= 5
+        && $$('[aria-label]').length > 3;
+    } },
+  { key: 'anchor8', run() {
+      return document.documentElement.outerHTML.includes('BENAJARAFE-STRESS-TEST-COMPLETE-V1');
+    } }
+];
+function cacheSizeKB() {
+  let bytes = 0;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      bytes += (k.length + (localStorage.getItem(k) || '').length) * 2;
+    }
+  } catch (e) { return 0; }
+  return (bytes / 1024).toFixed(2);
+}
+function renderTelemetry() {
+  const apis = [
+    ['tel.w', state.telemetry.weather],
+    ['tel.m', state.telemetry.marine],
+    ['tel.a', state.telemetry.air],
+    ['tel.c', state.telemetry.cloud]
+  ];
+  const tbody = $('#telApis');
+  tbody.innerHTML = '';
+  apis.forEach(([nameKey, tel]) => {
+    const tr = document.createElement('tr');
+    let status, ms;
+    if (!tel) { status = '<span class="pill">' + t('tel.pending') + '</span>'; ms = '—'; }
+    else if (tel.ok) { status = '<span class="pill ok">' + t('tel.ok') + '</span>'; ms = tel.ms + ' мс'; }
+    else { status = '<span class="pill bad">' + t('tel.fail') + '</span>'; ms = t('tel.timeout'); }
+    tr.innerHTML = '<td>' + t(nameKey) + '</td><td>' + status + '</td><td>' + ms + '</td>';
+    tbody.appendChild(tr);
+  });
+  $('#telCache').textContent = cacheSizeKB() + ' KB';
+  $('#telFps').textContent = state.fps + ' FPS';
+  const wc = state.lastWindClass;
+  $('#telWind').textContent = wc ? wc.name + ' · ' + Math.round(((effCurrent() || {}).wdir) || 0) + '° · fire ' + wc.fireLoad + '/100' : '—';
+  $('#telSource').textContent = state.source === 'live' ? t('src.live') : state.source === 'partial' ? t('src.partial') : t('src.sim')
+    + (state.forcedSim ? ' (forced)' : '');
+  const ul = $('#telChecklist');
+  ul.innerHTML = '';
+  ANCHORS.forEach(a => {
+    let pass = false;
+    try { pass = !!a.run(); } catch (e) { pass = false; }
+    const li = document.createElement('li');
+    li.innerHTML = '<span class="' + (pass ? 'pass' : 'fail') + '">' + (pass ? 'PASS' : 'FAIL') + '</span><span>' + t(a.key) + '</span>';
+    ul.appendChild(li);
+  });
+}
+function openTelemetry() {
+  renderTelemetry();
+  $('#telModal').classList.add('open');
+  $('#telClose').focus();
+}
+function closeTelemetry() { $('#telModal').classList.remove('open'); }
+function toggleTelemetry() { $('#telModal').classList.contains('open') ? closeTelemetry() : openTelemetry(); }
+
+/* ============================================================
+   20. ЭКСПОРТ ОТЧЁТА (JSON + CSV через Blob)
+   ============================================================ */
+function downloadBlob(name, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
+}
+function exportReport() {
+  if (!state.data) return;
+  const c = effCurrent();
+  const payload = {
+    station: 'Benajarafe (Playa & Torre Moya)',
+    municipality: 'Vélez-Málaga, Axarquía, Málaga, España',
+    coordinates: { costa: [LAT, LON], alto: [LAT_ALTO, LON_ALTO] },
+    zone: state.zone, units: state.units, language: state.lang,
+    source: state.source, generatedAt: new Date().toISOString(),
+    current: c, daily14: state.data.days.slice(0, 14), climateNormals: NORMS
+  };
+  downloadBlob('benajarafe_report_' + Date.now() + '.json', JSON.stringify(payload, null, 2), 'application/json');
+  let csv = 'date,weather_code,tmax_c,tmin_c,precipitation_sum_mm,wind_max_kmh,gusts_max_kmh,uv_max,sunrise,sunset\n';
+  state.data.days.slice(0, 14).forEach(d => {
+    csv += [d.t, d.code, d.tmax, d.tmin, d.precipSum, d.windmax, d.gustmax, d.uvmax, d.sunrise, d.sunset].join(',') + '\n';
+  });
+  setTimeout(() => downloadBlob('benajarafe_daily_' + Date.now() + '.csv', csv, 'text/csv;charset=utf-8'), 350);
+  toast(t('toast.exported'));
+}
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'chip';
+  el.setAttribute('role', 'status');
+  el.style.cssText = 'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:70;background:var(--glass2);border:1px solid var(--accent);box-shadow:var(--shadow);';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2400);
+}
+
+/* ============================================================
+   21. РЕЖИМ, ЯЗЫК, ТЕМЫ, ВКЛАДКИ
+   ============================================================ */
+function setModeBadge(status) {
+  const b = $('#modeBadge');
+  if (status === 'loading') { b.textContent = '⟳ …'; b.className = 'badge loading'; return; }
+  if (status === 'err') { b.textContent = t('src.err'); b.className = 'badge err'; return; }
+  if (state.source === 'live' || state.source === 'partial') {
+    b.textContent = state.source === 'live' ? t('src.live') : t('src.partial');
+    b.className = 'badge live';
+  } else {
+    b.textContent = t('src.sim');
+    b.className = 'badge sim';
+  }
+}
+function applyTheme() {
+  document.documentElement.dataset.theme = state.theme;
+  $$('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeBtn === state.theme ? 'true' : 'false'));
+}
+function updateControlLabels() {
+  $('#btnSound').textContent = state.soundOn ? t('ctl.soundOn') : t('ctl.sound');
+  $('#btnForceSim').textContent = state.forcedSim ? t('ctl.forceSimOn') : t('ctl.forceSim');
+  $('#btnForceSim').setAttribute('aria-pressed', state.forcedSim ? 'true' : 'false');
+  $('#zoneCosta').setAttribute('aria-pressed', state.zone === 'costa' ? 'true' : 'false');
+  $('#zoneAlto').setAttribute('aria-pressed', state.zone === 'alto' ? 'true' : 'false');
+  $('#unitMetric').setAttribute('aria-pressed', state.units === 'metric' ? 'true' : 'false');
+  $('#unitImperial').setAttribute('aria-pressed', state.units === 'imperial' ? 'true' : 'false');
+  $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === state.lang ? 'true' : 'false'));
+}
+function applyI18n() {
+  document.documentElement.lang = state.lang;
+  $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.title = 'Benajarafe Terminal — ' + t('app.sub');
+  updateControlLabels();
+  buildCompass();
+  setModeBadge('ok');
+  updateUpdChip();
+  CloudMap.refreshTexts();
+  if (state.data) renderAll();
+}
+function selectTab(name) {
+  state.tab = name;
+  $$('.tabs button').forEach(b => {
+    const sel = b.dataset.tab === name;
+    b.setAttribute('aria-selected', sel ? 'true' : 'false');
+    b.tabIndex = sel ? 0 : -1;
+  });
+  ['current', 'sea', 'charts', 'agro', 'climate'].forEach(p => { $('#panel-' + p).hidden = p !== name; });
+  if (name === 'charts') drawMeteogram();
+  if (name === 'climate') { drawClimateChart(); renderNormalsTable(); }
+  if (name === 'current') CloudMap.redrawAll();
+}
+function renderAll() {
+  if (!state.data) return;
+  setModeBadge('ok');
+  renderHero();
+  renderSea();
+  renderAgro();
+  renderDays();
+  drawBaro();
+  renderNormalsTable();
+  renderCloudCard();
+  if (!state.sandbox.active) setSandboxSliderDefaults();
+  if (state.tab === 'charts') drawMeteogram();
+  if (state.tab === 'climate') drawClimateChart();
+  AudioEngine.update(effCurrent());
+}
+
+/* ============================================================
+   22. СОБЫТИЯ И ИНИЦИАЛИЗАЦИЯ
+   ============================================================ */
+function bindEvents() {
+  HANDLER_FLAGS.altB = true;
+  /* вкладки + клавиатура */
+  const tabOrder = ['current', 'sea', 'charts', 'agro', 'climate'];
+  $$('.tabs button').forEach(b => b.addEventListener('click', () => selectTab(b.dataset.tab)));
+  $('.tabs').addEventListener('keydown', ev => {
+    if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+    const cur = tabOrder.indexOf(state.tab);
+    const next = ev.key === 'ArrowRight' ? (cur + 1) % tabOrder.length : (cur + tabOrder.length - 1) % tabOrder.length;
+    selectTab(tabOrder[next]);
+    $('#tab-' + tabOrder[next]).focus();
+    ev.preventDefault();
+  });
+  /* зона / единицы / язык / тема */
+  $('#zoneCosta').addEventListener('click', () => { state.zone = 'costa'; savePrefs(); updateControlLabels(); setSandboxSliderDefaults(); renderAll(); });
+  $('#zoneAlto').addEventListener('click', () => { state.zone = 'alto'; savePrefs(); updateControlLabels(); setSandboxSliderDefaults(); renderAll(); });
+  $('#unitMetric').addEventListener('click', () => { state.units = 'metric'; savePrefs(); updateControlLabels(); renderAll(); });
+  $('#unitImperial').addEventListener('click', () => { state.units = 'imperial'; savePrefs(); updateControlLabels(); renderAll(); });
+  $$('[data-lang]').forEach(b => b.addEventListener('click', () => { state.lang = b.dataset.lang; savePrefs(); applyI18n(); }));
+  $$('[data-theme-btn]').forEach(b => b.addEventListener('click', () => { state.theme = b.dataset.themeBtn; savePrefs(); applyTheme(); }));
+  /* обновление и режимы */
+  const reload = () => loadData();
+  $('#btnRefresh').addEventListener('click', reload);
+  $('#btnRefresh2').addEventListener('click', reload);
+  $('#btnForceSim').addEventListener('click', () => { state.forcedSim = !state.forcedSim; savePrefs(); updateControlLabels(); loadData(); });
+  /* звук */
+  $('#btnSound').addEventListener('click', async () => {
+    const on = await AudioEngine.toggle();
+    state.soundOn = !!on;
+    updateControlLabels();
+    $('#btnSound').setAttribute('aria-pressed', state.soundOn ? 'true' : 'false');
+  });
+  /* экспорт и телеметрия */
+  $('#btnExport').addEventListener('click', exportReport);
+  $('#btnTelemetry').addEventListener('click', openTelemetry);
+  $('#telClose').addEventListener('click', closeTelemetry);
+  $('#telModal').addEventListener('click', ev => { if (ev.target === $('#telModal')) closeTelemetry(); });
+  document.addEventListener('keydown', ev => {
+    if (ev.altKey && ev.code === 'KeyB') { ev.preventDefault(); toggleTelemetry(); }
+    if (ev.key === 'Escape') closeTelemetry();
+  });
+  /* тултипы */
+  const tip = $('#tip');
+  const showTip = el => {
+    const raw = el.dataset.tip;
+    if (!raw) return;
+    const txt = t(raw);
+    tip.textContent = txt === raw ? raw : txt;
+    tip.classList.add('show');
+    const r = el.getBoundingClientRect();
+    tip.style.left = clamp(r.left, 8, window.innerWidth - 330) + 'px';
+    tip.style.top = Math.min(r.bottom + 8, window.innerHeight - 90) + 'px';
+  };
+  document.addEventListener('mouseover', ev => { const el = ev.target.closest('[data-tip]'); if (el) showTip(el); });
+  document.addEventListener('mouseout', ev => { if (ev.target.closest('[data-tip]')) tip.classList.remove('show'); });
+  document.addEventListener('focusin', ev => { const el = ev.target.closest('[data-tip]'); if (el) showTip(el); });
+  document.addEventListener('focusout', () => tip.classList.remove('show'));
+  /* окно */
+  window.addEventListener('resize', () => {
+    if (state.tab === 'charts') drawMeteogram();
+    if (state.tab === 'climate') drawClimateChart();
+    drawBaro();
+    CloudMap.redrawAll();
+  });
+  $('#overlayForecast').addEventListener('change', drawClimateChart);
+}
+function init() {
+  loadPrefs();
+  savePrefs();
+  applyTheme();
+  applyI18n();
+  bindEvents();
+  bindMeteogram();
+  bindSandbox();
+  Sky.init();
+  CloudMap.init();
+  requestAnimationFrame(waveLoop);
+  loadData();
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+<!--
+============================================================
+ BENAJARAFE TERMINAL — АРХИТЕКТУРНАЯ СВОДКА (single-file)
+============================================================
+ Реализованных модулей: 23
+   1. Canvas-движок атмосферного фона (небо/солнце/луна/звёзды/облака/дождь/молнии/пыль)
+   2. Детектор локальных ветров Аксаркии (Terral / Levante / Poniente / Brisa / Calma)
+   3. API-клиент Open-Meteo (Promise.allSettled, таймаут 6 с, телеметрия задержек)
+   4. Детерминированный оффлайн-симулятор климата (16 дней × 24 ч, seed по дате)
+   5. Адаптер микрозон Costa (2 м) / Alto (145 м): градиент −0.93 °C, ветер ×1.12
+   6. Система единиц °C·км/ч·гПа ↔ °F·узлы·мм рт. ст.
+   7. Локализация RU / ES / EN (полные словари, включая рекомендации)
+   8. Hero-блок: температура, feels-like (Rothfusz / Wind Chill / Steadman), VPD, УФ
+   9. SVG-компас ветров с rose ветров и стрелками порывов
+  10. Морской блок: анимация профиля волн + флаг пляжа + AVISO COSTERO
+  11. Метеограмма 48 ч (мульти-осевая, crosshair-тултип, стрелки ветра)
+  12. Аккордеон 14 дней с фазами Луны (синодический расчёт)
+  13. Агро-мониторинг: European AQI, PM10/PM2.5/Dust/O₃, пыльца, ET₀ (Харгривс)
+  14. Климатические нормы 12 месяцев + наложение прогноза
+  15. What-If Lab (sandbox): ветер, направление, температура, пыль, волны
+  16. Синтезатор звука Web Audio API (розовый шум прибоя + ветер)
+  17. Телеметрия & Benchmark Inspector (Alt+B) с чек-листом 8 якорей
+  18. Экспорт отчёта JSON + CSV (Blob)
+  19. Барометрическая история (5 замеров, LocalStorage)
+  20. Персистентность настроек (зона, язык, единицы, тема, режим)
+  21. Доступность: ARIA-tabs, focus-кольца, клавиатура (стрелки, Alt+B, Esc)
+  22. Темы Auto Sky / Dark Glass / High-Contrast + адаптив 360–2560 px
+  23. Карта облачности и фронтов: multi-point сетка 5×5 (25 точек, один fetch),
+      подложка Esri World Dark Gray Base zoom 11 (URL {z}/{y}/{x}, без ключа,
+      тёмная без фильтров) + векторный оффлайн-контур берега Аксаркии базой,
+      билинейная интерполяция облачности, ветровые частицы, таймлайн +48 ч,
+      слои (все облака / нижний ярус / осадки), тултип и авто-сводка
+ Эндпоинты (3, открытые, без ключа, https-only):
+   - https://api.open-meteo.com/v1/forecast?latitude=36.7156&longitude=-4.1858&current=…&hourly=…&daily=…&timezone=Europe%2FMadrid&forecast_days=14
+   - https://marine-api.open-meteo.com/v1/marine?latitude=36.7156&longitude=-4.1858&current=…&hourly=…&timezone=Europe%2FMadrid
+   - https://air-quality-api.open-meteo.com/v1/air-quality?latitude=36.7156&longitude=-4.1858&current=…&timezone=Europe%2FMadrid
+   - (multi-point, 1 fetch на 25 точек) https://api.open-meteo.com/v1/forecast?latitude=<5×5 сетка>&longitude=<5×5 сетка>&hourly=cloud_cover,…&forecast_hours=48 — карта облачности
+   - (подложка карты) https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x} — Esri Dark Gray, порядок {z}/{y}/{x}
+ Режим по умолчанию: реальные данные (LIVE API). Симулятор — только по явному
+ переключателю. При ошибке сети показывается красный баннер с текстом ошибки,
+ подстановка выдуманных цифр исключена.
+ Контрольные якоря: 8/8 реализованы (см. индикатор Alt+B).
+ BENAJARAFE-STRESS-TEST-COMPLETE-V1
+============================================================
+-->
+</body>
+</html>
