@@ -42,4 +42,4 @@ android/local.properties
 *.apk
 *.aab
 *.apks
-*.bundle
+*.bundle*.idsig
