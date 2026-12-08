@@ -2,7 +2,7 @@
 
 ## 📱 Download for Android (.apk) · Скачать для Android · Descargar para Android
 
-**[⬇️ benajarafe-weather-v1.0.1.apk — direct download link · прямая ссылка · enlace directo](https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.1.apk)**
+**[⬇️ benajarafe-weather-v1.0.2.apk — direct download link · прямая ссылка · enlace directo](https://github.com/elatroniks-sudo/benajarafe-weather/releases/latest/download/benajarafe-weather-v1.0.2.apk)**
 
 - **EN:** Signed release APK (Capacitor wrapper of the terminal, APK Signature Scheme v2/v3).
   Installs on Android 7.0+; allow "unknown sources" if prompted.
@@ -48,6 +48,9 @@ Málaga, Spain). No frameworks, bundlers or CDNs: pure HTML + CSS + Vanilla JS
 - **Climate archive**: 12-month normals with forecast overlay.
 - **What-If Lab**: wind / temperature / dust / wave sliders for scenario testing.
 - **Procedural surf and wind audio** (Web Audio API) synced to real wave height.
+- **Native Android home widgets**: three sizes (2×1 compact, 4×1 info bar, 4×2 card
+  with +3…+12 h forecast), Axarquía wind and Alborán sea temperature; offline shows
+  the last saved values.
 - Interface in **RU / ES / EN**, units °C·km/h·hPa ↔ °F·knots·mmHg,
   microzones Costa (2 m) / Alto (145 m), themes Auto Sky / Dark Glass / High-Contrast.
 
@@ -92,6 +95,9 @@ the climate simulator exists only as an explicit test mode.
 - **Климатологический архив**: нормы 12 месяцев с наложением прогноза.
 - **What-If Lab**: слайдеры ветра, температуры, пыли и волн для тестов сценариев.
 - **Звук прибоя и ветра** на Web Audio API, синхронный с реальной высотой волн.
+- **Нативные виджеты Android**: три размера (2×1 «Компактный», 4×1 «Полоса»,
+  4×2 «Прогноз») с ветром Аксаркии и температурой воды Альборана; оффлайн —
+  последние сохранённые значения.
 - Интерфейс на **RU / ES / EN**, единицы °C·км/ч·гПа ↔ °F·узлы·мм рт. ст.,
   микрозоны Costa (2 м) / Alto (145 м), темы Auto Sky / Dark Glass / High-Contrast.
 
@@ -142,6 +148,9 @@ Málaga, España). Sin frameworks, bundlers ni CDNs: HTML + CSS + Vanilla JS pur
 - **Archivo climático**: normales de 12 meses con superposición del pronóstico.
 - **What-If Lab**: deslizadores de viento, temperatura, polvo y olas para probar escenarios.
 - **Audio procedural de oleaje y viento** (Web Audio API) sincronizado con la altura real de las olas.
+- **Widgets nativos de Android**: tres tamaños (2×1 compacto, 4×1 barra de información,
+  4×2 tarjeta con pronóstico +3…+12 h), viento de la Axarquía y temperatura del mar de
+  Alborán; sin conexión muestra los últimos valores guardados.
 - Interfaz en **RU / ES / EN**, unidades °C·km/h·hPa ↔ °F·nudos·mmHg,
   microzonas Costa (2 m) / Alto (145 m), temas Auto Sky / Dark Glass / High-Contrast.
 

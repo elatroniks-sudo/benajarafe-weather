@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Большой виджет «Карточка с прогнозом (4×2)» -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widget_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Бенахарафе · Costa"
+                android:textColor="#9FB0C9"
+                android:textSize="10sp" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/widget_temp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="—"
+                    android:textColor="#EAF1FB"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/widget_icon"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_marginStart="8dp"
+                    android:contentDescription="Погода в Бенахарафе"
+                    android:src="@drawable/ic_w_sun" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/widget_feels"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#9FB0C9"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/widget_wind"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="—"
+                android:textColor="#EAF1FB"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/widget_sea"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="—"
+                android:textColor="#4CC3FF"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widget_updated"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="—"
+                android:textColor="#9FB0C9"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/widget_refresh"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:padding="4dp"
+                android:text="↻"
+                android:textColor="#FFB454"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widget_h0label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="+3ч"
+                android:textColor="#9FB0C9"
+                android:textSize="9sp" />
+
+            <ImageView
+                android:id="@+id/widget_h0icon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="Прогноз +3 часа"
+                android:src="@drawable/ic_w_sun" />
+
+            <TextView
+                android:id="@+id/widget_h0temp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="—"
+                android:textColor="#EAF1FB"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widget_h1label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="+6ч"
+                android:textColor="#9FB0C9"
+                android:textSize="9sp" />
+
+            <ImageView
+                android:id="@+id/widget_h1icon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="Прогноз +6 часов"
+                android:src="@drawable/ic_w_sun" />
+
+            <TextView
+                android:id="@+id/widget_h1temp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="—"
+                android:textColor="#EAF1FB"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widget_h2label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="+9ч"
+                android:textColor="#9FB0C9"
+                android:textSize="9sp" />
+
+            <ImageView
+                android:id="@+id/widget_h2icon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="Прогноз +9 часов"
+                android:src="@drawable/ic_w_sun" />
+
+            <TextView
+                android:id="@+id/widget_h2temp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="—"
+                android:textColor="#EAF1FB"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widget_h3label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="+12ч"
+                android:textColor="#9FB0C9"
+                android:textSize="9sp" />
+
+            <ImageView
+                android:id="@+id/widget_h3icon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="Прогноз +12 часов"
+                android:src="@drawable/ic_w_sun" />
+
+            <TextView
+                android:id="@+id/widget_h3temp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="—"
+                android:textColor="#EAF1FB"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
