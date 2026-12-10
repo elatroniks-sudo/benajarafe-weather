@@ -51,6 +51,9 @@ button{font-family:inherit; cursor:pointer;}
   padding:12px 16px; margin-bottom:var(--gap);
   background:var(--glass); border:1px solid var(--border); border-radius:var(--radius);
   backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:var(--shadow);
+  /* v1.0.16: backdrop-filter поднимает шапку в собственный стек-контекст — без явного
+     z-index попоп языка рисовался бы ПОД карточками, которые идут после шапки в потоке */
+  position:relative; z-index:2;
 }
 .brand{display:flex; gap:12px; align-items:center; min-width:0;}
 .logo{flex:0 0 auto; color:var(--text);}
@@ -76,7 +79,7 @@ html[data-theme="hc"] .seg button[aria-pressed="true"]{color:#000;}
 .seg-zone button{flex:1 1 0; min-width:0; text-align:center; justify-content:center;}
 /* панель языков: порядок кнопок ES|EN|DE|DA|FR|中文|RU|العربية фиксирован и не
    зеркалится в RTL — иначе арабский язык перешёл бы в начало строки */
-.seg-lang{direction:ltr;}
+.lang-wrap{position:relative; direction:ltr;}
 .chip{
   display:inline-flex; align-items:center; gap:6px; padding:6px 10px; font-size:.75rem;
   border:1px solid var(--border); border-radius:10px; background:var(--glass2); color:var(--text);
@@ -99,6 +102,45 @@ html[data-theme="hc"] .seg button[aria-pressed="true"]{color:#000;}
 }
 .btn:active{transform:scale(.97);}
 .btn.primary{background:var(--accent); color:#1a1206; font-weight:700; border-color:transparent;}
+/* v1.0.16: кнопка языка + попоп-список вместо панели из девяти кнопок */
+.lang-btn{display:inline-flex; align-items:center; gap:4px; white-space:nowrap;}
+.lang-caret{font-size:.7rem; opacity:.8;}
+.lang-pop{
+  position:absolute; top:calc(100% + 6px); left:0; z-index:70;
+  display:flex; flex-direction:column; gap:2px; padding:6px; min-width:168px;
+  background:var(--glass2); border:1px solid var(--border); border-radius:12px;
+  box-shadow:var(--shadow); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+}
+.lang-pop button{
+  background:transparent; border:0; border-radius:8px; color:var(--text);
+  padding:8px 10px; font-size:.85rem; text-align:left; cursor:pointer; white-space:nowrap;
+}
+.lang-pop button:hover{background:var(--glass);}
+.lang-pop button[aria-selected="true"]{background:var(--accent); color:#1a1206; font-weight:700;}
+html[data-theme="hc"] .lang-pop button[aria-selected="true"]{color:#000;}
+/* v1.0.16: единый фрейм «статус + язык + звук»: Updated и LIVE сохраняют места в начале
+   фрейма, кнопки языка и звука остаются отдельными кнопками внутри общей рамки.
+   Разделители — тонкие полосы ::after у статуса и badge и border-left у звука;
+   overflow:visible нужен, чтобы попоп языка не обрезался рамкой. */
+.seg-frames{overflow:visible; flex-wrap:wrap; align-items:stretch; direction:ltr;}
+.seg-frames .fs-chip{
+  flex:1 1 auto; min-width:0; background:transparent; border:0; border-radius:0;
+  color:var(--text); position:relative; padding:7px 10px;
+}
+.seg-frames .fs-chip::after{content:""; position:absolute; top:6px; bottom:6px; right:0; width:1px; background:var(--border);}
+.seg-frames #modeBadge{
+  flex:0 0 auto; align-self:center; background:transparent; border:0; border-radius:0;
+  color:var(--muted); position:relative; padding:7px 10px;
+}
+.seg-frames #modeBadge::after{content:""; position:absolute; top:6px; bottom:6px; right:0; width:1px; background:var(--border);}
+.seg-frames .lang-wrap{flex:0 0 auto;}
+.seg-frames .lang-btn{background:transparent; border:0; color:var(--text); padding:7px 12px; font-size:.8rem;}
+.seg-frames #btnSound{
+  background:transparent; border:0; border-left:1px solid var(--border); color:var(--muted);
+  padding:7px 12px; font-size:.8rem; white-space:nowrap; border-radius:0 9px 9px 0;
+}
+.seg-frames #btnSound[aria-pressed="true"]{background:var(--accent); color:#1a1206; font-weight:700;}
+html[data-theme="hc"] .seg-frames #btnSound[aria-pressed="true"]{color:#000;}
 html[data-theme="hc"] .btn.primary{color:#000;}
 
 /* ---------- tabs ---------- */
@@ -368,28 +410,22 @@ footer .fbtns{display:flex; gap:8px; flex-wrap:wrap;}
      делят последний ряд пополам. Так в шапке нет ни «дыр» справа, ни переносов. */
   .controls{display:grid; grid-template-columns:repeat(6,1fr); gap:8px; width:100%; align-items:stretch;}
   .controls .chip,.controls .badge{grid-column:1/-1; justify-content:center;}
-  .seg-zone,.seg-units,.seg-theme{grid-column:1/-1;}
-  #btnSound{grid-column:1/4;}
+  .seg-zone,.seg-theme{grid-column:1/-1;}
+  /* v1.0.16: фрейм (статус+язык+звук) на всю ширину; на узких экранах Updated отдельной
+     строкой внутри фрейма, ниже LIVE + язык + звук; единицы и «Обновить» делят ряд пополам */
+  .seg-frames{grid-column:1/-1;}
+  .seg-frames .fs-chip{flex-basis:100%; white-space:normal; text-align:left;}
+  .seg-frames .fs-chip::after{display:none;}
+  .seg-frames .lang-wrap{flex:1 1 auto; display:flex; justify-content:center;}
+  .seg-units{grid-column:1/4;}
   #btnRefresh{grid-column:4/7;}
   .controls .seg{display:flex; width:100%;}
   .controls .seg button{
     flex:1; display:flex; align-items:center; justify-content:center; text-align:center;
     min-height:40px; padding:8px 4px;
   }
-  /* языковая панель на 9 кнопок — симметричная сетка 3×3 на всю ширину
-     (девять кнопок ложатся в три колонки без «дыр»). Селектор намеренно
-     специфичнее .controls .seg button, иначе display:flex из общего правила
-     перебивает сетку. direction:ltr держит порядок
-     ES|EN|DE|DA|FR|IT|中文|RU|العربية даже при переключении на арабский. */
-  .controls .seg.seg-lang{
-    grid-column:1/-1; width:100%; direction:ltr;
-    display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:4px;
-  }
-  .controls .seg.seg-lang button{
-    flex:none; min-height:38px; min-width:0; padding:0 4px; white-space:nowrap;
-    display:flex; align-items:center; justify-content:center; text-align:center;
-    border-radius:8px; font-size:.78rem; letter-spacing:0;
-  }
+  /* v1.0.16: попоп языка по центру под кнопкой внутри фрейма */
+  .lang-pop{left:50%; transform:translateX(-50%);}
   /* три микрозоны в один ряд: плотнее отступы и шрифт, чтобы 2/50/145 м не ломались
      на 390 px. Высота «· N m» склеена неразрывными пробелами, а подпись может
      переноситься: итальянская «🏡 Collina / Loma · 50 m» шире кнопки на 7 px */
@@ -416,7 +452,7 @@ footer .fbtns{display:flex; gap:8px; flex-wrap:wrap;}
 }
 @media(max-width:380px){
   .tabs button{font-size:.72rem; padding:8px 2px;}
-  .controls .seg.seg-lang button{font-size:.72rem; padding:0 2px;}
+  .controls .lang-btn{font-size:.76rem;}
 }
 /* ---------- RTL (арабский العربية): текст справа налево ----------
    Зеркалятся только текстовые потоки. Canvas, SVG-компас, кнопки языков и
@@ -426,7 +462,7 @@ html[dir="rtl"] body{
   font-family:"Noto Naskh Arabic","Geeza Pro","Arabic Typesetting","Segoe UI",Tahoma,var(--font);
   line-height:1.7;
 }
-html[dir="rtl"] .seg-lang,
+html[dir="rtl"] .lang-wrap,
 html[dir="rtl"] .canvas-box,
 html[dir="rtl"] canvas,
 html[dir="rtl"] svg,
@@ -480,36 +516,45 @@ html[dir="rtl"] #cloudTip{direction:rtl; text-align:right;}
       </div>
     </div>
     <div class="controls">
-      <span class="chip" id="updChip" hidden></span>
-      <span class="badge loading" id="modeBadge" role="status" aria-live="polite">…</span>
-      <div class="seg seg-zone" role="group" data-i18n-aria="aria.zone">
-        <button type="button" id="zoneCosta" aria-pressed="true" data-tip="data-tip-zone-costa">🏖 <span data-i18n="zone.costa">Costa</span> ·&nbsp;2&nbsp;<span data-i18n="unit.m">м</span></button>
-        <button type="button" id="zoneLoma" aria-pressed="false" data-tip="data-tip-zone-loma">🏡 <span data-i18n="zone.loma">Loma</span> ·&nbsp;50&nbsp;<span data-i18n="unit.m">м</span></button>
-        <button type="button" id="zoneAlto" aria-pressed="false" data-tip="data-tip-zone-alto">🏔 <span data-i18n="zone.alto">Alto</span> ·&nbsp;145&nbsp;<span data-i18n="unit.m">м</span></button>
-      </div>
-      <div class="seg seg-units" role="group" data-i18n-aria="aria.units">
-        <button type="button" id="unitMetric" aria-pressed="true"><span data-i18n="units.metric">°C·км/ч</span></button>
-        <button type="button" id="unitImperial" aria-pressed="false"><span data-i18n="units.imperial">°F·уз</span></button>
-      </div>
-      <!-- порядок кнопок фиксирован: ES | EN | DE | DA | FR | IT | 中文 | RU | العربية -->
-      <div class="seg seg-lang" role="group" data-i18n-aria="aria.lang">
-        <button type="button" data-lang="es" aria-pressed="true">ES</button>
-        <button type="button" data-lang="en" aria-pressed="false">EN</button>
-        <button type="button" data-lang="de" aria-pressed="false">DE</button>
-        <button type="button" data-lang="da" aria-pressed="false">DA</button>
-        <button type="button" data-lang="fr" aria-pressed="false">FR</button>
-        <button type="button" data-lang="it" aria-pressed="false">IT</button>
-        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
-        <button type="button" data-lang="ru" aria-pressed="false">RU</button>
-        <button type="button" data-lang="ar" aria-pressed="false" lang="ar" dir="rtl">العربية</button>
+      <!-- v1.0.16: единый фрейм «статус + язык + звук»: Updated остаётся первым (слева),
+           за ним кнопка языка и звук — всё ещё отдельные кнопки, но в одной рамке -->
+      <div class="seg seg-frames">
+        <span class="chip fs-chip" id="updChip" hidden></span>
+        <span class="badge loading" id="modeBadge" role="status" aria-live="polite">…</span>
+        <div class="lang-wrap" id="langWrap">
+          <button type="button" class="lang-btn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" data-i18n-aria="aria.lang">
+            <span aria-hidden="true">🌐</span>&nbsp;<span id="langBtnLabel">Español</span>&nbsp;<span class="lang-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="lang-pop" id="langPop" role="listbox" data-i18n-aria="aria.lang" hidden>
+            <button type="button" role="option" data-lang="es" aria-selected="true">Español</button>
+            <button type="button" role="option" data-lang="en" aria-selected="false">English</button>
+            <button type="button" role="option" data-lang="de" aria-selected="false">Deutsch</button>
+            <button type="button" role="option" data-lang="da" aria-selected="false">Dansk</button>
+            <button type="button" role="option" data-lang="fr" aria-selected="false">Français</button>
+            <button type="button" role="option" data-lang="it" aria-selected="false">Italiano</button>
+            <button type="button" role="option" data-lang="zh" aria-selected="false" lang="zh">中文</button>
+            <button type="button" role="option" data-lang="ru" aria-selected="false">Русский</button>
+            <button type="button" role="option" data-lang="ar" aria-selected="false" lang="ar">العربية</button>
+          </div>
+        </div>
+        <button type="button" class="fs-btn" id="btnSound" aria-pressed="false" data-i18n="ctl.sound">🔇 Звук</button>
       </div>
       <div class="seg seg-theme" role="group" data-i18n-aria="aria.theme">
         <button type="button" data-theme-btn="auto" aria-pressed="true" data-i18n="ctl.themeAuto">Небо</button>
         <button type="button" data-theme-btn="dark" aria-pressed="false" data-i18n="ctl.themeDark">Стекло</button>
         <button type="button" data-theme-btn="hc" aria-pressed="false" data-i18n="ctl.themeHc">Контраст</button>
       </div>
-      <button type="button" class="btn" id="btnSound" aria-pressed="false" data-i18n="ctl.sound">🔇 Звук</button>
+      <div class="seg seg-units" role="group" data-i18n-aria="aria.units">
+        <button type="button" id="unitMetric" aria-pressed="true"><span data-i18n="units.metric">°C·км/ч</span></button>
+        <button type="button" id="unitImperial" aria-pressed="false"><span data-i18n="units.imperial">°F·уз</span></button>
+      </div>
       <button type="button" class="btn primary" id="btnRefresh" data-i18n="ctl.refresh">Обновить станцию</button>
+      <!-- v1.0.16: зоны — ниже всего, под строкой управления -->
+      <div class="seg seg-zone" role="group" data-i18n-aria="aria.zone">
+        <button type="button" id="zoneCosta" aria-pressed="true" data-tip="data-tip-zone-costa">🏖 <span data-i18n="zone.costa">Costa</span> ·&nbsp;2&nbsp;<span data-i18n="unit.m">м</span></button>
+        <button type="button" id="zoneLoma" aria-pressed="false" data-tip="data-tip-zone-loma">🏡 <span data-i18n="zone.loma">Loma</span> ·&nbsp;50&nbsp;<span data-i18n="unit.m">м</span></button>
+        <button type="button" id="zoneAlto" aria-pressed="false" data-tip="data-tip-zone-alto">🏔 <span data-i18n="zone.alto">Alto</span> ·&nbsp;145&nbsp;<span data-i18n="unit.m">м</span></button>
+      </div>
     </div>
   </header>
 
@@ -4567,6 +4612,9 @@ function applyTheme() {
   document.documentElement.dataset.theme = state.theme;
   $$('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeBtn === state.theme ? 'true' : 'false'));
 }
+/* v1.0.16: имена языков для кнопки-переключателя и попопа (названия самоназвания,
+   не переводятся); порядок списка фиксирован в разметке ES|EN|DE|DA|FR|IT|中文|RU|AR */
+const LANG_NAMES = { es: 'Español', en: 'English', de: 'Deutsch', da: 'Dansk', fr: 'Français', it: 'Italiano', zh: '中文', ru: 'Русский', ar: 'العربية' };
 function updateControlLabels() {
   $('#btnSound').textContent = state.soundOn ? t('ctl.soundOn') : t('ctl.sound');
   ['costa', 'loma', 'alto'].forEach(z => {
@@ -4575,12 +4623,14 @@ function updateControlLabels() {
   });
   $('#unitMetric').setAttribute('aria-pressed', state.units === 'metric' ? 'true' : 'false');
   $('#unitImperial').setAttribute('aria-pressed', state.units === 'imperial' ? 'true' : 'false');
-  $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === state.lang ? 'true' : 'false'));
+  const lb = $('#langBtnLabel');
+  if (lb) lb.textContent = LANG_NAMES[state.lang] || state.lang.toUpperCase();
+  $$('#langPop [data-lang]').forEach(b => b.setAttribute('aria-selected', b.dataset.lang === state.lang ? 'true' : 'false'));
 }
 function applyI18n() {
   document.documentElement.lang = state.lang;
   /* арабский — справа направо; остальные 8 языков — слева направо.
-     Панель кнопок языков и canvas остаются LTR (см. CSS .seg-lang / .canvas-box). */
+     Кнопка языка и canvas остаются LTR (см. CSS .lang-wrap / .canvas-box). */
   document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
   $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   $$('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
@@ -4676,7 +4726,13 @@ function bindEvents() {
   $('#zoneLoma').addEventListener('click', pickZone('loma'));
   $('#unitMetric').addEventListener('click', () => { state.units = 'metric'; savePrefs(); updateControlLabels(); renderAll(); });
   $('#unitImperial').addEventListener('click', () => { state.units = 'imperial'; savePrefs(); updateControlLabels(); renderAll(); });
-  $$('[data-lang]').forEach(b => b.addEventListener('click', () => { state.lang = b.dataset.lang; savePrefs(); applyI18n(); }));
+  /* v1.0.16: кнопка языка — попоп-список; выбор языка и клик вне закрывают его */
+  const langWrap = $('#langWrap'), langBtn = $('#langBtn'), langPop = $('#langPop');
+  const setLangPop = open => { langPop.hidden = !open; langBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+  $$('[data-lang]').forEach(b => b.addEventListener('click', () => { state.lang = b.dataset.lang; savePrefs(); applyI18n(); setLangPop(false); }));
+  langBtn.addEventListener('click', () => setLangPop(langPop.hidden));
+  document.addEventListener('pointerdown', ev => { if (!langWrap.contains(ev.target)) setLangPop(false); });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') setLangPop(false); });
   $$('[data-theme-btn]').forEach(b => b.addEventListener('click', () => { state.theme = b.dataset.themeBtn; savePrefs(); applyTheme(); }));
   /* обновление (единственный источник данных — реальный API) */
   const reload = () => loadData();
