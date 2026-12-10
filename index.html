@@ -128,9 +128,10 @@ html[data-theme="hc"] .lang-pop button[aria-selected="true"]{color:#000;}
   color:var(--text); position:relative; padding:7px 10px;
 }
 .seg-frames .fs-chip::after{content:""; position:absolute; top:6px; bottom:6px; right:0; width:1px; background:var(--border);}
+/* цвет/фон/рамку бейджа НЕ трогаем: .badge.live и .badge.err красят его сами,
+   а селектор с id перебил бы их (регресс v1.0.16: зелёный LIVE стал серым) */
 .seg-frames #modeBadge{
-  flex:0 0 auto; align-self:center; background:transparent; border:0; border-radius:0;
-  color:var(--muted); position:relative; padding:7px 10px;
+  flex:0 0 auto; align-self:center; position:relative; padding:7px 10px;
 }
 .seg-frames #modeBadge::after{content:""; position:absolute; top:6px; bottom:6px; right:0; width:1px; background:var(--border);}
 .seg-frames .lang-wrap{flex:0 0 auto;}
